@@ -2045,7 +2045,7 @@ const CLS_EN={'헌터':'hunter','타이탄':'titan','워록':'warlock'};
 async function badgeD2(hash){
   const at=location.hash,scope=pageScope.signal;
   main.innerHTML='<div class="wrap empty"><p>배지를 불러오고 있습니다.</p></div>';
-  const [BD,W,AR,G]=await Promise.all([load('badges'),load('weapons'),load('armor'),load('gear')]);
+  const [BD,W,AR,G,PK]=await Promise.all([load('badges'),load('weapons'),load('armor'),load('gear'),load('perks').catch(()=>[])]);
   if(location.hash!=at||scope.aborted)return;
   const b=BD.find(x=>x.h==hash);
   if(!b){main.innerHTML='<div class="wrap empty"><p>배지를 찾지 못했습니다.</p></div>';return}
@@ -2066,11 +2066,13 @@ async function badgeD2(hash){
     </section>
   </div></div>`;
   const draw=()=>{
-    $('#bdv-g').innerHTML=h`${C[ci][1].map(([n,ic,hh,tier,wm])=>{const k=key(hh);return k?h`<button class="bdv-it" data-i="${k}"><span class="bdv-ic">${pic(ic)}${pic(wm,'wm')}</span><b>${n}</b></button>`:h`<div class="bdv-it"><span class="bdv-ic">${pic(ic)}${pic(wm,'wm')}</span><b>${n}</b></div>`})}`;
+    $('#bdv-g').innerHTML=h`${C[ci][1].map(([n,ic,hh,tier,wm])=>{const k=key(hh);return k?h`<button class="bdv-it" data-i="${k}"><span class="bdv-ic">${pic(ic)}${pic(wm,'wm')}</span><b>${n}</b></button>`:h`<div class="bdv-it" data-tn="${n}" data-tt="${tier||''}"><span class="bdv-ic">${pic(ic)}${pic(wm,'wm')}</span><b>${n}</b></div>`})}`;
     $$('.bdv-cls button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.ci==ci));
   };
   $$('.bdv-cls button').forEach(x=>x.onclick=()=>{ci=+x.dataset.ci;draw()});
   draw();
+  // 배지 안 아이템 호버 미리보기 (수집품과 같은 창)
+  igTip(new Map([...W.map(x=>['w'+x.h,['w',x]]),...AR.map(x=>['a'+x.h,['a',x]]),...G.map(x=>['g'+x.h,['g',x]])]),PK,'.bdv');
 }
 {const _col=R.collections;R.collections=(tab,n)=>tab=="badge"?badgeD2(n):tab?_col(tab):collectionsD2();}
 
@@ -2128,8 +2130,8 @@ function igList(spec){
   spec.onReady?.();
 }
 // 목록 화면 호버 미리보기 (기존 수집품 #it-tip 모양 그대로)
-function igTip(itemMap,P){
-  const root=$('.igl');if(!root)return;
+function igTip(itemMap,P,sel='.igl'){
+  const root=$(sel);if(!root)return;
   let tip=$('#it-tip');
   if(!tip){tip=document.createElement('div');tip.id='it-tip';tip.className='it-tip';tip.setAttribute('aria-hidden','true');document.body.append(tip)}
   let cur=null;
@@ -2140,6 +2142,8 @@ function igTip(itemMap,P){
   const show=btn=>{
     if(btn.dataset.c){const c=CODEX[btn.dataset.c];if(!c)return;cur=btn;tip.className='it-tip r0 on';
       tip.innerHTML=h`<div class="it-th"><b>${btn.dataset.c}</b><small>${c.c} · ${c.e}</small></div><div class="it-tb"><p class="it-fl">${c.t.slice(0,160)}${c.t.length>160?'…':''}</p><div class="it-ft">클릭하여 상세 기록 보기</div></div>`;place(btn);return}
+    if(btn.dataset.tn){cur=btn;const r=RAR.indexOf(btn.dataset.tt);tip.className=`it-tip r${r<0?4:r} on`;
+      tip.innerHTML=h`<div class="it-th"><b>${btn.dataset.tn}</b><small>${btn.dataset.tt||'아이템'}</small></div><div class="it-tb"><div class="it-bdg-prev"><img src="${btn.querySelector('img')?.src||''}" alt=""></div><div class="it-ft">배지 구성 아이템</div></div>`;place(btn);return}
     const hit=itemMap?.get(btn.dataset.i);if(!hit)return;
     const [pfx,b]=hit,isW=pfx=='w',isG=pfx=='g';cur=btn;
     const intr=isG?[]:(b.x||[]).map(i=>P[i]).filter(Boolean);
@@ -2148,7 +2152,7 @@ function igTip(itemMap,P){
     tip.innerHTML=h`<div class="it-th"><b>${b.n}</b><small>${b.r} · ${isG?b.t:sub(b,isW)}${isW?' · '+AMMO[b.a]:''}${b.sn?' · 시즌 '+b.sn:''}</small></div>
     <div class="it-tb">${b.f?h`<p class="it-fl">${flav(b.f)}</p>`:''}${b.v?h`<div class="it-st">${b.v.slice(0,6).map(([k,v])=>h`<div><span>${k}</span><b>${v}</b>${['탄창','분당 발사 수','충전 시간','당기는 시간'].includes(k)?'':h`<i><u style="width:${Math.min(100,v)}%"></u></i>`}</div>`)}</div>`:''}${intr.length?h`<div class="it-pk">${intr.map(p=>h`<div class="it-pr">${pic(p[3])}<span><b>${p[0]}</b><small>${p[1].slice(0,72)}${p[1].length>72?'…':''}</small></span></div>`)}</div>`:''}${perks.length?h`<div class="it-pks">${perks.map(p=>h`<span>${pic(p[3])}${p[0]}</span>`)}</div>`:''}${isG&&b.src?h`<div class="it-set"><b>얻는 곳</b><small>${b.src}</small></div>`:''}<div class="it-ft">클릭하여 상세 정보 및 지식 보기</div></div>`;
     place(btn)};
-  root.onpointerover=e=>{if(e.pointerType=='touch'||!finePtr())return;const btn=e.target.closest('[data-i],[data-c]');if(btn&&btn!=cur)show(btn)};
+  root.onpointerover=e=>{if(e.pointerType=='touch'||!finePtr())return;const btn=e.target.closest('[data-i],[data-c],[data-tn]');if(btn&&btn!=cur)show(btn)};
   root.onpointerout=e=>{if(cur&&!cur.contains(e.relatedTarget))hide()};
   root.addEventListener('click',hide);
   addEventListener('keydown',hide,{signal:pageScope.signal});
