@@ -1,0 +1,23 @@
+{
+  "name": "데스티니 지식 컨텐츠 금고",
+  "short_name": "데스티니 금고",
+  "description": "데스티니 1부터 저항자까지, 이야기와 무기·방어구·지식을 한국어로 모은 팬 기록 보관소",
+  "start_url": "./index.html#home",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0d11",
+  "theme_color": "#0b0d11",
+  "icons": [
+    {
+      "src": "img/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
