@@ -1798,3 +1798,18 @@ button.bdv-it{cursor:pointer}button.bdv-it:hover{border-color:#fff;background:#6
 .igb-left .igb-grid{position:static;width:100%;flex:1;min-height:0;margin-top:calc(var(--k)*86)}
 .igb-left .igb-tabs.tx+.igb-grid{margin-top:calc(var(--k)*40)}
 @media(max-width:860px){.igb-left{position:static;width:auto;display:block}.igb-left .igb-tabs{flex-wrap:wrap}.igb-left .igb-tab{flex:0 0 56px}.igb-left .igb-grid{margin-top:14px}}
+/* 넓은 화면: 남는 가로 폭을 나눠 쓰고, 본문 칸을 넓고 높게 (2026-12-21 사용자 요청) */
+@media(min-width:861px){
+  .igb{--E:max(0px,calc(100vw - var(--k)*2000))}
+  .igb-in{width:100%}
+  .igb-hd{left:calc(var(--k)*70 + var(--E)*.06)}
+  .igb-left{left:calc(var(--k)*60 + var(--E)*.06)}
+  .igb-mid{left:calc(var(--k)*520 + var(--E)*.14);top:calc(var(--k)*190)}
+  .igb-rd{left:calc(var(--k)*1000 + var(--E)*.22);width:calc(var(--k)*900 + var(--E)*.7);top:calc(var(--k)*170);height:calc(var(--k)*800)}
+  .igb-rh{right:calc(var(--k)*40)}
+  .igb-vp{width:calc(100% - var(--k)*80);top:calc(var(--k)*90);height:calc(var(--k)*600)}
+  .igb-pgs{width:calc(100% - var(--k)*80);top:calc(var(--k)*700)}
+  .igb-keys{left:calc(var(--k)*70 + var(--E)*.06)}
+  .igb-esc{right:calc(var(--k)*40)}
+  .igb{background:linear-gradient(90deg,rgba(255,255,255,.06) 0,rgba(255,255,255,.06) calc(var(--k)*640 + var(--E)*.1),transparent calc(var(--k)*640 + var(--E)*.1)),radial-gradient(ellipse 70% 60% at 25% 0,#8c8287 0,transparent 70%),linear-gradient(180deg,#6f6870 0,#56545b 45%,#3f4249 100%)}
+}
