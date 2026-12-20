@@ -1813,3 +1813,13 @@ button.bdv-it{cursor:pointer}button.bdv-it:hover{border-color:#fff;background:#6
   .igb-esc{right:calc(var(--k)*40)}
   .igb{background:linear-gradient(90deg,rgba(255,255,255,.06) 0,rgba(255,255,255,.06) calc(var(--k)*640 + var(--E)*.1),transparent calc(var(--k)*640 + var(--E)*.1)),radial-gradient(ellipse 70% 60% at 25% 0,#8c8287 0,transparent 70%),linear-gradient(180deg,#6f6870 0,#56545b 45%,#3f4249 100%)}
 }
+/* 왼쪽 = 책 전부, 아래 쪽 문양 = 책 속 글 (2026-12-21) */
+.igb-th{height:calc(var(--k)*92)}
+.igb-thb{display:grid;place-items:center;padding:calc(var(--k)*4);box-sizing:border-box;font-size:calc(var(--k)*11);line-height:1.2;color:#d9b45a;text-align:center;overflow:hidden}
+.igb-vp{overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent;padding-right:calc(var(--k)*14)}
+.igb-cols{height:auto;column-fill:initial}
+.igb-pgs{overflow-x:auto;justify-content:safe center;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent;padding-bottom:calc(var(--k)*18)}
+.igb-pg{flex:none}
+@media(max-width:860px){.igb-vp{overflow:visible;padding-right:0}.igb-pgs{display:flex;flex-wrap:wrap;overflow:visible}.igb-pg{width:40px;height:46px}.igb-pg svg{width:28px;height:36px}.igb-pg span{font-size:12px}}
+@media(min-width:861px){.igb-left{bottom:calc(var(--k)*135)}
+.igb-pgs.many{gap:calc(var(--k)*8)}.igb-pgs.many .igb-pg{width:calc(var(--k)*46);height:calc(var(--k)*58)}.igb-pgs.many .igb-pg svg{width:calc(var(--k)*32);height:calc(var(--k)*42)}.igb-pgs.many .igb-pg span{font-size:calc(var(--k)*16);right:calc(var(--k)*2)}}
