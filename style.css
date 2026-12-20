@@ -1852,3 +1852,75 @@ main .vl{border-left:2px solid var(--gold)!important}
 main .bt-it-tx small,main .vet figcaption .en{color:#c4c2ca}
 main .vet figcaption>span:last-child{color:#ececf0}
 main .home-bar{background:linear-gradient(180deg,rgba(52,51,58,.85),rgba(40,40,46,.92))!important;border-color:rgba(255,255,255,.18)!important}
+
+/* 수집품의 문양·제목·분류 순서를 기록 화면에도 사용한다. */
+main .vault-head{
+  display:grid;grid-template-columns:clamp(54px,4.7vw,80px) minmax(0,1fr);
+  align-items:center;column-gap:clamp(12px,1.2vw,24px);row-gap:4px;
+  padding:clamp(26px,3.2vw,58px) 0 22px;
+}
+main .vault-head>img{grid-area:1/1/3/2;width:100%;aspect-ratio:1;object-fit:contain;filter:brightness(0) invert(1);opacity:.91}
+main .vault-head>h1,main .vault-head>.weekly-title{grid-area:1/2;font-size:clamp(28px,2.5vw,46px);line-height:1.18;font-weight:500;letter-spacing:-.025em;padding:0;color:white}
+main .vault-head>.en{grid-area:2/2;color:#edebf0;font-size:clamp(13px,1.12vw,19px);line-height:1.35;letter-spacing:.07em;margin:0;font-weight:400}
+main .vault-head>p{grid-column:1/-1;margin:14px 0 0;max-width:68em;line-height:1.85}
+main :is(.igl-hd,.igb-hd) p{color:#e5e2e8}
+main .wrap:has(>.vault-head),main .home-hero+.wrap,.read .cols{
+  --gold:#f8dc8d;--dim:#eae8ee;--ink:#fff;--line:#ffffff38;
+  position:relative;isolation:isolate
+}
+main .wrap:has(>.vault-head)::before,main .home-hero+.wrap::before,.read .cols::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;inset:0 calc((100% - 100vw)/2);
+  background:linear-gradient(180deg,#25242f62,#23242d88 640px,#21232d80);
+}
+main .home-hero+.wrap,.read .cols{display:flow-root}
+main .read .cols{display:grid;align-items:start}
+main .home-hero+.wrap{padding-block:1px 32px}
+main .saga p,main .updates :is(p,li),main .vet .ph p,main .read article>p{color:#f3f2f5}
+main .saga{align-items:center;flex-wrap:wrap;gap:6px 18px}
+main .saga h2{font-weight:500}
+main .saga p{line-height:1.65}
+main .updates section{border-top:1px solid #ffffff69;background:#28283170;margin-top:14px;grid-template-columns:minmax(160px,20%) minmax(0,1fr)}
+main .updates section>div{padding:22px clamp(16px,2vw,36px)}
+main .updates section>h2{padding:22px 18px;letter-spacing:.015em;line-height:1.55;color:#ffe5a5;overflow-wrap:anywhere}
+main .updates section>div+div{border-color:#ffffff30}
+main .read article{min-width:0}
+main .read article>p{max-width:100%}
+main .read article :is(figcaption,small),main .read .case-group{color:#e8e6ec}
+main .read article blockquote{color:#fff;background:#22232c99;border-left:3px solid #f0d58d;padding:1em 1.3em}
+main .read article blockquote b,main .read article .term{color:#ffe5a1}
+main .read .rail{background:#292a3478;padding:6px;scrollbar-color:#ffffff73 transparent;scroll-padding:6px}
+main .read .rail a{display:flex;align-items:center;gap:10px;line-height:1.4;min-height:42px;color:white;background:#1b1c253b;border:1px solid #ffffff20;margin:3px 0;padding:7px 10px;text-decoration:none}
+main .read .rail a.sub{padding-left:26px;color:#efedf2;background:#ffffff08}
+.rail .chapter-symbol{flex:none;width:24px;height:24px;object-fit:contain;filter:brightness(0) invert(1)}
+.rail .sub .chapter-symbol{width:20px;height:20px;opacity:.9}
+main .read .rail a[aria-current="page"],main .chips button[aria-pressed="true"]{background:#e9e8ec;color:#25252c;border-color:white;text-shadow:none;font-weight:600}
+main .read .rail a[aria-current="page"] :is(.chapter-symbol,.act-sym){filter:brightness(0);opacity:.8}
+main .filt :is(input,select){background-color:#252530bb}
+main .filt input::placeholder{color:#e0dee6;opacity:1}
+main .chips button{background:#25263080;color:white}
+main :is(.chips button,.rail a,.bt-card,.pn a,.home-bar a):focus-visible{outline:2px solid white;outline-offset:2px}
+@media(hover:hover){
+ main :is(.chips button,.read .rail a):hover{outline:1px solid white;outline-offset:2px}
+ main .read .rail a:not([aria-current]):hover{background:#ffffff21}
+}
+@media(min-width:961px){
+ main .updates section>div{border-left:1px solid #ffffff24}
+ main .read .cols{grid-template-columns:clamp(242px,20vw,310px) minmax(0,1fr);gap:clamp(20px,3vw,52px)}
+ main .read .rail{max-height:calc(100dvh - var(--header-height,96px) - 48px)}
+ main .read .rail a{font-size:clamp(14px,1vw,17px)}
+}
+@media(max-width:960px){
+ main .read .cols{display:block}
+ main .read .rail{display:flex;gap:7px;overflow-x:auto;margin-bottom:18px;max-height:none;position:static}
+ main .read .rail a,main .read .rail a.sub{white-space:nowrap;padding:7px 12px;flex:none;margin:0;min-height:44px}
+ main .updates section{display:block}
+ main .updates section>h2{padding:16px 16px 0}
+ main .updates section>div{padding:12px 16px 18px}
+ main .vault-head{column-gap:12px;padding:24px 0 16px}
+ main .vault-head>p{margin-top:10px}
+ main .vault-head>.en{letter-spacing:.035em}
+ main .chips button{min-height:42px}
+}
+main .read .cols::before,main .home-hero+.wrap::before{inset-block:auto 0;height:100%}
+@media(min-width:961px){main .read .rail a{min-height:40px}}
+@media(max-width:960px){main .read .rail{scroll-snap-type:x proximity}main .read .rail a{scroll-snap-align:start}}

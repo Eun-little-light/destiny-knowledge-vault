@@ -123,6 +123,12 @@ const SAGA_DESC={
   '운명의 사가':'목격자가 사라진 뒤, 아홉의 부름을 따라 태양계의 끝으로. 수호자의 운명은 다시 미지의 경계를 향한다'
 };
 const TL_SVG=new Set(['d1','tdb','how','roi','redwar','coo','warmind','forsaken','shadowkeep','beyond']);
+// 연표와 같은 문양을 사용한다. 4시즌은 포세이큰과 문양을 공유한다.
+function chapterSymbol(s){
+  const key=TLG_DLC[s.id] || (TLG_SEA.has(s.id) && s.id);
+  const path=key?'img/tl/sea/'+key+'.png':tlIco(s.id==='s4'?'forsaken':s.id);
+  return h`<img class="chapter-symbol" width="24" height="24" src="${A(path)}" alt="">`;
+}
 const tlIco=id=>`img/tl/${id}.${TL_SVG.has(id)?'svg':'png'}`;
 const D1_IDS=new Set(['d1','tdb','how','ttk','roi']);
 const isD1Story=s=>D1_IDS.has(s.id)||D1_IDS.has(s.p);
@@ -287,7 +293,7 @@ async function read(id){
   if(location.hash!=at)return;
   const vis=STORY.filter(seen),i=vis.indexOf(s),near=all.filter(a=>a.s==s.id||!a.d1==s.d>'2017.09'&&(NEAR[s.id]?.includes(a.n)||s.x.includes(`'${a.n}'`)||s.x.includes(`\n## ${a.n}\n`)));
   main.innerHTML=h`<div class="read"><section class="hero" data-chapter="${s.id}">${img(s,false)}<div class="wrap">${s.p?h`<span class="en" lang="en">${s.en}</span><h1>${s.t}</h1>`:h`<h1 class="ent" lang="en">${s.en}</h1><span class="kt">${s.t}</span>`}<p>${s.s}</p></div></section>
-  <div class="wrap cols"><nav class="rail" aria-label="장 목록">${vis.map(x=>h`<a href="#s/${x.id}" class="${x.p?'sub':''}" ${x==s?new Raw('aria-current="page"'):''}>${x.t}</a>`)}</nav>
+  <div class="wrap cols"><nav class="rail" aria-label="장 목록">${vis.map(x=>h`<a href="#s/${x.id}" class="${x.p?'sub':''}" ${x==s?new Raw('aria-current="page"'):''}>${chapterSymbol(x)}${x.t}</a>`)}</nav>
   <div><article>${rich(s.x,PICS[s.id],STORY_FIGURES[s.id])}${chapterCases(s)}${near.length?h`<section class="near"><h2>이 장에 나오는 활동</h2><div class="agrid">${near.map(act)}</div></section>`:''}${(s.n||[]).map(([k,t,b,l,u])=>h`<aside class="note"><h3>${t}${tag(k)}</h3>${rich(b)}<small>${l?h`근거: ${u?ext(l,u):l}`:''}</small></aside>`)}</article>
   <p class="src">출시 ${s.d} · 줄거리 확인 ${ext('위키백과',s.u||'https://en.wikipedia.org/wiki/Destiny_2')}${s.i?h` · 그림 ${s.i}`:''}${['s5','s8','s17','s18','s20','s6','anniv30','itl','ep3','s27','renegades','s28'].includes(s.id)?' · 대사 출처 국내 플레이 영상 한국어 자막':s.x.includes('\n> ')?' · 대사는 뜻을 살려 옮겼으며 게임 자막과 표현이 다를 수 있습니다':''}</p>
   <nav class="pn" aria-label="앞뒤 장">${i?h`<a href="#s/${vis[i-1].id}"><small>이전 기록</small>${vis[i-1].t}</a>`:''}${vis[i+1]?h`<a href="#s/${vis[i+1].id}"><small>다음 기록</small>${vis[i+1].t}</a>`:''}</nav></div></div></div>`;
@@ -308,7 +314,7 @@ async function items(w){
   const top=w?SLOT:CLS.slice(0,3),of=x=>w?x.o:x.c,parts=w?[...new Set(L.map(b=>b.t))].sort((a,b)=>a.localeCompare(b,'ko')):PART,els=['물리','전기','태양','공허','시공','초월'];
   const part=x=>w?x.t:PART[Math.min(4,PART.indexOf(x.t)<0?4:PART.indexOf(x.t))];
   const sel=(id,l,o)=>h`<select id="${id}" aria-label="${l}"><option value="">${l} 전체</option>${o.map(x=>h`<option>${x}</option>`)}</select>`;
-  main.innerHTML=h`<div class="wrap"><div class="ph"><span class="en" lang="en">${w?'ARMORY · WEAPONS':'ARMORY · ARMOR'}</span><h1>${w?'무기 지식':'방어구 지식'}</h1><p>${w?'수호자의 무기고에 기록된 모든 무기를 슬롯과 속성별로 정리했습니다. 각 무기를 선택하면 능력치와 특성, 새겨진 지식 기록이 열립니다.':'타이탄, 헌터, 워록의 장비를 부위별로 정리했습니다. 방어구를 선택하면 고유 경이 속성과 세트 효과, 새겨진 전설을 확인하실 수 있습니다.'}</p></div>
+  main.innerHTML=h`<div class="wrap"><div class="ph vault-head"><img src="${A('img/'+(w?'col/weapons-ig.png':'col/armor-ig.png'))}" alt=""><span class="en" lang="en">${w?'ARMORY · WEAPONS':'ARMORY · ARMOR'}</span><h1>${w?'무기 지식':'방어구 지식'}</h1><p>${w?'수호자의 무기고에 기록된 모든 무기를 슬롯과 속성별로 정리했습니다. 각 무기를 선택하면 능력치와 특성, 새겨진 지식 기록이 열립니다.':'타이탄, 헌터, 워록의 장비를 부위별로 정리했습니다. 방어구를 선택하면 고유 경이 속성과 세트 효과, 새겨진 전설을 확인하실 수 있습니다.'}</p></div>
   <div class="chips" id="top-k">${top.map((t,i)=>h`<button data-k="${i}" aria-pressed="${!i}">${t}</button>`)}</div>
   <div class="filt"><input id="fq" type="search" placeholder="${w?'무기 이름, 특성 이름':'방어구 이름, 세트 이름'}" aria-label="이름으로 찾기">${sel('f1','등급',[...RAR].reverse())}${sel('f2',w?'종류':'부위',parts)}${w?sel('f3','속성',els):''}<select id="fsort" aria-label="정렬 기준"><option value="rar_asc">일반→경이순</option><option value="rel">출시일순</option><option value="name">이름순</option></select></div>
   <p class="count" id="cnt" aria-live="polite"></p><div id="g"></div></div>`;
@@ -371,7 +377,7 @@ async function gear(){
   const at=location.hash,L=await load('gear');
   if(location.hash!=at)return;
   const sel=(id,l,o)=>h`<select id="${id}" aria-label="${l}"><option value="">${l} 전체</option>${o.map(x=>h`<option>${x}</option>`)}</select>`;
-  main.innerHTML=h`<div class="wrap"><div class="ph"><span class="en" lang="en">ARMORY · GEAR</span><h1>고스트·참새·우주선</h1><p>수호자와 함께하는 고스트 의체, 참새, 우주선 장비를 등급과 출시 순서대로 정리했습니다. 커서를 올리면 미리보기가 열리고 클릭하면 상세 지식 기록이 표시됩니다.</p></div>
+  main.innerHTML=h`<div class="wrap"><div class="ph vault-head"><img src="${A('img/col/equipment-ig.png')}" alt=""><span class="en" lang="en">ARMORY · GEAR</span><h1>고스트·참새·우주선</h1><p>수호자와 함께하는 고스트 의체, 참새, 우주선 장비를 등급과 출시 순서대로 정리했습니다. 커서를 올리면 미리보기가 열리고 클릭하면 상세 지식 기록이 표시됩니다.</p></div>
   <div class="chips" id="top-k">${GEAR_CATS.map((t,i)=>h`<button data-k="${i}" aria-pressed="${!i}">${t}</button>`)}</div>
   <div class="filt"><input id="fq" type="search" placeholder="고스트·참새·우주선 이름, 획득처" aria-label="장비 찾기">${sel('f1','등급',[...RAR].reverse())}<select id="fsort" aria-label="정렬 기준"><option value="rar_asc">일반→경이순</option><option value="rel">출시일순</option><option value="name">이름순</option></select></div>
   <p class="count" id="cnt" aria-live="polite"></p><div id="g"></div></div>`;
@@ -439,7 +445,7 @@ async function acts(id){
     ['던전',a=>!a.d1&&a.k=='던전','던전'],
     ['임무·모험·황혼전',a=>!a.d1&&!MAIN.includes(a.k)&&!isBG(a),'임무']
   ];let k=tabs[id]?+id:0;
-  main.innerHTML=h`<div class="wrap"><div class="ph"><span class="en" lang="en">OPERATIONS · ACTIVITIES</span><h1>활동</h1><p>공격전, 전장, 레이드, 던전과 주요 작전을 출시 순서대로 분류했습니다. 태양계 곳곳에서 치른 결전의 기록을 종류별로 살펴보십시오.</p></div><div class="chips">${tabs.map(([t,,ic],i)=>h`<button data-k="${i}" aria-pressed="${i==k}">${ic?actSymImg(ic):''}${t}</button>`)}</div>
+  main.innerHTML=h`<div class="wrap"><div class="ph vault-head"><img src="${A('img/act/vanguard.svg')}" alt=""><span class="en" lang="en">OPERATIONS · ACTIVITIES</span><h1>활동</h1><p>공격전, 전장, 레이드, 던전과 주요 작전을 출시 순서대로 분류했습니다. 태양계 곳곳에서 치른 결전의 기록을 종류별로 살펴보십시오.</p></div><div class="chips">${tabs.map(([t,,ic],i)=>h`<button data-k="${i}" aria-pressed="${i==k}">${ic?actSymImg(ic):''}${t}</button>`)}</div>
   <div class="filt"><input id="fq" type="search" placeholder="활동 이름, 장소, 설명" aria-label="활동 찾기"></div><p class="count" id="cnt" aria-live="polite"></p><div id="g"></div></div>`;
   const draw=()=>{const q=$('#fq').value.trim().toLowerCase(),R=L.filter(a=>tabs[k][1](a)&&(!q||[a.n,a.e,a.p,a.x].some(s=>s.toLowerCase().includes(q))));
     const single=k>=1&&k<=4;
@@ -935,7 +941,7 @@ function codex(){
   const cats=['전체',...new Set(Object.values(CODEX).map(c=>c.c).filter(c=>c!='시즌 유물'))];
   const meta=Object.fromEntries(Object.keys(CODEX).map(k=>[k,cxMeta(k)]));
   let curCat='전체',curEra='all';
-  main.innerHTML=h`<div class="wrap"><div class="ph"><span class="en" lang="en">CODEX · ENCYCLOPEDIA</span><h1>백과</h1><p>태양계를 수놓은 인물과 세력, 전장과 초인과적 힘의 기록을 사건 순서대로 정리했습니다. 이야기 본문에 표시된 푸른 낱말을 눌러도 같은 항목이 열립니다.</p></div>
+  main.innerHTML=h`<div class="wrap"><div class="ph vault-head"><img src="${A('img/lore/lore.png')}" alt=""><span class="en" lang="en">CODEX · ENCYCLOPEDIA</span><h1>백과</h1><p>태양계를 수놓은 인물과 세력, 전장과 초인과적 힘의 기록을 사건 순서대로 정리했습니다. 이야기 본문에 표시된 푸른 낱말을 눌러도 같은 항목이 열립니다.</p></div>
   <div class="cx-bar"><div class="chips" id="c-era"><button data-e="all" aria-pressed="true">전체 시대</button><button data-e="d1" aria-pressed="false">데스티니 1</button><button data-e="d2" aria-pressed="false">데스티니 2</button></div></div>
   <div class="chips" id="c-cat">${cats.map((c,i)=>h`<button aria-pressed="${!i}">${c}</button>`)}</div><div id="cg"></div></div>`;
   const draw=()=>{
@@ -1060,7 +1066,7 @@ function chrono(){
 function veteran(){
   const dialogue=(lines,version)=>h`<span class="tag ${version===1?'fan':''}">${version===1?'신규':'베테랑'}</span>
     <div>${lines.filter(line=>line[version]).map(line=>h`<div><b>${line[0]}</b> “${line[version]}”</div>`)}</div>`;
-  main.innerHTML=h`<div class="vet"><div class="wrap"><div class="ph"><span class="en" lang="en">LEGACY OF THE GUARDIAN</span><h1>돌아온 수호자에게</h1>${rich(VET.intro||'')}</div>
+  main.innerHTML=h`<div class="vet"><div class="wrap"><div class="ph vault-head"><img src="${A('img/tl/d1.svg')}" alt=""><span class="en" lang="en">LEGACY OF THE GUARDIAN</span><h1>돌아온 수호자에게</h1>${rich(VET.intro||'')}</div>
   <div class="panels">${VET.panels.map(([e,k,t],i)=>h`<figure><img ${mobilePhotos()?lazySrc(`img/vet${String(i+1).padStart(2,0)}.jpg`):h`src="${A(`img/vet${String(i+1).padStart(2,0)}.jpg`)}"`} alt="${k} 회상 삽화" loading="lazy" width="1920" height="1080"><figcaption><span><b>${k}</b><span class="en" lang="en">${e}</span></span><span>${t}</span></figcaption></figure>`)}</div>
   <h2>오래된 이름을 기억하는 목소리</h2>${VET.lines.map(([title,lines])=>h`<div class="vl"><b>${title}</b>${dialogue(lines,1)}${dialogue(lines,2)}</div>`)}</div></div>`;
 }
@@ -1320,7 +1326,7 @@ function cases(slug){
   const openCases=groups.flatMap(([,entries])=>entries);
   if(!slug){
     const types=['전체',...caseGroups];
-    main.innerHTML=h`${openCases.length?heroFrame():''}<div class="wrap"><div class="ph"><span class="en">CHRONICLES</span><h1>사건 기록</h1>
+    main.innerHTML=h`${openCases.length?heroFrame():''}<div class="wrap"><div class="ph vault-head"><img src="${A('img/act/raid.svg')}" alt=""><span class="en">CHRONICLES</span><h1>사건 기록</h1>
       <p>각 사건의 결말까지 수록했습니다.</p>
       </div><div class="chips" id="case-types">${types.map((t,i)=>h`<button aria-pressed="${!i}" data-kind="${t}">${t}</button>`)}</div>
       <div class="filt"><input type="search" id="case-q" aria-label="사건 찾기" placeholder="사건 · 활동 · 인물 · 무기 · 캠페인"></div>
@@ -1406,7 +1412,7 @@ function cases(slug){
 
 function guide(){
   main.innerHTML=h`<div class="wrap updates guide">
-    <div class="ph"><span class="en">GUIDE · 이용 공지</span><h1>금고 이용 안내</h1>
+    <div class="ph vault-head"><img src="${A('img/lore/light.png')}" alt=""><span class="en">GUIDE · 이용 공지</span><h1>금고 이용 안내</h1>
     <p>돌아오신 걸 환영합니다, 수호자. 아직 끝내지 못한 이야기가 있다면, 먼저 오른쪽 위의 톱니바퀴를 열어 어디까지 읽으셨는지 알려 주세요.</p></div>
     <section><h2>기록 열람</h2><div><h3>여정을 이어 가세요</h3>
     <p><a href="#home">스토리</a>에서 확장팩이나 시즌을 선택하세요. 본문에 표시된 이름을 누르면 해당 인물이나 장소의 기록이 열립니다. 마지막으로 읽은 장은 첫 화면에서 다시 열 수 있습니다.</p>
@@ -1542,7 +1548,7 @@ function updates(){
       </div>`]
   ];
   main.innerHTML=h`<div class="wrap updates">
-    <div class="ph">
+    <div class="ph vault-head"><img src="${A('img/lore/ritual.png')}" alt="">
       <span class="en">PATCH NOTES · <time datetime="2026-12-19">2026.12.19</time></span>
       <h1>보관소 업데이트</h1>
       <p>수호자 여러분, 이번에는 궤도로 돌아가기 전에 화력팀이 남긴 이야기를 조금 더 들여다보겠습니다.</p>
@@ -1652,7 +1658,7 @@ function updates(){
         </ul>
       </div>
     </section>
-    <div class="ph">
+    <div class="ph vault-head"><img src="${A('img/lore/ritual.png')}" alt="">
       <span class="en">업데이트 로그 · <time datetime="2026-12-17">2026.12.17</time> – <time datetime="2026-12-19">12.19</time></span>
       <h2 class="weekly-title">이번 주 보관소 소식</h2>
       <p>이번 주에는 샤크스 경이 여러분을 어떻게 기억하는지 들어 보고, 케이드의 마지막 녹음을 되짚어 봅니다. 그리모어 카드 834장이 우리말로 서고에 들어왔고, 금고에서 한동안 보이지 않던 무기들도 돌아왔습니다.</p>
