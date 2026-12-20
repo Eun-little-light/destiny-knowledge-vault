@@ -97,8 +97,23 @@ function photoSize(path){
   const [w,hgt]=artSizes[path]||[16,9];
   return h`width="${w}" height="${hgt}"`;
 }
+// Keep the same character framing in the article and expanded view.
+const encounterFrames={
+  'voice-orbit.jpg':[880,11,8,858,422],
+  'portrait-cauor.png':[720,226,65,456,570],
+  'portrait-thuun.jpg':[1679,644,0,951,770],
+  'portrait-harrow.jpg':[561,0,0,561,330],
+  'portrait-brakion.png':[747,83,0,664,440]
+};
+const framedPhoto=(frame,img)=>frame?h`<i class="encounter-frame" style="${frame}">${img}</i>`:img;
+function artFrame(path){
+  const rect=encounterFrames[path.split('/').pop()];
+  if(!rect)return '';
+  const [width,x,y,w,hgt]=rect;
+  return `--frame-ratio:${w/hgt};--frame-width:${width/w*100}%;--frame-left:${-100*x/w}%;--frame-top:${-100*y/hgt}%`;
+}
 const storyArt=(path,caption,ref=false,size=null)=>h`<figure class="cut${ref?' story-ref':''}">
-  <button class="cut-open" aria-label="${caption} 크게 보기"><img ${lazySrc(path)} ${size||photoSize(path)} alt="${caption}" loading="lazy" decoding="async"></button>
+  <button class="cut-open" aria-label="${caption} 크게 보기">${framedPhoto(artFrame(path),h`<img ${lazySrc(path)} ${size||photoSize(path)} alt="${caption}" loading="lazy" decoding="async">`)}</button>
   <figcaption>${caption}</figcaption></figure>`;
 const fig=([,f,c])=>storyArt(`img/cut/${f}.jpg`,c);
 function rich(t,P=[],references=[]){
@@ -1797,7 +1812,7 @@ document.addEventListener('click',e=>{
     resolvePhoto(image);
     viewer.className='cut-view';
     viewer.setAttribute('aria-label',image.alt);
-    viewer.innerHTML=h`<button aria-label="닫기" autofocus><img src="${image.src}" alt="${image.alt}"><span>${image.alt}</span><b aria-hidden="true">×</b></button>`;
+    viewer.innerHTML=h`<button aria-label="닫기" autofocus>${framedPhoto(image.closest('.encounter-frame')?.getAttribute('style'),h`<img src="${image.src}" alt="${image.alt}">`)}<span>${image.alt}</span><b aria-hidden="true">×</b></button>`;
     document.body.append(viewer);
     viewer.onclick=()=>viewer.close();
     const close=()=>viewer.close(),scope=pageScope.signal;

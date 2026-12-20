@@ -1947,3 +1947,7 @@ main .read .cols::after{
  main :is(.vault-head,.saga,.clg,.igl,.igb)::before{background-size:300px;background-position:right -84px top -94px;opacity:.14;mask-image:linear-gradient(110deg,transparent 54%,black 94%)}
  main .read .cols::after{display:none}
 }
+
+.encounter-frame{display:block;position:relative;overflow:hidden;margin:auto;aspect-ratio:var(--frame-ratio);width:min(100%,calc(78svh * var(--frame-ratio)),960px)}
+.cut.story-ref .encounter-frame img,.cut-view .encounter-frame img{position:absolute;top:var(--frame-top);left:var(--frame-left);width:var(--frame-width);max-width:none;height:auto;max-height:none}
+.cut-view .encounter-frame{width:min(100%,calc(84svh * var(--frame-ratio)))}
