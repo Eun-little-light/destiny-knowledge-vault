@@ -1828,3 +1828,27 @@ body{background:linear-gradient(180deg,#8f8790 0,#6d6771 55%,#5d5862 100%)!impor
 :root{--dim:#e7e5eb;--ink:#fff}
 body:not(:has(.tlg)) main{text-shadow:0 1px 2px rgba(0,0,0,.25)}
 body:not(:has(.tlg)) .ph p,body:not(:has(.tlg)) .count{color:#eeedf1}
+
+/* ===== 본문 UI를 수집품(인게임) 톤으로 (2026-12-21, 상단 바 제외) ===== */
+main,dialog,.it-tip{--bg:#66606a;--bg2:#4a464f;--panel:rgba(44,44,50,.78);--line:rgba(255,255,255,.2);--link:#f3dc8f}
+main .exp,main .ac,main .cards button,main .note,main .tl .ch .card,main .pn a,main .it,main .bt-it,main .vet figure,main .vl,main .lcards button,main .col-tile,main .update-art a,main .book,main .ent a,main .sub-row,main .btl-glist button,main .d2l-read,main .d2l-th{background:linear-gradient(180deg,rgba(52,51,58,.78),rgba(40,40,46,.86))!important;border-color:rgba(255,255,255,.16)!important;border-radius:0}
+main .ac:hover,main .cards button:hover,main .pn a:hover,main .it:hover,main .bt-it:hover,main .vet figure:hover,main .col-tile:hover,main .sub-row:hover,main .btl-glist button:hover{border-color:rgba(255,255,255,.7)!important}
+main .bt-card{background:#3a3840;border-color:rgba(255,255,255,.16)}
+main .bt-card:hover{border-color:rgba(255,255,255,.7)}
+main .bt-card::after{background:linear-gradient(0deg,rgba(34,33,39,.96) 0%,rgba(34,33,39,.72) 46%,rgba(34,33,39,.16) 78%,transparent)}
+main .chips button,dialog .set-row button,main .sub-cls button,main .sub-ver button,main .btl-nums button,main .btl-cats button{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.3);color:#ececf0;border-radius:0}
+main .chips button:hover,dialog .set-row button:hover,main .sub-cls button:hover,main .btl-nums button:hover,main .btl-cats button:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.75);color:#fff}
+main .chips button[aria-pressed=true],dialog .set-row button[aria-pressed=true],main .sub-cls button[aria-pressed=true],main .sub-ver button[aria-pressed=true],main .btl-cats button[aria-pressed=true],main .btl-nums button[aria-current=true]{background:rgba(226,226,230,.92);border-color:#f2f2f4;color:#26272c;text-shadow:none}
+main .filt input,main .filt select,main .d2l-q,main .col-ctrl input,main .col-ctrl select,#sdlg input,#cmd select,dialog .set-row select{background:rgba(20,20,26,.35);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:0}
+main .filt input:focus,main .d2l-q:focus,#sdlg input:focus{border-color:#fff;outline:none}
+dialog{background:linear-gradient(180deg,#5e5963 0,#46434b 60%,#3b3a41 100%)!important;border:1px solid rgba(255,255,255,.3)!important;color:#f2f2f4}
+dialog::backdrop{background:rgba(20,18,24,.55)}
+main .filt,main .eras{background:rgba(102,96,106,.92)}
+main .term,dialog .term{color:#f3dc8f;border-bottom-color:rgba(243,220,143,.5)}
+main .gpill.term,dialog .gpill.term{border-color:rgba(243,220,143,.45)}
+main .gpill.term:hover,dialog .gpill.term:hover{background:rgba(243,220,143,.18)}
+main .igb-cols a{color:#f3dc8f}
+main .vl{border-left:2px solid var(--gold)!important}
+main .bt-it-tx small,main .vet figcaption .en{color:#c4c2ca}
+main .vet figcaption>span:last-child{color:#ececf0}
+main .home-bar{background:linear-gradient(180deg,rgba(52,51,58,.85),rgba(40,40,46,.92))!important;border-color:rgba(255,255,255,.18)!important}
