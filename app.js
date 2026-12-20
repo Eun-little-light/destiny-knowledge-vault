@@ -1547,13 +1547,13 @@ function updates(){
           <li>연표를 게임 속 ‘빛과 어둠의 대서사시’ 화면처럼 다시 만들었습니다. 확장팩은 육각형, 추가 확장팩은 마름모, 시즌과 에피소드는 문양으로 표시하고, 화면 전체를 채웁니다.</li>
           <li>A와 D, 양옆 화살표, 아래 막대로 다섯 쪽을 넘길 수 있습니다.</li>
           <li>노드에 마우스를 올리면 게임 속 툴팁 모양의 설명 창이 열립니다. 확장판과 시즌 설명은 번지 공식 게임 데이터의 문구를 썼고, 공식 문구가 없는 항목은 보관소 소개문을 보여 줍니다.</li>
-          <li>데스티니, 붉은 전쟁, 업적의 기념비와 추가 확장팩(도사리는 어둠, 늑대의 가문, 오시리스의 저주, 전쟁지능, 번지 30주년, 빛 속으로)에도 짧은 설명을 붙였습니다. 노드 간격을 좁혀 왼쪽부터 차례로 놓았습니다.</li>
+          <li>데스티니, 붉은 전쟁, 업적의 기념비와 추가 확장팩(도사리는 어둠, 늑대의 가문, 오시리스의 저주, 전쟁지능, 번지 30주년, 빛 속으로)에도 설명을 붙였습니다. 확장팩 옆 문구는 게임처럼 한 줄로 줄이고, 노드는 쪽마다 같은 간격으로 놓았습니다.</li>
         </ul>
       </div>
       <div><h3><a href="#collections">수집품</a></h3>
         <ul>
           <li>수집품을 게임 속 화면처럼 왼쪽 ‘아이템’, 오른쪽 ‘기록’과 ‘배지’로 나눴습니다. 최근 발견 칸은 두지 않았습니다.</li>
-          <li>아이템 카드 여섯 장의 문양과 글씨, 카운트를 게임 화면에 맞췄습니다. 카운트는 ‘보관소 수록 수 / 전체 수집품 수’로 표시합니다. 전체 수는 번지 공식 게임 데이터의 수집품 분류를 기준으로 셉니다.</li>
+          <li>아이템 카드 여섯 장의 문양과 글씨, 카운트를 게임 화면에 맞췄습니다. 카운트는 게임처럼 ‘수집 수 / 전체 수’로 표시하며, 보관소에 수록된 아이템을 모두 수집한 상태로 보여 줍니다.</li>
           <li>기록에서 지식, 백과, 사건 기록, 활동으로 이동합니다. 이 네 메뉴는 상단 바에서 빼고 이곳으로 옮겼습니다.</li>
           <li>배지 39개를 번지 공식 게임 데이터에서 가져와 출시순으로 정렬했습니다. 세 줄씩 넘겨 볼 수 있고, 마우스를 올리면 배지 구성이, 선택하면 직업별 아이템 목록이 열립니다. 목록의 아이템을 선택하면 상세 정보를 볼 수 있습니다.</li>
         </ul>
@@ -1883,11 +1883,11 @@ $('#hk-ord')?.addEventListener('click',()=>heroCtrl?.toggleOrd());
 $('#hk-tog')?.addEventListener('click',()=>heroCtrl?.toggleAuto());
 /* 인게임 '빛과 어둠의 대서사시' 타임라인 (2026-12-20 사용자 요청, 기존 chrono는 그대로 두고 화면만 교체) */
 const TLG_PAGES=[
-  {g:'빛과 어둠의 대서사시',n:[['d1','start',14],['tdb','dlc',26,'dn'],['ttk','hex',37,'up'],['how','dlc',47,'dn'],['roi','hex',72,'dn']]},
-  {g:'빛과 어둠의 대서사시',n:[['redwar','start',14],['coo','dlc',34,'dn'],['warmind','dlc',56,'dn']]},
-  {g:'빛과 어둠의 대서사시',n:[['forsaken','hex',16.4,'up','sh'],['shadowkeep','hex',31,'dn','pt'],['beyond','hex',63.3,'up','sh']]},
-  {g:'빛과 어둠의 대서사시',n:[['anniv30','dlc',14.4,'dn'],['witchqueen','hex',20.8,'up','sh'],['lightfall','hex',49.9,'dn','sh'],['finalshape','hex',60,'up'],['itl','dlc',81,'dn']]},
-  {g:'운명의 서사',n:[['edge','hex',26.2,'dn'],['renegades','hex',49.6,'up'],['mot','end',88.8]]}
+  {g:'빛과 어둠의 대서사시',n:[['d1','start',11],['tdb','dlc',26,'dn'],['ttk','hex',41,'up'],['how','dlc',56,'dn'],['roi','hex',71,'up']]},
+  {g:'빛과 어둠의 대서사시',n:[['redwar','start',12],['coo','dlc',42,'dn'],['warmind','dlc',72,'dn']]},
+  {g:'빛과 어둠의 대서사시',n:[['forsaken','hex',12,'up','sh'],['shadowkeep','hex',42,'dn','pt'],['beyond','hex',72,'up','sh']]},
+  {g:'빛과 어둠의 대서사시',n:[['anniv30','dlc',11,'dn'],['witchqueen','hex',26,'up','sh'],['lightfall','hex',41,'dn','sh'],['finalshape','hex',56,'up'],['itl','dlc',71,'dn']]},
+  {g:'운명의 서사',n:[['edge','hex',12,'dn'],['renegades','hex',46,'up'],['mot','end',80]]}
 ];
 const TLG_SH={forsaken:'#6d6a2a',beyond:'#1e2a72',witchqueen:'#17664a',lightfall:'#6a2a4a'};
 const TLG_SEA=new Set(['s5','s6','s7','s8','s9','s10','s11','s12','s13','s14','s15','s16','s17','s18','s19','s20','s21','s22','s23','ep1','ep2','ep3','s27','s28']);
@@ -1979,13 +1979,13 @@ async function collectionsD2(){
   const cov=id=>{const c=CN?.[id];if(!c)return null;let g=0;c.h.forEach((x,i)=>{if(HS.has(x)||NS.has(c.n[i]))g++});return [g,c.h.length]};
   const CV=Object.fromEntries(cards.map(([id])=>[id,cov(id)]));
   const sumG=Object.values(CV).reduce((n,v)=>n+(v?v[0]:0),0),sumT=Object.values(CV).reduce((n,v)=>n+(v?v[1]:0),0);
-  const ct=(id,n)=>CV[id]?h`<b>${CV[id][0].toLocaleString()}</b><i>&thinsp;/&thinsp;${CV[id][1].toLocaleString()}</i>`:h`<b>${n.toLocaleString()}</b>`;
+  const ct=(id,n)=>h`<b>${n.toLocaleString()}</b><i>&thinsp;/&thinsp;${n.toLocaleString()}</i>`;
   const recs=[['#lore','지식','img/witchqueen.jpg'],['#codex','백과','img/finalshape.jpg'],['#cases','사건 기록','img/ttk.jpg'],['#acts','활동','img/lightfall.jpg']];
   const sp=t=>t.split('').join(' ');
   const visit=currentVisit;let bp=visit.badgePage??0;
   main.innerHTML=h`<div class="clg"><div class="clg-in">
     <section class="clg-l">
-      <h2 class="clg-bar">${sp('아이템')} &nbsp;–&nbsp; ${CN?sp(sumG+'/'+sumT):sp(String(total))}</h2>
+      <h2 class="clg-bar">${sp('아이템')} &nbsp;–&nbsp; ${sp(total+'/'+total)}</h2>
       <div class="clg-grid">${cards.map(([id,ko,n])=>h`<a class="clg-card" href="#collections/${id}"><span class="clg-ic"><img class="col-em" src="${A(`img/col/${id}-ig.png`)}" alt="" aria-hidden="true"></span><span class="clg-nm">${ko}</span><span class="clg-ct">${ct(id,n)}</span></a>`)}</div>
     </section>
     <section class="clg-r">

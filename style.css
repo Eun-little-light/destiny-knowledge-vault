@@ -1620,3 +1620,13 @@ button.bdv-it{cursor:pointer}button.bdv-it:hover{border-color:#fff;background:#6
   .tlg-nd{width:auto;font-size:13px;margin-top:4px}
 }
 .tlg-dial .tlg-nd{width:calc(var(--u)*340)}
+@media(min-width:861px){.tlg-n{left:var(--x)}}
+/* 확장팩 옆 문구는 인게임처럼 한 줄로 간략하게 */
+.tlg-tx p,.tlg-nd{-webkit-line-clamp:1;line-clamp:1}
+.tlg-tx p{max-width:calc(var(--u)*470)}
+.tlg-end .tlg-orbl{right:calc(var(--u)*150);text-align:right}
+/* 폰: 상단 상태 표시줄 블러(스크롤 가장자리 효과)가 DKV를 가리지 않게 여유를 둠 (2026-12-21) */
+@media(pointer:coarse) and (max-width:980px){
+  .top-e{padding-top:calc(env(safe-area-inset-top,0px) + 16px)}
+  .top-e::before{height:env(safe-area-inset-top,0px)}
+}
