@@ -1424,6 +1424,7 @@ function guide(){
     <div><h3>수집품 둘러보기</h3>
     <p><a href="#collections">수집품</a> 왼쪽의 아이템 카드(경이, 무기, 방어구, 시즌 유물, 장비, 문양)를 선택하면 게임 속 수집품 화면이 열립니다. 위쪽 문양 버튼으로 큰 분류를, 왼쪽 목록으로 세부 분류를 고르고, 오른쪽 화살표로 쪽을 넘기세요. 이 화면에서는 <kbd>W</kbd> <kbd>S</kbd>로 왼쪽 분류를 위아래로, <kbd>A</kbd> <kbd>D</kbd>로 쪽을 넘깁니다. 아이템에 마우스를 올리면 미리보기 창이 열립니다. 방어구는 세트별로 묶여 있습니다. 아이템을 선택하면 상세 정보가 열리고, <kbd>Esc</kbd>나 오른쪽 아래의 닫기를 누르면 수집품으로 돌아갑니다.</p>
     <p>지식과 백과도 같은 화면으로 열립니다. 지식은 위쪽 버튼으로 데스티니 2 지식, 데스티니 1 그리모어, 하위직업, 만신전, 한정판 로어북을 고르고, 백과는 시대를 고른 뒤 왼쪽에서 진영을 고르세요.</p>
+    <p>책이나 백과 항목을 선택하면 게임 속 지식 화면이 열립니다. 왼쪽 글 목록에서 글을 고르고, <kbd>W</kbd> <kbd>S</kbd>로 이전·다음 글, <kbd>A</kbd> <kbd>D</kbd>나 아래 쪽 문양으로 쪽을 넘깁니다. 마지막 쪽에서 <kbd>D</kbd>를 누르면 다음 글로 넘어가고, <kbd>Esc</kbd>로 목록에 돌아갑니다. 그리모어와 한정판 로어북은 ‘영어 원문’ 버튼으로 원문을 볼 수 있습니다.</p>
     <p>오른쪽 아래 <b>배지</b>는 출시순으로 놓여 있습니다. 마우스를 올리면 배지 구성이, 선택하면 직업별 아이템이 보입니다.</p></div>
     <div><h3>지식과 백과를 오가며</h3>
     <p>지식을 읽다가 낯선 이름이 보이면 본문 아래의 <b>백과</b> 표시를 누르세요. 그 글에 나오는 인물과 세력, 장소의 기록이 열립니다.</p>
@@ -1553,7 +1554,8 @@ function updates(){
           <li>연표를 게임 속 ‘빛과 어둠의 대서사시’ 화면처럼 다시 만들었습니다. 확장팩은 육각형, 추가 확장팩은 마름모, 시즌과 에피소드는 문양으로 표시하고, 화면 전체를 채웁니다.</li>
           <li>양옆 화살표, 아래 막대, 방향키 ←와 →, 오른쪽 아래 ‹ › 표시로 다섯 쪽을 넘길 수 있습니다.</li>
           <li>노드에 마우스를 올리면 게임 속 툴팁 모양의 설명 창이 열립니다. 확장판과 시즌 설명은 번지 공식 게임 데이터의 문구를 썼고, 공식 문구가 없는 항목은 보관소 소개문을 보여 줍니다.</li>
-          <li>데스티니, 붉은 전쟁, 업적의 기념비와 추가 확장팩(도사리는 어둠, 늑대의 가문, 오시리스의 저주, 전쟁지능, 번지 30주년, 빛 속으로)에도 설명을 붙였습니다. 확장팩 옆 문구는 게임처럼 한 줄로 줄이고, 노드는 쪽마다 같은 간격으로 놓았습니다.</li>
+          <li>데스티니, 붉은 전쟁, 업적의 기념비와 추가 확장팩(도사리는 어둠, 늑대의 가문, 오시리스의 저주, 전쟁지능, 번지 30주년, 빛 속으로)에도 설명을 붙였습니다. 확장팩 옆 문구는 게임처럼 한 줄로 두고, 노드는 쪽마다 같은 간격으로 놓았습니다.</li>
+          <li>확장팩 옆 한 줄 문구는 긴 설명을 잘라 쓰지 않고, 확장팩마다 이야기에 맞는 짧은 문구를 따로 달았습니다(예: 굴복자의 왕 ‘오릭스가 토성에 닻을 내립니다’). 전체 설명은 마우스를 올린 설명 창에 그대로 있습니다.</li>
         </ul>
       </div>
       <div><h3><a href="#collections">수집품</a></h3>
@@ -1568,9 +1570,18 @@ function updates(){
         <ul>
           <li>경이, 무기, 방어구, 시즌 유물, 장비, 문양 카드를 선택하면 게임 속 수집품 목록 화면이 열립니다. 제목과 문양, 위쪽 분류 버튼, 왼쪽 세부 분류, 오른쪽 3열 목록과 쪽 넘김을 게임과 같은 배치로 만들었습니다.</li>
           <li>분류와 이름, 순서는 번지 공식 게임 데이터의 수집품 분류를 그대로 따랐습니다. 무기는 주 무기·특수 화기·중화기, 방어구는 직업과 획득처별 세트, 장비는 시즌별로 나뉩니다.</li>
-          <li>지식과 백과의 첫 화면도 같은 목록 화면으로 바꿨습니다. 책이나 항목을 선택하면 기존 읽기 화면이 열립니다.</li>
+          <li>지식과 백과의 첫 화면도 같은 목록 화면으로 바꿨습니다.</li>
           <li><kbd>W</kbd> <kbd>S</kbd>로 왼쪽 분류를 위아래로 옮기고, <kbd>A</kbd> <kbd>D</kbd>로 쪽을 넘깁니다. <kbd>Esc</kbd>나 오른쪽 아래 닫기로 수집품 화면에 돌아갑니다.</li>
           <li>아이템과 백과 항목에 마우스를 올리면 기존 수집품과 같은 미리보기 창이 열립니다.</li>
+        </ul>
+      </div>
+      <div><h3><a href="#lore">지식</a> · <a href="#codex">백과</a> 읽기 화면</h3>
+        <ul>
+          <li>책이나 항목을 선택하면 게임 속 지식 화면이 열립니다. 왼쪽에 제목과 분류 문양, 책에 담긴 글 목록(로마 숫자), 가운데에 책 제목과 표지, ‘n / N’ 표시, 오른쪽에 글 제목과 본문이 놓입니다.</li>
+          <li>긴 글은 쪽으로 나뉘고, 아래 쪽 문양(1, 2, 3…)으로 넘깁니다.</li>
+          <li><kbd>W</kbd> <kbd>S</kbd>로 이전·다음 글을, <kbd>A</kbd> <kbd>D</kbd>로 쪽을 넘깁니다. 마지막 쪽에서 <kbd>D</kbd>를 누르면 다음 글로 이어집니다. <kbd>Esc</kbd>로 목록에 돌아갑니다.</li>
+          <li>데스티니 2 지식, 데스티니 1 그리모어, 하위직업, 만신전, 한정판 로어북과 백과 항목이 모두 같은 화면을 씁니다. 그리모어와 한정판 로어북은 오른쪽 위 ‘영어 원문’ 버튼으로 원문을 볼 수 있고, 등장 고유명사와 백과 연결, 나오는 지식 목록도 본문 끝에 그대로 있습니다.</li>
+          <li>백과 항목은 위쪽 버튼으로 전체·데스티니 1·데스티니 2를 고르고, 같은 분류의 다른 항목을 왼쪽에서 고릅니다. 본문의 푸른 낱말을 누르면 지금처럼 백과 창이 열립니다.</li>
         </ul>
       </div>
       <div><h3><a href="#guide">이용 안내</a></h3>
@@ -1914,6 +1925,8 @@ const TLG_SEA=new Set(['s5','s6','s7','s8','s9','s10','s11','s12','s13','s14','s
 const TLG_DLC={coo:'dlc-coo',warmind:'dlc-warmind',anniv30:'dlc-anniv30',itl:'dlc-itl'};
 // 번지 매니페스트 공식 설명 (확장판: 캠페인 활동 정의, 시즌·에피소드: DestinySeasonDefinition). 없는 항목은 보관소 소개문
 const TLG_DESC={"beyond": "빛의 저편으로 가서 유로파의 얼어붙은 국경지대에 숨겨진 어둠의 비밀을 밝혀내세요.", "shadowkeep": "달의 그림자로부터 새로운 악몽이 출현했습니다. 그리고 과거의 환각에 시달리던 에리스 몬이 돌아왔습니다. 악몽이 달을 벗어나 인류를 암흑기로 되돌리기 전에 에리스 몬과 힘을 합쳐서 그들을 처치하세요.", "forsaken": "무법의 개척지이자 부서진 자들의 고향인 리프로 돌아가십시오.\n\n살인자와 그 무리를 추적하고, 이 행성계의 하층민들과 연합하여, 옳지 않은 쪽에 서서 정의를 실현하십시오.", "witchqueen": "사바툰의 초현실적인 왕좌 세계로 침투하여 숨겨진 기억을 드러내고 거짓 그물망을 노출시키세요.", "anniv30": "쥴이 당신을 영원의 해안으로 초대합니다. 그곳에서 당신은 실력을 시험받고… 합당한 보상을 얻을 것입니다. 게임 업계의 전설적인 유산에 헌정하는 새로운 콘텐츠와 함께 번지의 30주년을 함께 축하해 주세요.", "lightfall": "목격자가 나타나 도시와 여행자, 태양계 전체를 위협합니다. 목격자는 새로운 신봉자, 칼루스 황제의 도움을 받아, 세계에 두 번째 붕괴를 불러오려 합니다.\n\n칼루스 황제를 태양계 끝까지 추격하세요. 구름 질주자의 방식을 배우고, 새로운 어둠의 힘인 초월을 휘둘러 칼루스의 통치에 종말을 가져오세요.", "finalshape": "최후의 형체가 다가옵니다. 목격자의 뒤틀린 설계에 맞추어 현실이 악몽처럼 경화된 형체입니다.\n\n여행자의 중심부로 향하는 위험한 여정에 착수하고, 선봉대를 결집하여, 빛과 어둠의 전쟁을 끝내세요.", "edge": "뭔가가 우리를 부르고 있습니다. 태양계 가장자리에 위치한 행성에서 도착한 메시지가 선봉대를 이끕니다. 그 초대의 출처를 추적하고, 우리의 미래를 재정의할 진실을 밝혀내세요.", "renegades": "범죄의 세계에 뛰어들어 악의 제국을 물리치세요. 무법지대로 나아가 태양계의 새로운 드레젠에 관한 비밀을 밝혀보세요. 전투력과 크레딧, 평판을 쌓아가세요.", "s4": "새 시즌이 열렸습니다! 뒤엉킨 해안을 탐험하고, 사망한 전설을 대신해 복수하고, 갬빗에서 악당으로 활약해보세요.", "s5": "새로운 시즌이 시작되었습니다! 과거의 영광을 다시 찾고 아름다운 새 파괴 도구를 획득하세요.", "s6": "새로운 시즌이 시작되었습니다! 어떤 수호자가 되고 싶은지 선택할 시간입니다. 앞으로의 여정을 위해 결단을 내리세요.", "s7": "새로운 시즌이 시작됐습니다! 강대한 칼루스 황제로부터 선물을 받으세요. 행성계 전역에서 잃어버린 보물을 찾으세요.", "s8": "…순환합니다. 고대의 적이 옛 전장을 더럽히려 돌아옵니다. 시간은 원을 그리며…", "s9": "수성에서 시간의 가닥을 다시 엮고 희망의 불씨를 피우세요.", "s10": "전능자가 최후의 도시로 돌진해 오고 있습니다. 각계각층의 수호자들은 기갑단 태양 파괴자에 대항하고 오랜 경쟁자들과 새로운 유대관계를 형성하기 위해 힘을 모아 연합해야 합니다.", "s11": "전능자가 최후의 도시로 돌진해 오고 있습니다. 이 위기를 극복하기 위해서는 다른 동맹들과 힘을 합쳐 태양계에 마지막 남은 기갑단의 흔적을 전멸시켜야 합니다.", "s12": "피라미드로 인해 행성계가 혼돈에 빠진 지금, 수호자들은 예상 밖의 동지와 손을 잡고 시부 아라스의 무시무시한 세력을 쫓으며 군체 신의 정체 모를 비밀석탑 망을 해체해야만 합니다.", "s13": "카이아틀 여제의 세력과 싸우고 기갑단의 용사를 상대로 자신의 힘을 증명하세요.", "s14": "최후의 도시가 끝없는 밤에 잠식되었습니다. 신성한 융합자인 미스락스의 도움을 받아 벡스 네트워크를 해킹해야 합니다.", "s15": "숨어있던 사바툰이 모습을 드러내면서 밝혀진 끔찍한 사실에 선봉대는 충격에 휩싸입니다. 시부 아라스가 자매인 사바툰을 바짝 뒤쫓아 오자, 그녀는 벌레로부터 자신을 해방시켜 주면 어둠에 대한 진실을 알려 주겠다고 제안합니다.", "s16": "사바툰의 빛의 군체가 수호자의 힘의 근원을 위협하자, 선봉대와 카이아틀 여제의 위태로운 연합이 인류의 생존을 지탱하는 마지막 디딤돌이 됩니다. 빛을 억제하는 기술이 도입된 창을 들고, 수호자는 살라딘 경과 카이아틀이 가장 신뢰하는 사이온과 힘을 합쳐 빛의 군체 정신에 감춰진 비밀을 찾아내고 적의 끔찍한 계획을 막아내야 합니다.", "s17": "추방된 기갑단 황제 칼루스의 감옥 함선이 돌아왔습니다. 그 함선의 귀환이 끝의 시작을 알리고, 한때 잠들었던 달의 피라미드가 다시 꿈틀거리며 깨어납니다. 에리스 몬의 주술의 도움을 받아, 수호자는 카이아틀 여제와 자발라 사령관, 까마귀와 함께 리바이어던과 달의 피라미드의 수수께끼를 풀어내고 너무 늦기 전에 칼루스를 막아야 합니다.", "s18": "구원의 가문의 켈 에라미스가 유로파의 얼음 감옥에서 빠져나왔습니다. 에라미스가 엘릭스니 전설의 옛 해적 군주들을 집결시킵니다. 수호자는 자신의 선원을 모아 강력한 어둠의 성물이 에라미스의 손에 떨어지기 전에 되찾아야 합니다.", "s19": "아나 브레이와 오시리스를 도와 전쟁지능 라스푸틴을 복원할 방법을 찾아 태양계의 적을 물리치세요.", "s20": "목격자의 공격 이후 선봉대는 가까운 아군들을 소집합니다. 수호자는 각성자의 정의로운 힘을 마스터하여 그림자 군단의 침략을 막고, 여왕 근위병으로서의 면모를 보여주어야 합니다.", "s21": "타이탄의 메탄 바다 깊은 수심으로 잠수하여 잃어버린 기술과 지식을 찾으세요.", "s22": "사바툰의 고스트인 임마루가 선봉대에게 접근하여 엄청난 거래를 제안합니다. 마녀 여왕이 목격자를 추적하는 데 필요한 정보를 가지고 있으니, 먼저 그녀의 여동생 시부 아라스와 싸워주면 정보를 주겠다는 것입니다.\n\n신비로운 의식의 힘으로 수호자들은 에리스 몬을 위한 공물을 모아 그녀가 군체 거짓의 신과 맺은 위험한 조약을 이행할 수 있도록 도와야 합니다.", "s23": "꿈의 도시로 돌아가 마라 여왕이 마지막 소원을 빌 수 있도록 도우세요.", "coo": "새 시즌이 열렸습니다! 무한의 숲을 탐험하여 오시리스의 비밀을 밝히고 수성에서 새로운 도전을 해 보세요.", "warmind": "새 시즌이 열렸습니다! 과거의 성물을 찾아 라스푸틴과 얼어붙은 화성 지면 아래에 있는 잊혀진 것들의 비밀을 알아내십시오.", "ep1": "최후의 형체 사건의 여파로 행성계 전체가 혼란에 빠진 가운데, 정체불명의 물체가 네소스로 추락했습니다.\n\n수호자들은 신비로운 네소스의 핵으로 깊이 들어가, 새롭게 등장한 놀랍고 무서운 힘을 휘두르는 위협에 맞서 싸워야 합니다.", "ep2": "엘릭스니의 상황이 좋지 않습니다. 빛의 가문 지도자 미스락스가 초인과적 저주에 걸려 서서히 타락하고 있으며, 새로운 망령 경멸자의 등장으로 태양계가 또다시 위협받고 있습니다.\n\n아이도의 도움을 받아 수호자들은 부활한 경멸자들과 맞서 싸우고, 미스락스 영혼의 운명을 걸고 형이상학적인 전투에도 맞서 싸워야 합니다.", "ep3": "드레드노트가 돌아옵니다. 강력한 굴복자들이 행성계를 압도하며 위협합니다.\n\n격렬한 공격에서 살아남기 위해, 수호자들은 굴복자 힘의 비밀을 알아내어 이를 이용해야 합니다.", "s27": "선봉대가 태양계의 끝에서 우주의 비밀을 파헤치는 동안, 도시 방어군은 가까운 곳에서 잃어버린 영토를 되찾기 위해 치열하게 싸우고 있습니다.", "mot": "수호자의 신조, 수호자, 그리고 인류의 끈기에 보내는 찬사입니다."};
+// 연표 옆 한 줄 문구 (인게임처럼 짧게, 각 확장판·이야기 내용에 맞춤). 전체 설명은 마우스를 올린 창에 그대로
+const TLG_TAG={d1:'고스트가 첫 수호자를 깨웁니다',tdb:'달에서 크로타가 깨어납니다',ttk:'오릭스가 토성에 닻을 내립니다',how:'스콜라스가 리프에서 봉기합니다',roi:'펠윈터 봉우리에 SIVA가 타오릅니다',redwar:'붉은 군단이 최후의 도시를 짓밟습니다',coo:'수성에 무한의 숲이 열립니다',warmind:'라스푸틴이 화성에서 깨어납니다',forsaken:'케이드-6의 복수가 시작됩니다',shadowkeep:'달에서 검은 피라미드가 눈을 뜹니다',beyond:'유로파에서 시공의 힘이 깨어납니다',anniv30:'쥴이 영원의 해안으로 초대합니다',witchqueen:'빛을 두른 군체가 나타납니다',lightfall:'검은 함대가 네오무나를 노립니다',finalshape:'여행자의 창백한 심장으로 향합니다',itl:'샤크스 경이 무기고를 엽니다',edge:'케플러에서 운명의 부름이 옵니다',renegades:'화성에 거대한 제국이 솟아오릅니다',mot:'여행자가 최후의 도시 위로 돌아옵니다'};
 const tlgSpace=t=>t.replace(/\s+/g,'\u2003').split('').join(' ');
 function chronoD2(){
   const byId=Object.fromEntries(STORY.map(s=>[s.id,s]));
@@ -1928,8 +1941,8 @@ function chronoD2(){
   const glyph=s=>TLG_SEA.has(s.id)?h`<img src="${A(`img/tl/sea/${s.id}.png`)}" alt="">`:h`<i class="tlg-gdot"></i>`;
   const node=([id,kind,x,dir,axis])=>{
     const s=byId[id],isCur=id==cur,lnk=`#s/${id}`;
-    if(kind=='start'||kind=='end')return h`<div class="tlg-n tlg-${kind}" style="--x:${x}%;--xn:${x}"><a class="tlg-orb" href="${lnk}" data-bg="${id}" title="${s.t}"><img src="${ico(id)}" alt=""></a><a class="tlg-orbl" href="${lnk}" data-bg="${id}">${isCur?h`<em>최신 기록</em>`:''}${s.t}<span class="tlg-nd">${TLG_DESC[id]||s.s}</span></a></div>`;
-    if(kind=='dlc')return h`<div class="tlg-n tlg-dlc ${dir}" style="--x:${x}%;--xn:${x}"><i class="tlg-stem"></i><i class="tlg-pt"></i><a class="tlg-dia" href="${lnk}" data-bg="${id}" title="${s.t}"><span><img src="${TLG_DLC[id]?A(`img/tl/sea/${TLG_DLC[id]}.png`):ico(id)}" alt=""></span></a><a class="tlg-dial" href="${lnk}" data-bg="${id}">${s.t}<span class="tlg-nd">${TLG_DESC[id]||s.s}</span></a></div>`;
+    if(kind=='start'||kind=='end')return h`<div class="tlg-n tlg-${kind}" style="--x:${x}%;--xn:${x}"><a class="tlg-orb" href="${lnk}" data-bg="${id}" title="${s.t}"><img src="${ico(id)}" alt=""></a><a class="tlg-orbl" href="${lnk}" data-bg="${id}">${isCur?h`<em>최신 기록</em>`:''}${s.t}<span class="tlg-nd">${TLG_TAG[id]||TLG_DESC[id]||s.s}</span></a></div>`;
+    if(kind=='dlc')return h`<div class="tlg-n tlg-dlc ${dir}" style="--x:${x}%;--xn:${x}"><i class="tlg-stem"></i><i class="tlg-pt"></i><a class="tlg-dia" href="${lnk}" data-bg="${id}" title="${s.t}"><span><img src="${TLG_DLC[id]?A(`img/tl/sea/${TLG_DLC[id]}.png`):ico(id)}" alt=""></span></a><a class="tlg-dial" href="${lnk}" data-bg="${id}">${s.t}<span class="tlg-nd">${TLG_TAG[id]||TLG_DESC[id]||s.s}</span></a></div>`;
     const ss=seas(id);
     return h`<div class="tlg-n tlg-hex ${dir}" style="--x:${x}%;--xn:${x}">
       <i class="tlg-stem"></i>${axis=='sh'?h`<a class="tlg-sh" href="${lnk}" data-bg="${id}" style="--shc:${TLG_SH[id]}"><img src="${ico(id)}" alt=""></a>`:axis=='pt'?h`<a class="tlg-ptn" href="${lnk}" data-bg="${id}"><img src="${ico(id)}" alt=""></a>`:h`<i class="tlg-pt"></i>`}
@@ -1938,7 +1951,7 @@ function chronoD2(){
         <div class="tlg-tx">
           ${isCur?h`<small class="tlg-cur">현재 확장판</small>`:''}
           <a class="tlg-tt" href="${lnk}" data-bg="${id}">${tlgSpace(s.t)}</a>
-          <p>${s.s}</p>
+          <p>${TLG_TAG[id]||s.s}</p>
           ${ss.length?h`<div class="tlg-sea">${ss.map((x,i)=>h`${i?new Raw('<i class="tlg-dash"></i>'):''}<a href="#s/${x.id}" data-bg="${x.id}" title="${x.t}" aria-label="${x.t}">${glyph(x)}</a>`)}</div>`:''}
         </div>
       </div></div>`;
@@ -2088,7 +2101,7 @@ function igList(spec){
     const pages=Math.max(1,Math.ceil(all.length/per));if(st.p>=pages)st.p=pages-1;
     const cur=all.slice(st.p*per,(st.p+1)*per);
     const tile=x=>{const inner=h`<span class="igl-im"><img src="${x.img}" alt="" loading="lazy">${x.wm?h`<img class="igl-wm" src="${x.wm}" alt="">`:''}</span><span class="igl-nm">${x.n}</span>`;
-      return x.href?h`<a class="igl-t" href="${x.href}">${inner}</a>`:x.dc?h`<button class="igl-t" data-c="${x.dc}">${inner}</button>`:x.attr?h`<button class="igl-t" data-i="${x.attr}">${inner}</button>`:h`<div class="igl-t">${inner}</div>`};
+      return x.href?h`<a class="igl-t" href="${x.href}" ${x.cx?new Raw(`data-cx="${esc(x.cx)}"`):''}>${inner}</a>`:x.dc?h`<button class="igl-t" data-c="${x.dc}">${inner}</button>`:x.attr?h`<button class="igl-t" data-i="${x.attr}">${inner}</button>`:h`<div class="igl-t">${inner}</div>`};
     const setRow=([n,its])=>h`<div class="igl-set">${its.slice(0,5).map(x=>x.attr?h`<button class="igl-sim" data-i="${x.attr}" title="${x.n}"><img src="${x.img}" alt="" loading="lazy">${x.wm?h`<img class="igl-wm" src="${x.wm}" alt="">`:''}</button>`:h`<span class="igl-sim" title="${x.n}"><img src="${x.img}" alt="" loading="lazy">${x.wm?h`<img class="igl-wm" src="${x.wm}" alt="">`:''}</span>`)}<span class="igl-nm">${n}</span></div>`;
     const empty=per-cur.length;
     main.innerHTML=h`<div class="igl"><div class="igl-in">
@@ -2140,8 +2153,8 @@ function igTip(itemMap,P,sel='.igl'){
     let left=r.right+gap;if(left+tw>innerWidth-12)left=r.left-tw-gap;if(left<12)left=Math.max(12,innerWidth-tw-12);
     let top=r.top;if(top+th>innerHeight-12)top=Math.max(12,innerHeight-th-12);tip.style.left=left+'px';tip.style.top=top+'px'};
   const show=btn=>{
-    if(btn.dataset.c){const c=CODEX[btn.dataset.c];if(!c)return;cur=btn;tip.className='it-tip r0 on';
-      tip.innerHTML=h`<div class="it-th"><b>${btn.dataset.c}</b><small>${c.c} · ${c.e}</small></div><div class="it-tb"><p class="it-fl">${c.t.slice(0,160)}${c.t.length>160?'…':''}</p><div class="it-ft">클릭하여 상세 기록 보기</div></div>`;place(btn);return}
+    const ck=btn.dataset.c||btn.dataset.cx;if(ck){const c=CODEX[ck];if(!c)return;cur=btn;tip.className='it-tip r0 on';
+      tip.innerHTML=h`<div class="it-th"><b>${ck}</b><small>${c.c} · ${c.e}</small></div><div class="it-tb"><p class="it-fl">${c.t.slice(0,160)}${c.t.length>160?'…':''}</p><div class="it-ft">클릭하여 상세 기록 보기</div></div>`;place(btn);return}
     if(btn.dataset.tn){cur=btn;const r=RAR.indexOf(btn.dataset.tt);tip.className=`it-tip r${r<0?4:r} on`;
       tip.innerHTML=h`<div class="it-th"><b>${btn.dataset.tn}</b><small>${btn.dataset.tt||'아이템'}</small></div><div class="it-tb"><div class="it-bdg-prev"><img src="${btn.querySelector('img')?.src||''}" alt=""></div><div class="it-ft">배지 구성 아이템</div></div>`;place(btn);return}
     const hit=itemMap?.get(btn.dataset.i);if(!hit)return;
@@ -2152,7 +2165,7 @@ function igTip(itemMap,P,sel='.igl'){
     tip.innerHTML=h`<div class="it-th"><b>${b.n}</b><small>${b.r} · ${isG?b.t:sub(b,isW)}${isW?' · '+AMMO[b.a]:''}${b.sn?' · 시즌 '+b.sn:''}</small></div>
     <div class="it-tb">${b.f?h`<p class="it-fl">${flav(b.f)}</p>`:''}${b.v?h`<div class="it-st">${b.v.slice(0,6).map(([k,v])=>h`<div><span>${k}</span><b>${v}</b>${['탄창','분당 발사 수','충전 시간','당기는 시간'].includes(k)?'':h`<i><u style="width:${Math.min(100,v)}%"></u></i>`}</div>`)}</div>`:''}${intr.length?h`<div class="it-pk">${intr.map(p=>h`<div class="it-pr">${pic(p[3])}<span><b>${p[0]}</b><small>${p[1].slice(0,72)}${p[1].length>72?'…':''}</small></span></div>`)}</div>`:''}${perks.length?h`<div class="it-pks">${perks.map(p=>h`<span>${pic(p[3])}${p[0]}</span>`)}</div>`:''}${isG&&b.src?h`<div class="it-set"><b>얻는 곳</b><small>${b.src}</small></div>`:''}<div class="it-ft">클릭하여 상세 정보 및 지식 보기</div></div>`;
     place(btn)};
-  root.onpointerover=e=>{if(e.pointerType=='touch'||!finePtr())return;const btn=e.target.closest('[data-i],[data-c],[data-tn]');if(btn&&btn!=cur)show(btn)};
+  root.onpointerover=e=>{if(e.pointerType=='touch'||!finePtr())return;const btn=e.target.closest('[data-i],[data-c],[data-cx],[data-tn]');if(btn&&btn!=cur)show(btn)};
   root.onpointerout=e=>{if(cur&&!cur.contains(e.relatedTarget))hide()};
   root.addEventListener('click',hide);
   addEventListener('keydown',hide,{signal:pageScope.signal});
@@ -2194,11 +2207,159 @@ async function loreLandingD2(){
 function codexLandingD2(){
   const meta=Object.fromEntries(Object.keys(CODEX).map(k=>[k,cxMeta(k)]));
   const cats=[...new Set(Object.values(CODEX).map(c=>c.c))];
-  const mk=f=>({l:cats.map(c=>({n:c,i:Object.entries(CODEX).filter(([k,v])=>v.c==c&&f(k)).sort(([a],[b])=>meta[a].ord-meta[b].ord).map(([k])=>({n:k,img:CXI[k]?A(`img/${CXI[k]}`):A('img/lore/lore.png'),dc:k}))})).filter(x=>x.i.length)});
+  const mk=f=>({l:cats.map(c=>({n:c,i:Object.entries(CODEX).filter(([k,v])=>v.c==c&&f(k)).sort(([a],[b])=>meta[a].ord-meta[b].ord).map(([k])=>({n:k,img:CXI[k]?A(`img/${CXI[k]}`):A('img/lore/lore.png'),href:'#codex/'+encodeURIComponent(k),cx:k}))})).filter(x=>x.i.length)});
   igList({t:'백과',ic:A('img/lore/lore.png'),back:'#collections',key:'igl-codex',onDraw:()=>igTip(null,[]),tabs:[
     {n:'전체 시대',...mk(()=>true)},{n:'데스티니 1',...mk(k=>meta[k].d1)},{n:'데스티니 2',...mk(k=>!meta[k].d1)}]});
 }
 {const _l=R.lore;R.lore=(id,n,sub)=>id==null?loreLandingD2():_l(id,n,sub);const _cx=R.codex;R.codex=(...a)=>a[0]==null?codexLandingD2():_cx(...a);}
+
+// ===== 인게임 지식·백과 상세 화면 (2026-12-21) =====
+// 왼쪽: 제목·분류 문양 탭·글 미리보기 격자 / 가운데: 책 제목·큰 표지·n / N / 오른쪽: 글 제목·본문 쪽 넘김
+const ROMAN=n=>{const v=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];let s='';for(const [a,r] of v)while(n>=a){s+=r;n-=a}return s};
+function igBook(spec){
+  const st={i:Math.max(0,Math.min(spec.items.length-1,spec.sel||0)),p:0,pages:1,en:false};
+  const thumb=(x,i)=>h`<button class="igb-th ${i==st.i?'on':''}" data-n="${i}" title="${x.t}" aria-label="${x.t}">${x.img?h`<img src="${x.img}" alt="" loading="lazy" onerror="this.remove()">`:h`<span class="igb-thb"></span>`}${x.num?h`<em>${x.num}</em>`:''}${x.corner?h`<i class="igb-cnr"></i>`:''}</button>`;
+  main.innerHTML=h`<div class="igb"><div class="igb-in">
+    <header class="igb-hd"><img class="igb-hic" src="${spec.ic}" alt=""><div><h1>${spec.t}</h1><p>${spec.sub}</p></div></header>
+    <div class="igb-left">${spec.tabs&&spec.tabs.length?h`<nav class="igb-tabs ${spec.tabs.every(x=>!x.ic&&!x.svg)?'tx':''}" style="--n:${spec.tabs.length}" aria-label="분류">${spec.tabs.map(x=>h`<a class="igb-tab ${x.on?'on':''}" href="${x.href}" title="${x.n}" aria-label="${x.n}" aria-current="${x.on?'page':'false'}">${x.ic?h`<img src="${x.ic}" alt="">`:x.svg?new Raw(x.svg):h`<span>${x.s||x.n}</span>`}</a>`)}</nav>`:''}
+    <div class="igb-grid" id="igb-grid">${spec.items.map(thumb)}</div></div>
+    <section class="igb-mid"><div class="igb-bt" id="igb-bt"></div><div class="igb-cv" id="igb-cv"></div><div class="igb-cnt" id="igb-cnt"></div></section>
+    <section class="igb-rd"><div class="igb-rh"><h2 id="igb-rt"></h2><span id="igb-rx"></span></div>
+      <div class="igb-vp" id="igb-vp"><div class="igb-cols" id="igb-cols"></div></div>
+      <div class="igb-pgs" id="igb-pgs"></div></section>
+    <div class="igl-keys igb-keys"><span><kbd>W</kbd><kbd>S</kbd> ${spec.unit||'글'}</span><span><kbd>A</kbd><kbd>D</kbd> 페이지</span></div>
+    <a class="igl-esc igb-esc" href="${spec.back}"><kbd>Esc</kbd> 닫기</a>
+  </div></div>`;
+  const vp=$('#igb-vp'),cols=$('#igb-cols'),GAP=()=>parseFloat(getComputedStyle(vp).getPropertyValue('--gap'))||60;
+  const paged=()=>innerWidth>860;
+  const repage=()=>{
+    if(!paged()){cols.style.columnWidth='';cols.style.transform='';st.pages=1;st.p=0;drawPgs();return}
+    const w=vp.clientWidth,g=GAP();cols.style.columnWidth=w+'px';cols.style.columnGap=g+'px';
+    let mk=cols.querySelector('.igb-end');if(!mk){mk=document.createElement('span');mk.className='igb-end';cols.append(mk)}
+    const off=mk.getBoundingClientRect().left-cols.getBoundingClientRect().left;
+    st.pages=Math.max(1,Math.floor((off+1)/(w+g))+1);
+    if(st.p>=st.pages)st.p=st.pages-1;if(st.p<0)st.p=0;
+    cols.style.transform=`translateX(${-st.p*(w+g)}px)`;drawPgs();
+  };
+  const drawPgs=()=>{const pg=$('#igb-pgs');if(!pg)return;
+    pg.innerHTML=st.pages>1?put(Array.from({length:st.pages},(_,j)=>h`<button class="igb-pg ${j==st.p?'on':''}" data-p="${j}" aria-label="${j+1}쪽">${PAGE_ICO(j+1)}</button>`)):'';
+    pg.onclick=e=>{const b=e.target.closest('[data-p]');if(b){st.p=+b.dataset.p;repage()}}};
+  const show=async(i,page)=>{
+    st.i=Math.max(0,Math.min(spec.items.length-1,i));
+    const x=spec.items[st.i],r=spec.read(st.i,st.en);
+    $$('#igb-grid .igb-th').forEach(b=>b.classList.toggle('on',+b.dataset.n==st.i));
+    const on=$('#igb-grid .on'),gr=$('#igb-grid');if(on&&gr){const t=on.offsetTop-gr.offsetTop;if(t<gr.scrollTop)gr.scrollTop=t-8;else if(t+on.offsetHeight>gr.scrollTop+gr.clientHeight)gr.scrollTop=t+on.offsetHeight-gr.clientHeight+16}
+    $('#igb-bt').textContent=spec.bookTitle(st.i);
+    $('#igb-cv').innerHTML=put(spec.big(st.i));
+    $('#igb-cnt').textContent=`${st.i+1} / ${spec.items.length}`;
+    $('#igb-rt').textContent=x.t;
+    $('#igb-rx').innerHTML=r.tog?put(h`<button class="igb-en" id="igb-en" aria-pressed="${st.en}">${st.en?'한국어 보기':'영어 원문'}</button>`):'';
+    cols.innerHTML=put(r.body);
+    $('#igb-en')?.addEventListener('click',()=>{st.en=!st.en;show(st.i,0)});
+    st.p=page=='last'?1e9:(page||0);repage();
+    spec.onSel?.(st.i);
+    if(r.after){await r.after();if(spec.items[st.i]===x)repage()}
+  };
+  $('#igb-grid').onclick=e=>{const b=e.target.closest('[data-n]');if(b){st.en=false;show(+b.dataset.n);if(!paged())$('.igb-rd')?.scrollIntoView({behavior:'smooth',block:'start'})}};
+  const key=e=>{if(!document.querySelector('.igb'))return;
+    if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,textarea,select')||document.querySelector('dialog[open]'))return;
+    const k=e.key.toLowerCase();let hit=true;
+    if(k=='escape')location.hash=spec.back;
+    else if(k=='w'||k=='ㅈ'){if(st.i>0){st.en=false;show(st.i-1)}}
+    else if(k=='s'||k=='ㄴ'){if(st.i<spec.items.length-1){st.en=false;show(st.i+1)}}
+    else if(k=='a'||k=='ㅁ'){if(st.p>0){st.p--;repage()}else if(st.i>0){st.en=false;show(st.i-1,'last')}}
+    else if(k=='d'||k=='ㅇ'){if(st.p<st.pages-1){st.p++;repage()}else if(st.i<spec.items.length-1){st.en=false;show(st.i+1)}}
+    else hit=false;
+    if(hit){e.preventDefault();e.stopImmediatePropagation()}};
+  addEventListener('keydown',key,{capture:true,signal:pageScope.signal});
+  let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(repage,120)},{signal:pageScope.signal});
+  document.fonts?.ready?.then(()=>{if(document.querySelector('.igb'))repage()});
+  igTip(null,[],'.igb');
+  show(st.i);
+}
+const IGB_IC=A('img/lore/lore.png');
+// 데스티니 2 지식 책
+async function loreBookD2(bi,ei){
+  const at=location.hash;
+  const L=await load('books');const b=L[bi];if(!b){location.hash='#lore';return}
+  const E=await load('book-'+bi);if(location.hash!=at)return;
+  const cats=D2_CATS.filter(c=>L.some(x=>x[1]==c));
+  const cimgB=b[6]?A(`img/book/${bi}.webp`):'';
+  igBook({t:'지식',sub:b[1],ic:IGB_IC,back:'#lore',unit:'글',
+    tabs:cats.map(c=>({n:c,ic:A(LORE_CAT_IMG[c]||'img/lore/lore.png'),href:`#lore/${L.findIndex(x=>x[1]==c)}`,on:c==b[1]})),
+    items:E.map((e,j)=>({t:e[0],img:cimgB,num:ROMAN(j+1),corner:true})),sel:+ei||0,
+    bookTitle:()=>b[0],big:()=>h`<div class="igb-book">${cover(b,bi)}</div>`,
+    read:j=>({body:h`<div class="igb-txt">${E[j][1]}</div><div id="l-cx" class="igb-cx"></div>`,after:()=>loreCxPills(bi,j)}),
+    onSel:j=>setHash(`#lore/${bi}/${j}`)});
+}
+// 데스티니 1 그리모어
+async function grimBookD2(pi,ci){
+  const at=location.hash;
+  const G=await load('grimoire');const {themes,pages,terms}=G;const p=pages[+pi];if(!p){location.hash='#lore';return}
+  const C=await load('grim-'+pi);if(location.hash!=at)return;
+  igBook({t:'그리모어',sub:themes[p[0]][1],ic:IGB_IC,back:'#lore',unit:'카드',
+    tabs:themes.map(([tid,ko],ti)=>({n:ko,svg:D1_ICO[tid]||'',href:`#lore/d1/${pages.findIndex(x=>x[0]==ti)}`,on:ti==p[0]})),
+    items:C.map(c=>({t:c[1],img:c[3]?A(B+c[3]):''})),sel:+ci||0,
+    bookTitle:()=>p[1],
+    big:j=>{const c=C[j];return h`<div class="igb-card">${c[3]?h`<img src="${A(B+c[3])}" alt="${c[1]}" onerror="this.remove()">`:gcover(p[3],p[1],p[2])}</div>`},
+    read:(j,en)=>{const [cid,ko,enT,im,ik,ak,xk,ie,ae,xe]=C[j];const found=findGrimTerms(`${ie}\n${xe}`,terms);
+      const pills=found.length?h`<div class="gterms igb-terms" aria-label="등장 고유명사"><small>고유명사</small>${found.slice(0,16).map(([e,k,cx])=>cx&&CODEX[cx]?h`<button class="gpill term" data-c="${cx}">${k} <span lang="en">${e}</span></button>`:h`<span class="gpill">${k} <span lang="en">${e}</span></span>`)}</div>`:'';
+      return {tog:!!xe,body:en?h`<p class="igb-ent" lang="en">${enT}</p><div class="igb-txt gtxt" lang="en">${ie?h`<blockquote class="gquote">${renderGrimText(ie,'en',terms)}${ae?h`<cite>— ${ae}</cite>`:''}</blockquote>`:''}${renderGrimText(xe,'en',terms)}</div>`
+        :h`<p class="igb-ent" lang="en">${enT}</p><div class="igb-txt">${ik?h`<blockquote class="gquote"><p>${ik}</p>${ak?h`<cite>— ${ak}</cite>`:''}</blockquote>`:''}${xk||xe}</div>${pills}`}},
+    onSel:j=>setHash(`#lore/d1/${pi}/${j}`)});
+}
+// 하위직업 지식
+async function subBookD2(si){
+  const at=location.hash;const S=await load('subclasses');if(location.hash!=at)return;
+  const s0=S[+si]||S[0],cls=['타이탄','헌터','워록'],list=S.map((x,i)=>[x,i]).filter(([x])=>x.c==s0.c);
+  igBook({t:'하위직업 지식',sub:cls[s0.c],ic:IGB_IC,back:'#lore',unit:'하위직업',
+    tabs:cls.map((n,c)=>({n,s:n,href:`#lore/sub/${S.findIndex(x=>x.c==c)}`,on:c==s0.c})),
+    items:list.map(([x])=>({t:x.n,img:A(B+x.i)})),sel:Math.max(0,list.findIndex(([,i])=>i==+si)),
+    bookTitle:j=>`${list[j][0].ck} · ${list[j][0].e}`,big:j=>h`<div class="igb-card igb-ico"><img src="${A(B+list[j][0].i)}" alt="" onerror="this.remove()"></div>`,
+    read:j=>{const s=list[j][0];return {body:h`<p class="igb-sec">하위직업 3.0</p><div class="igb-txt">${s.l3}</div>${s.lo?h`<p class="igb-sec">개편 전 (구 버전)</p>${s.los?h`<p class="sub-oldsub">${flav(s.los)}</p>`:''}<div class="igb-txt">${s.lo}</div>`:''}`}},
+    onSel:j=>setHash(`#lore/sub/${list[j][1]}`)});
+}
+// 만신전 보스
+async function panBookD2(n){
+  const at=location.hash;const P=await load('pantheon');if(location.hash!=at)return;
+  igBook({t:'만신전',sub:'선봉대 표적 보고서',ic:IGB_IC,back:'#lore',unit:'보스',tabs:[],
+    items:P.map(x=>({t:x.n,img:A(B+x.img)})),sel:+n||0,
+    bookTitle:j=>P[j].raid,big:j=>h`<div class="igb-card"><img src="${A(B+P[j].img)}" alt="${P[j].n}" onerror="this.remove()"></div>`,
+    read:j=>{const b=P[j];return {body:h`<p class="igb-ent" lang="en">${b.en} · ${b.wk}</p><p class="igb-sec">분류</p><div class="igb-txt">${b.cls}</div><p class="igb-sec">위험 요소</p><ul class="igb-ul">${b.haz.map(x=>h`<li>${x}</li>`)}</ul><p class="igb-sec">정보</p><div class="igb-txt">${b.intel}</div><p class="igb-sec">참고</p><ul class="igb-ul">${b.note.map(x=>h`<li>${x}</li>`)}</ul><p class="igb-ent">공식 출처 · ${b.src}</p>`}},
+    onSel:j=>setHash(`#lore/pantheon/${j}`)});
+}
+// 컬렉터즈 로어
+async function ceBookD2(n,ch){
+  const at=location.hash;const C=await load('collectors');if(location.hash!=at)return;
+  const b=C[+n]||C[0],bi=C.indexOf(b);
+  igBook({t:'한정판 로어북',sub:`${b.exp} · ${b.yr}`,ic:IGB_IC,back:'#lore',unit:'장',
+    tabs:C.map((x,i)=>({n:x.t,s:String(x.yr),href:`#lore/ce/${i}`,on:i==bi})),
+    items:b.chs.map((x,j)=>({t:x.t,img:A(b.img),num:ROMAN(j+1),corner:true})),sel:+ch||0,
+    bookTitle:()=>b.t,big:()=>h`<div class="igb-book"><img src="${A(b.img)}" alt="${b.t}" onerror="this.remove()"></div>`,
+    read:(j,en)=>{const x=b.chs[j];return {tog:!!x.en,body:en?h`<p class="igb-ent" lang="en">${x.te||b.en}</p><div class="igb-txt" lang="en">${x.en}</div>`:h`<div class="igb-txt">${x.x}</div>`}},
+    onSel:j=>setHash(`#lore/ce/${bi}/${j}`)});
+}
+// 백과 항목
+let cxEra='all';
+function codexDetailD2(k){
+  const c=CODEX[k];if(!c){codexLandingD2();return}
+  const meta=Object.fromEntries(Object.keys(CODEX).map(x=>[x,cxMeta(x)]));
+  const fit=x=>cxEra=='all'||(cxEra=='d1'?meta[x].d1:!meta[x].d1);
+  if(!fit(k))cxEra='all';
+  const list=Object.keys(CODEX).filter(x=>CODEX[x].c==c.c&&fit(x)).sort((a,b)=>meta[a].ord-meta[b].ord);
+  const img=x=>CXI[x]?A(`img/${CXI[x]}`):'';
+  const eras=[['all','전체 시대','전체'],['d1','데스티니 1','D1'],['d2','데스티니 2','D2']];
+  igBook({t:'백과',sub:c.c,ic:IGB_IC,back:'#codex',unit:'항목',
+    tabs:eras.map(([e,n,s])=>{const f=Object.keys(CODEX).filter(x=>CODEX[x].c==c.c&&(e=='all'||(e=='d1'?meta[x].d1:!meta[x].d1))).sort((a,b)=>meta[a].ord-meta[b].ord);return {n,s,href:'#codex/'+encodeURIComponent(f.includes(k)?k:(f[0]||k)),on:e==cxEra,era:e}}),
+    items:list.map(x=>({t:x,img:img(x)})),sel:list.indexOf(k),
+    bookTitle:()=>c.c,big:j=>{const x=list[j];return img(x)?h`<div class="igb-card"><img src="${img(x)}" alt="${x}"></div>`:h`<div class="igb-card igb-ico"><img src="${IGB_IC}" alt=""></div>`},
+    read:j=>{const x=list[j],cc=CODEX[x],S=STORY.filter(s=>seen(s)&&(s.x.includes(`[[${x}]]`)||s.x.includes(`[[${x}|`)));
+      return {body:h`<p class="igb-ent" lang="en">${cc.e}${eraTag(meta[x].d1)}</p><div class="igb-txt igb-rich">${rich(cc.t)}</div>${S.length?h`<p class="src">나오는 기록: ${S.map((s,i)=>h`${i?', ':''}<a href="#s/${s.id}">${s.t}</a>`)}</p>`:''}<div class="cx-lore" id="cx-lore"></div>`,after:()=>cxLoreList(x)}},
+    onSel:j=>setHash('#codex/'+encodeURIComponent(list[j]))});
+  $$('.igb-tab').forEach((a,i)=>a.addEventListener('click',()=>{cxEra=eras[i][0]}));
+}
+{const _l2=R.lore;R.lore=(id,n,sub)=>/^\d+$/.test(id??'')?loreBookD2(+id,n):id=='d1'?grimBookD2(n??0,sub):id=='sub'?subBookD2(n??0):id=='pantheon'?panBookD2(n):id=='ce'?ceBookD2(n??0,sub):_l2(id,n,sub);
+ const _cx2=R.codex;R.codex=(...a)=>{const k=a.filter(x=>x!=null).join('/');return k&&CODEX[k]?codexDetailD2(k):_cx2(...a)};}
 
 route();
 /* 스크롤 중에는 한 프레임에 한 번만 위치를 읽는다. */
