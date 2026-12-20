@@ -1409,16 +1409,22 @@ function guide(){
     <div class="ph"><span class="en">GUIDE · 이용 공지</span><h1>금고 이용 안내</h1>
     <p>돌아오신 걸 환영합니다, 수호자. 아직 끝내지 못한 이야기가 있다면, 먼저 오른쪽 위의 톱니바퀴를 열어 어디까지 읽으셨는지 알려 주세요.</p></div>
     <section><h2>기록 열람</h2><div><h3>여정을 이어 가세요</h3>
-    <p><a href="#home">STORY</a>에서 확장팩이나 시즌을 선택하세요. 본문에 표시된 이름을 누르면 해당 인물이나 장소의 기록이 열립니다. 마지막으로 읽은 장은 첫 화면에서 다시 열 수 있습니다.</p>
+    <p><a href="#home">스토리</a>에서 확장팩이나 시즌을 선택하세요. 본문에 표시된 이름을 누르면 해당 인물이나 장소의 기록이 열립니다. 마지막으로 읽은 장은 첫 화면에서 다시 열 수 있습니다.</p>
     <p>설정에서 캠페인 공개 범위와 글자 크기, 줄 간격을 조절할 수 있습니다. 지식과 백과에는 이후의 사건도 기록되어 있으니 주의하세요.</p></div></section>
     <section><h2>조작 방법</h2><div><h3>탭과 페이지 이동</h3>
-    <p><kbd>A</kbd> 이전 탭　<kbd>D</kbd> 다음 탭　상단의 키 표시를 직접 눌러도 됩니다. 마지막 탭에서 한 번 더 이동하면 첫 탭으로 돌아옵니다.</p>
+    <p><kbd>A</kbd> 이전 탭　<kbd>D</kbd> 다음 탭　상단 메뉴 양옆의 A, D 표시를 직접 눌러도 됩니다. 메뉴는 스토리, 수집품, 연표, 베테랑, 이용 안내, 업데이트 순서이며, 마지막 탭에서 한 번 더 이동하면 첫 탭으로 돌아옵니다.</p>
     <p><kbd>←</kbd> <kbd>→</kbd> 캠페인에서는 앞뒤 장으로, 지식과 그리모어에서는 번호가 매겨진 앞뒤 페이지로 이동합니다.</p></div>
     <div><h3>기록 찾기</h3><p><kbd>/</kbd> 또는 상단의 검색 버튼을 누른 뒤 이름을 입력하세요. <kbd>Esc</kbd>를 누르면 열린 창이 닫힙니다. 검색어를 입력하는 동안에는 A와 D로 탭이 바뀌지 않습니다.</p></div></section>
     <section><h2>금고 둘러보기</h2><div><h3>수호자의 발자취</h3>
-    <p><a href="#cases">CHRONICLES</a>에서 한 사건의 전말을 읽으세요. 임무 이름이나 인물, 무기로 검색할 수 있습니다. 기록 끝에는 관련 캠페인과 그 사건에서 이어지는 이야기가 있습니다.</p>
-    <p><a href="#acts">DIRECTOR</a>에서 함께 싸운 전장을, <a href="#chrono">TIMELINE</a>에서 사건의 순서를 확인하세요. <a href="#veteran">LEGENDS</a>에는 오랜 여정의 회상과 베테랑 수호자에게만 들리는 대사가 남아 있습니다.</p>
-    <p><a href="#lore">LORE</a>에서 지식 기록을 읽고, <a href="#codex">CODEX</a>에서 낯선 이름을 찾아보세요. <a href="#collections">COLLECTIONS</a>에서는 수집품을 선택해 상세 정보를 볼 수 있습니다.</p></div>
+    <p>지식, 백과, 사건 기록, 활동은 <a href="#collections">수집품</a> 오른쪽의 <b>기록</b>에서 엽니다. <a href="#cases">사건 기록</a>에서 한 사건의 전말을 읽으세요. 임무 이름이나 인물, 무기로 검색할 수 있습니다. 기록 끝에는 관련 캠페인과 그 사건에서 이어지는 이야기가 있습니다.</p>
+    <p><a href="#acts">활동</a>에서 함께 싸운 전장을, <a href="#chrono">연표</a>에서 사건의 순서를 확인하세요. <a href="#veteran">베테랑</a>에는 오랜 여정의 회상과 베테랑 수호자에게만 들리는 대사가 남아 있습니다.</p>
+    <p><a href="#lore">지식</a>에서 지식 기록을 읽고, <a href="#codex">백과</a>에서 낯선 이름을 찾아보세요. <a href="#collections">수집품</a>에서는 아이템을 선택해 상세 정보를 볼 수 있습니다.</p></div>
+    <div><h3>빛과 어둠의 대서사시</h3>
+    <p><a href="#chrono">연표</a>는 게임 속 화면처럼 확장팩과 시즌을 시간 순서로 펼쳐 놓았습니다. 양옆의 화살표나 아래 막대, <kbd>A</kbd> <kbd>D</kbd>로 쪽을 넘기세요. 확장팩이나 시즌 문양에 마우스를 올리면 설명 창이 열리고, 선택하면 그 이야기가 열립니다.</p></div>
+    <div><h3>수집품 둘러보기</h3>
+    <p><a href="#collections">수집품</a> 왼쪽의 아이템 카드(경이, 무기, 방어구, 시즌 유물, 장비, 문양)를 선택하면 게임 속 수집품 화면이 열립니다. 위쪽 문양 버튼으로 큰 분류를, 왼쪽 목록으로 세부 분류를 고르고, 오른쪽 화살표로 쪽을 넘기세요. 방어구는 세트별로 묶여 있습니다. 아이템을 선택하면 상세 정보가 열리고, <kbd>Esc</kbd>나 오른쪽 아래의 닫기를 누르면 수집품으로 돌아갑니다.</p>
+    <p>지식과 백과도 같은 화면으로 열립니다. 지식은 위쪽 버튼으로 데스티니 2 지식, 데스티니 1 그리모어, 하위직업, 만신전, 한정판 로어북을 고르고, 백과는 시대를 고른 뒤 왼쪽에서 진영을 고르세요.</p>
+    <p>오른쪽 아래 <b>배지</b>는 출시순으로 놓여 있습니다. 마우스를 올리면 배지 구성이, 선택하면 직업별 아이템이 보입니다.</p></div>
     <div><h3>지식과 백과를 오가며</h3>
     <p>지식을 읽다가 낯선 이름이 보이면 본문 아래의 <b>백과</b> 표시를 누르세요. 그 글에 나오는 인물과 세력, 장소의 기록이 열립니다.</p>
     <p>반대로 백과에서 한 인물을 열면 <b>나오는 지식</b>이 책별로 정리되어 있습니다. 대변자가 붉은 전쟁 말고 어느 기록에 또 나오는지 궁금하다면 거기서 바로 그 글로 건너가세요.</p></div></section>
@@ -1556,6 +1562,19 @@ function updates(){
           <li>아이템 카드 여섯 장의 문양과 글씨, 카운트를 게임 화면에 맞췄습니다. 카운트는 게임처럼 ‘수집 수 / 전체 수’로 표시하며, 보관소에 수록된 아이템을 모두 수집한 상태로 보여 줍니다.</li>
           <li>기록에서 지식, 백과, 사건 기록, 활동으로 이동합니다. 이 네 메뉴는 상단 바에서 빼고 이곳으로 옮겼습니다.</li>
           <li>배지 39개를 번지 공식 게임 데이터에서 가져와 출시순으로 정렬했습니다. 세 줄씩 넘겨 볼 수 있고, 마우스를 올리면 배지 구성이, 선택하면 직업별 아이템 목록이 열립니다. 목록의 아이템을 선택하면 상세 정보를 볼 수 있습니다.</li>
+        </ul>
+      </div>
+      <div><h3>수집품 · 지식 · 백과 목록 화면</h3>
+        <ul>
+          <li>경이, 무기, 방어구, 시즌 유물, 장비, 문양 카드를 선택하면 게임 속 수집품 목록 화면이 열립니다. 제목과 문양, 위쪽 분류 버튼, 왼쪽 세부 분류, 오른쪽 3열 목록과 쪽 넘김을 게임과 같은 배치로 만들었습니다.</li>
+          <li>분류와 이름, 순서는 번지 공식 게임 데이터의 수집품 분류를 그대로 따랐습니다. 무기는 주 무기·특수 화기·중화기, 방어구는 직업과 획득처별 세트, 장비는 시즌별로 나뉩니다.</li>
+          <li>지식과 백과의 첫 화면도 같은 목록 화면으로 바꿨습니다. 책이나 항목을 선택하면 기존 읽기 화면이 열립니다.</li>
+          <li><kbd>Esc</kbd>나 오른쪽 아래 닫기로 수집품 화면에 돌아갑니다.</li>
+        </ul>
+      </div>
+      <div><h3><a href="#guide">이용 안내</a></h3>
+        <ul>
+          <li>바뀐 한글 메뉴 이름과 연표, 수집품, 지식, 백과 화면 사용법을 이용 안내에 반영했습니다.</li>
         </ul>
       </div>
       <div><h3>상단 메뉴</h3>
@@ -2049,6 +2068,89 @@ async function badgeD2(hash){
   draw();
 }
 {const _col=R.collections;R.collections=(tab,n)=>tab=="badge"?badgeD2(n):tab?_col(tab):collectionsD2();}
+
+// ===== 인게임 목록 화면 (수집품 하위·지식·백과 공용, 2026-12-21) =====
+// spec: {t 제목, ic 제목 문양, back 닫기 주소, key 상태 키, tabs:[{n,ic,l:[{n, i:[{n,img,wm,attr,href}], s:[[세트이름,[아이템...]]]}]}]}
+function igList(spec){
+  const visit=currentVisit,st=visit[spec.key]||(visit[spec.key]={t:0,l:0,p:0});
+  const ROWS=7,COLS=3;
+  const draw=()=>{
+    const T=spec.tabs[st.t]||spec.tabs[0],L=T.l[st.l]||T.l[0]||{n:'',i:[]};
+    const sets=L.s&&L.s.length?L.s:null,per=sets?ROWS:ROWS*COLS;
+    const all=sets?[...(L.i||[]).map(x=>[x.n,[x]]),...sets]:(L.i||[]);
+    const pages=Math.max(1,Math.ceil(all.length/per));if(st.p>=pages)st.p=pages-1;
+    const cur=all.slice(st.p*per,(st.p+1)*per);
+    const tile=x=>{const inner=h`<span class="igl-im"><img src="${x.img}" alt="" loading="lazy">${x.wm?h`<img class="igl-wm" src="${x.wm}" alt="">`:''}</span><span class="igl-nm">${x.n}</span>`;
+      return x.href?h`<a class="igl-t" href="${x.href}">${inner}</a>`:x.dc?h`<button class="igl-t" data-c="${x.dc}">${inner}</button>`:x.attr?h`<button class="igl-t" data-i="${x.attr}">${inner}</button>`:h`<div class="igl-t">${inner}</div>`};
+    const setRow=([n,its])=>h`<div class="igl-set">${its.slice(0,5).map(x=>x.attr?h`<button class="igl-sim" data-i="${x.attr}" title="${x.n}"><img src="${x.img}" alt="" loading="lazy">${x.wm?h`<img class="igl-wm" src="${x.wm}" alt="">`:''}</button>`:h`<span class="igl-sim" title="${x.n}"><img src="${x.img}" alt="" loading="lazy">${x.wm?h`<img class="igl-wm" src="${x.wm}" alt="">`:''}</span>`)}<span class="igl-nm">${n}</span></div>`;
+    const empty=per-cur.length;
+    main.innerHTML=h`<div class="igl"><div class="igl-in">
+      <header class="igl-hd">${spec.ic?h`<img class="igl-hic" src="${spec.ic}" alt="">`:''}<div><h1>${spec.t}</h1><p>${T.l.length>1||spec.tabs.length>1?(spec.tabs.length>1?T.n:L.n):T.n}</p></div></header>
+      <i class="igl-cn a"></i><i class="igl-cn b"></i><i class="igl-cn c"></i><i class="igl-cn d"></i>
+      <aside class="igl-side">
+        ${spec.tabs.length>1?h`<div class="igl-tabs" style="--n:${spec.tabs.length}">${spec.tabs.map((x,i)=>h`<button class="igl-tab ${i==st.t?'on':''}" data-t="${i}" title="${x.n}" aria-label="${x.n}">${x.ic?h`<img src="${x.ic}" alt="">`:h`<span>${x.s||x.n}</span>`}</button>`)}</div>`:''}
+        <div class="igl-ls" id="igl-ls">${T.l.map((x,i)=>h`<button class="igl-li ${i==st.l?'on':''}" data-l="${i}">${x.n}</button>`)}${Array.from({length:Math.max(0,9-T.l.length)},()=>h`<span class="igl-li e"></span>`)}</div>
+      </aside>
+      <section class="igl-main">
+        <button class="igl-pg l" id="igl-p" ${st.p<=0?new Raw('disabled'):''} aria-label="이전 쪽">◀</button>
+        <div class="igl-grid ${sets?'sets':''}">${sets?cur.map(setRow):cur.map(tile)}${Array.from({length:empty},()=>h`<span class="igl-t e"></span>`)}</div>
+        <button class="igl-pg r" id="igl-n" ${st.p>=pages-1?new Raw('disabled'):''} aria-label="다음 쪽">▶</button>
+        <div class="igl-dots">${pages>1?Array.from({length:Math.min(pages,40)},(_,i)=>h`<i class="${i==st.p?'on':''}"></i>`):''}</div>
+      </section>
+      <a class="igl-esc" href="${spec.back}"><kbd>Esc</kbd> 닫기</a>
+    </div></div>`;
+    $$('.igl-tab').forEach(b=>b.onclick=()=>{st.t=+b.dataset.t;st.l=0;st.p=0;draw()});
+    $$('.igl-li[data-l]').forEach(b=>b.onclick=()=>{st.l=+b.dataset.l;st.p=0;draw()});
+    $('#igl-p').onclick=()=>{st.p--;draw()};$('#igl-n').onclick=()=>{st.p++;draw()};
+    const ls=$('#igl-ls'),on=ls.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'});
+  };
+  draw();
+  const key=e=>{if(!document.querySelector('.igl')){removeEventListener('keydown',key);return}
+    if(e.target.closest?.('input,textarea')||document.querySelector('dialog[open]'))return;
+    if(e.key=='Escape'){location.hash=spec.back}};
+  addEventListener('keydown',key);
+}
+async function colPageD2(tab){
+  const at=location.hash,scope=pageScope.signal;
+  main.innerHTML='<div class="wrap empty"><p>수집품 데이터를 불러오고 있습니다.</p></div>';
+  const [UI,W,AR,G]=await Promise.all([load('colui'),load('weapons'),load('armor'),load('gear')]);
+  if(location.hash!=at||scope.aborted)return;
+  const pre=new Map([...W.map(x=>[x.h,'w']),...AR.map(x=>[x.h,'a']),...G.map(x=>[x.h,'g'])]);
+  const ic=p=>p?A(B+(p[0]=='~'?'/common/destiny2_content/icons/'+p.slice(1):p)):'';
+  const it=([n,i,hh,wm])=>({n,img:ic(i),wm:ic(wm),attr:pre.has(hh)?pre.get(hh)+hh:''});
+  const R0=UI[tab];if(!R0)return;
+  const TI={exotic:'exotic',weapons:'weapons',armor:'armor',equipment:'equipment',flair:'flair',artifacts:'artifacts'};
+  igList({t:R0.t,ic:A(`img/col/${TI[tab]}-ig.png`),back:'#collections',key:'igl-'+tab,
+    tabs:R0.tabs.map(T=>({n:T.n,ic:A(`img/col/tab/${T.h}.png`),l:T.l.map(L=>({n:L.n,i:(L.i||[]).map(it),s:L.s?L.s.map(([n,a])=>[n,a.map(it)]):null}))}))});
+}
+{const _c2=R.collections;R.collections=(tab,n)=>['exotic','weapons','armor','equipment','flair','artifacts'].includes(tab)&&!n?colPageD2(tab):_c2(tab,n);}
+
+
+// 지식·백과 첫 화면을 인게임 목록 화면으로 (2026-12-21)
+async function loreLandingD2(){
+  const at=location.hash,scope=pageScope.signal;
+  main.innerHTML='<div class="wrap empty"><p>지식을 불러오고 있습니다.</p></div>';
+  const [L,G,S,P,C]=await Promise.all([load('books'),load('grimoire'),load('subclasses'),load('pantheon'),load('collectors')]);
+  if(location.hash!=at||scope.aborted)return;
+  const bimg=(b,i)=>b[6]?A(`img/book/${i}.webp`):A('img/lore/lore.png');
+  const tabs=[
+    {n:'데스티니 2 지식',s:'D2\n지식',l:D2_CATS.filter(c=>L.some(b=>b[1]==c)).map(c=>({n:c,i:L.map((b,i)=>[b,i]).filter(([b])=>b[1]==c).map(([b,i])=>({n:b[0],img:bimg(b,i),href:`#lore/${i}`}))}))},
+    {n:'데스티니 1 그리모어',s:'D1\n그리모어',l:G.themes.map(([,ko],ti)=>({n:ko,i:G.pages.map((p,i)=>[p,i]).filter(([p])=>p[0]==ti).map(([p,i])=>({n:p[1],img:A(B+p[3]),href:`#lore/d1/${i}`}))}))},
+    {n:'하위직업 지식',s:'하위직업',l:[...new Set(S.map(x=>x.c))].map(c=>({n:S.find(x=>x.c==c).ck,i:S.map((x,i)=>[x,i]).filter(([x])=>x.c==c).map(([x,i])=>({n:x.n,img:A(B+x.i),href:`#lore/sub/${i}`}))}))},
+    {n:'만신전 보스',s:'만신전',l:[{n:'선봉대 표적 보고서',i:P.map((x,i)=>({n:x.n,img:A(B+x.img),href:`#lore/pantheon/${i}`}))}]},
+    {n:'컬렉터즈 로어',s:'한정판',l:[{n:'한정판 로어북',i:C.map((x,i)=>({n:x.t,img:A(x.img),href:`#lore/ce/${i}`}))}]}
+  ];
+  igList({t:'지식',ic:A('img/lore/lore.png'),back:'#collections',key:'igl-lore',tabs});
+}
+function codexLandingD2(){
+  const meta=Object.fromEntries(Object.keys(CODEX).map(k=>[k,cxMeta(k)]));
+  const cats=[...new Set(Object.values(CODEX).map(c=>c.c))];
+  const mk=f=>({l:cats.map(c=>({n:c,i:Object.entries(CODEX).filter(([k,v])=>v.c==c&&f(k)).sort(([a],[b])=>meta[a].ord-meta[b].ord).map(([k])=>({n:k,img:CXI[k]?A(`img/${CXI[k]}`):A('img/lore/lore.png'),dc:k}))})).filter(x=>x.i.length)});
+  igList({t:'백과',ic:A('img/lore/lore.png'),back:'#collections',key:'igl-codex',tabs:[
+    {n:'전체 시대',...mk(()=>true)},{n:'데스티니 1',...mk(k=>meta[k].d1)},{n:'데스티니 2',...mk(k=>!meta[k].d1)}]});
+}
+{const _l=R.lore;R.lore=(id,n,sub)=>id==null?loreLandingD2():_l(id,n,sub);const _cx=R.codex;R.codex=(...a)=>a[0]==null?codexLandingD2():_cx(...a);}
+
 route();
 /* 스크롤 중에는 한 프레임에 한 번만 위치를 읽는다. */
 (()=>{
