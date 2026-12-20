@@ -1707,7 +1707,7 @@ async function route(){
   clearInterval(heroTm);clearInterval(heroQTm);heroCtrl=null;
   main.onmouseover=main.onmouseout=main.onclick=null;
   try{if(dlg?.open)dlg.close();if(sdlg?.open)sdlg.close();if(setdlg?.open)setdlg.close()}catch{}
-  const navKey=['weapons','armor','gear'].includes(k)?'collections':(k=='s'||!k?'home':k);
+  const navKey=['weapons','armor','gear','lore','codex','cases','acts'].includes(k)?'collections':(k=='s'||!k?'home':k);
   $$('#top nav a').forEach(a=>a.hash=='#'+navKey?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   revealTab();
   try{await(k=='s'?read(id):(R[k||'home']||miss)(id,n,subId))}catch(e){if(signal.aborted)return;main.innerHTML='<div class="wrap empty"><p>기록을 불러오지 못했습니다. 연결을 확인하고 새로 고쳐 주세요.</p></div>';console.error(e)}
@@ -1857,6 +1857,174 @@ $('#hk-prev')?.addEventListener('click',()=>heroCtrl?.step(-1));
 $('#hk-next')?.addEventListener('click',()=>heroCtrl?.step(1));
 $('#hk-ord')?.addEventListener('click',()=>heroCtrl?.toggleOrd());
 $('#hk-tog')?.addEventListener('click',()=>heroCtrl?.toggleAuto());
+/* 인게임 '빛과 어둠의 대서사시' 타임라인 (2026-12-20 사용자 요청, 기존 chrono는 그대로 두고 화면만 교체) */
+const TLG_PAGES=[
+  {g:'빛과 어둠의 대서사시',n:[['d1','start',14],['tdb','dlc',28,'dn'],['ttk','hex',37,'up'],['how','dlc',49,'dn'],['roi','hex',66,'dn']]},
+  {g:'빛과 어둠의 대서사시',n:[['redwar','start',26.6],['coo','dlc',50.1,'dn'],['warmind','dlc',74.5,'dn']]},
+  {g:'빛과 어둠의 대서사시',n:[['forsaken','hex',16.4,'up','sh'],['shadowkeep','hex',31,'dn','pt'],['beyond','hex',63.3,'up','sh']]},
+  {g:'빛과 어둠의 대서사시',n:[['anniv30','dlc',14.4,'dn'],['witchqueen','hex',20.8,'up','sh'],['lightfall','hex',49.9,'dn','sh'],['finalshape','hex',60,'up'],['itl','dlc',81,'dn']]},
+  {g:'운명의 서사',n:[['edge','hex',26.2,'dn'],['renegades','hex',49.6,'up'],['mot','end',88.8]]}
+];
+const TLG_SH={forsaken:'#6d6a2a',beyond:'#1e2a72',witchqueen:'#17664a',lightfall:'#6a2a4a'};
+const TLG_SEA=new Set(['s5','s6','s7','s8','s9','s10','s11','s12','s13','s14','s15','s16','s17','s18','s19','s20','s21','s22','s23','ep1','ep2','ep3','s27','s28']);
+const TLG_DLC={coo:'dlc-coo',warmind:'dlc-warmind',anniv30:'dlc-anniv30',itl:'dlc-itl'};
+// 번지 매니페스트 공식 설명 (확장판: 캠페인 활동 정의, 시즌·에피소드: DestinySeasonDefinition). 없는 항목은 보관소 소개문
+const TLG_DESC={"beyond": "빛의 저편으로 가서 유로파의 얼어붙은 국경지대에 숨겨진 어둠의 비밀을 밝혀내세요.", "shadowkeep": "달의 그림자로부터 새로운 악몽이 출현했습니다. 그리고 과거의 환각에 시달리던 에리스 몬이 돌아왔습니다. 악몽이 달을 벗어나 인류를 암흑기로 되돌리기 전에 에리스 몬과 힘을 합쳐서 그들을 처치하세요.", "forsaken": "무법의 개척지이자 부서진 자들의 고향인 리프로 돌아가십시오.\n\n살인자와 그 무리를 추적하고, 이 행성계의 하층민들과 연합하여, 옳지 않은 쪽에 서서 정의를 실현하십시오.", "witchqueen": "사바툰의 초현실적인 왕좌 세계로 침투하여 숨겨진 기억을 드러내고 거짓 그물망을 노출시키세요.", "anniv30": "쥴이 당신을 영원의 해안으로 초대합니다. 그곳에서 당신은 실력을 시험받고… 합당한 보상을 얻을 것입니다. 게임 업계의 전설적인 유산에 헌정하는 새로운 콘텐츠와 함께 번지의 30주년을 함께 축하해 주세요.", "lightfall": "목격자가 나타나 도시와 여행자, 태양계 전체를 위협합니다. 목격자는 새로운 신봉자, 칼루스 황제의 도움을 받아, 세계에 두 번째 붕괴를 불러오려 합니다.\n\n칼루스 황제를 태양계 끝까지 추격하세요. 구름 질주자의 방식을 배우고, 새로운 어둠의 힘인 초월을 휘둘러 칼루스의 통치에 종말을 가져오세요.", "finalshape": "최후의 형체가 다가옵니다. 목격자의 뒤틀린 설계에 맞추어 현실이 악몽처럼 경화된 형체입니다.\n\n여행자의 중심부로 향하는 위험한 여정에 착수하고, 선봉대를 결집하여, 빛과 어둠의 전쟁을 끝내세요.", "edge": "뭔가가 우리를 부르고 있습니다. 태양계 가장자리에 위치한 행성에서 도착한 메시지가 선봉대를 이끕니다. 그 초대의 출처를 추적하고, 우리의 미래를 재정의할 진실을 밝혀내세요.", "renegades": "범죄의 세계에 뛰어들어 악의 제국을 물리치세요. 무법지대로 나아가 태양계의 새로운 드레젠에 관한 비밀을 밝혀보세요. 전투력과 크레딧, 평판을 쌓아가세요.", "s4": "새 시즌이 열렸습니다! 뒤엉킨 해안을 탐험하고, 사망한 전설을 대신해 복수하고, 갬빗에서 악당으로 활약해보세요.", "s5": "새로운 시즌이 시작되었습니다! 과거의 영광을 다시 찾고 아름다운 새 파괴 도구를 획득하세요.", "s6": "새로운 시즌이 시작되었습니다! 어떤 수호자가 되고 싶은지 선택할 시간입니다. 앞으로의 여정을 위해 결단을 내리세요.", "s7": "새로운 시즌이 시작됐습니다! 강대한 칼루스 황제로부터 선물을 받으세요. 행성계 전역에서 잃어버린 보물을 찾으세요.", "s8": "…순환합니다. 고대의 적이 옛 전장을 더럽히려 돌아옵니다. 시간은 원을 그리며…", "s9": "수성에서 시간의 가닥을 다시 엮고 희망의 불씨를 피우세요.", "s10": "전능자가 최후의 도시로 돌진해 오고 있습니다. 각계각층의 수호자들은 기갑단 태양 파괴자에 대항하고 오랜 경쟁자들과 새로운 유대관계를 형성하기 위해 힘을 모아 연합해야 합니다.", "s11": "전능자가 최후의 도시로 돌진해 오고 있습니다. 이 위기를 극복하기 위해서는 다른 동맹들과 힘을 합쳐 태양계에 마지막 남은 기갑단의 흔적을 전멸시켜야 합니다.", "s12": "피라미드로 인해 행성계가 혼돈에 빠진 지금, 수호자들은 예상 밖의 동지와 손을 잡고 시부 아라스의 무시무시한 세력을 쫓으며 군체 신의 정체 모를 비밀석탑 망을 해체해야만 합니다.", "s13": "카이아틀 여제의 세력과 싸우고 기갑단의 용사를 상대로 자신의 힘을 증명하세요.", "s14": "최후의 도시가 끝없는 밤에 잠식되었습니다. 신성한 융합자인 미스락스의 도움을 받아 벡스 네트워크를 해킹해야 합니다.", "s15": "숨어있던 사바툰이 모습을 드러내면서 밝혀진 끔찍한 사실에 선봉대는 충격에 휩싸입니다. 시부 아라스가 자매인 사바툰을 바짝 뒤쫓아 오자, 그녀는 벌레로부터 자신을 해방시켜 주면 어둠에 대한 진실을 알려 주겠다고 제안합니다.", "s16": "사바툰의 빛의 군체가 수호자의 힘의 근원을 위협하자, 선봉대와 카이아틀 여제의 위태로운 연합이 인류의 생존을 지탱하는 마지막 디딤돌이 됩니다. 빛을 억제하는 기술이 도입된 창을 들고, 수호자는 살라딘 경과 카이아틀이 가장 신뢰하는 사이온과 힘을 합쳐 빛의 군체 정신에 감춰진 비밀을 찾아내고 적의 끔찍한 계획을 막아내야 합니다.", "s17": "추방된 기갑단 황제 칼루스의 감옥 함선이 돌아왔습니다. 그 함선의 귀환이 끝의 시작을 알리고, 한때 잠들었던 달의 피라미드가 다시 꿈틀거리며 깨어납니다. 에리스 몬의 주술의 도움을 받아, 수호자는 카이아틀 여제와 자발라 사령관, 까마귀와 함께 리바이어던과 달의 피라미드의 수수께끼를 풀어내고 너무 늦기 전에 칼루스를 막아야 합니다.", "s18": "구원의 가문의 켈 에라미스가 유로파의 얼음 감옥에서 빠져나왔습니다. 에라미스가 엘릭스니 전설의 옛 해적 군주들을 집결시킵니다. 수호자는 자신의 선원을 모아 강력한 어둠의 성물이 에라미스의 손에 떨어지기 전에 되찾아야 합니다.", "s19": "아나 브레이와 오시리스를 도와 전쟁지능 라스푸틴을 복원할 방법을 찾아 태양계의 적을 물리치세요.", "s20": "목격자의 공격 이후 선봉대는 가까운 아군들을 소집합니다. 수호자는 각성자의 정의로운 힘을 마스터하여 그림자 군단의 침략을 막고, 여왕 근위병으로서의 면모를 보여주어야 합니다.", "s21": "타이탄의 메탄 바다 깊은 수심으로 잠수하여 잃어버린 기술과 지식을 찾으세요.", "s22": "사바툰의 고스트인 임마루가 선봉대에게 접근하여 엄청난 거래를 제안합니다. 마녀 여왕이 목격자를 추적하는 데 필요한 정보를 가지고 있으니, 먼저 그녀의 여동생 시부 아라스와 싸워주면 정보를 주겠다는 것입니다.\n\n신비로운 의식의 힘으로 수호자들은 에리스 몬을 위한 공물을 모아 그녀가 군체 거짓의 신과 맺은 위험한 조약을 이행할 수 있도록 도와야 합니다.", "s23": "꿈의 도시로 돌아가 마라 여왕이 마지막 소원을 빌 수 있도록 도우세요.", "coo": "새 시즌이 열렸습니다! 무한의 숲을 탐험하여 오시리스의 비밀을 밝히고 수성에서 새로운 도전을 해 보세요.", "warmind": "새 시즌이 열렸습니다! 과거의 성물을 찾아 라스푸틴과 얼어붙은 화성 지면 아래에 있는 잊혀진 것들의 비밀을 알아내십시오.", "ep1": "최후의 형체 사건의 여파로 행성계 전체가 혼란에 빠진 가운데, 정체불명의 물체가 네소스로 추락했습니다.\n\n수호자들은 신비로운 네소스의 핵으로 깊이 들어가, 새롭게 등장한 놀랍고 무서운 힘을 휘두르는 위협에 맞서 싸워야 합니다.", "ep2": "엘릭스니의 상황이 좋지 않습니다. 빛의 가문 지도자 미스락스가 초인과적 저주에 걸려 서서히 타락하고 있으며, 새로운 망령 경멸자의 등장으로 태양계가 또다시 위협받고 있습니다.\n\n아이도의 도움을 받아 수호자들은 부활한 경멸자들과 맞서 싸우고, 미스락스 영혼의 운명을 걸고 형이상학적인 전투에도 맞서 싸워야 합니다.", "ep3": "드레드노트가 돌아옵니다. 강력한 굴복자들이 행성계를 압도하며 위협합니다.\n\n격렬한 공격에서 살아남기 위해, 수호자들은 굴복자 힘의 비밀을 알아내어 이를 이용해야 합니다.", "s27": "선봉대가 태양계의 끝에서 우주의 비밀을 파헤치는 동안, 도시 방어군은 가까운 곳에서 잃어버린 영토를 되찾기 위해 치열하게 싸우고 있습니다.", "mot": "수호자의 신조, 수호자, 그리고 인류의 끈기에 보내는 찬사입니다."};
+const tlgSpace=t=>t.replace(/\s+/g,'\u2003').split('').join(' ');
+function chronoD2(){
+  const byId=Object.fromEntries(STORY.map(s=>[s.id,s]));
+  const pages=TLG_PAGES.map(p=>({...p,n:p.n.filter(([id])=>byId[id]&&seen(byId[id]))})).filter(p=>p.n.length);
+  if(!pages.length){main.innerHTML='<div class="wrap empty"><p>아직 열람할 수 있는 기록이 없습니다.</p></div>';return}
+  const total=pages.length,visit=currentVisit,cur=STORY.filter(s=>!s.p&&seen(s)).at(-1)?.id;
+  let pg=Math.min(visit.tlgPage??total-1,total-1);
+  const canMove=step=>pg+step>=0&&pg+step<total;
+  const move=step=>{if(!canMove(step)||!step)return;pg+=step;visit.tlgPage=pg;draw()};
+  const ico=id=>A(tlIco(id));
+  const seas=id=>STORY.filter(s=>s.p==id&&seen(s)&&!TLG_DLC[s.id]);
+  const glyph=s=>TLG_SEA.has(s.id)?h`<img src="${A(`img/tl/sea/${s.id}.png`)}" alt="">`:h`<i class="tlg-gdot"></i>`;
+  const node=([id,kind,x,dir,axis])=>{
+    const s=byId[id],isCur=id==cur,lnk=`#s/${id}`;
+    if(kind=='start'||kind=='end')return h`<div class="tlg-n tlg-${kind}" style="--x:${x}%"><a class="tlg-orb" href="${lnk}" data-bg="${id}" title="${s.t}"><img src="${ico(id)}" alt=""></a><a class="tlg-orbl" href="${lnk}" data-bg="${id}">${isCur?h`<em>최신 기록</em>`:''}${s.t}</a></div>`;
+    if(kind=='dlc')return h`<div class="tlg-n tlg-dlc ${dir}" style="--x:${x}%"><i class="tlg-stem"></i><i class="tlg-pt"></i><a class="tlg-dia" href="${lnk}" data-bg="${id}" title="${s.t}"><span><img src="${TLG_DLC[id]?A(`img/tl/sea/${TLG_DLC[id]}.png`):ico(id)}" alt=""></span></a><a class="tlg-dial" href="${lnk}" data-bg="${id}">${s.t}</a></div>`;
+    const ss=seas(id);
+    return h`<div class="tlg-n tlg-hex ${dir}" style="--x:${x}%">
+      <i class="tlg-stem"></i>${axis=='sh'?h`<a class="tlg-sh" href="${lnk}" data-bg="${id}" style="--shc:${TLG_SH[id]}"><img src="${ico(id)}" alt=""></a>`:axis=='pt'?h`<a class="tlg-ptn" href="${lnk}" data-bg="${id}"><img src="${ico(id)}" alt=""></a>`:h`<i class="tlg-pt"></i>`}
+      <div class="tlg-box">
+        <a class="tlg-hx" href="${lnk}" data-bg="${id}" title="${s.t}"><span class="tlg-hx1"><span class="tlg-hx2"><img src="${ico(id)}" alt=""></span></span></a>
+        <div class="tlg-tx">
+          ${isCur?h`<small class="tlg-cur">현재 확장판</small>`:''}
+          <a class="tlg-tt" href="${lnk}" data-bg="${id}">${tlgSpace(s.t)}</a>
+          <p>${s.s}</p>
+          ${ss.length?h`<div class="tlg-sea">${ss.map((x,i)=>h`${i?new Raw('<i class="tlg-dash"></i>'):''}<a href="#s/${x.id}" data-bg="${x.id}" title="${x.t}" aria-label="${x.t}">${glyph(x)}</a>`)}</div>`:''}
+        </div>
+      </div></div>`;
+  };
+  const draw=()=>{
+    const P=pages[pg],bg=P.n.find(n=>n[1]!='dlc')?.[0]||P.n[0][0];
+    main.innerHTML=h`<div class="tlg" id="tlg" style="--tlbg:url('${A(`img/${bg}.jpg`)}')">
+      <div class="tlg-frame">
+        <h1 class="tlg-hd">${tlgSpace(P.g)}</h1>
+        <div class="tlg-stage">
+          <button class="tlg-arr l" id="tlg-prev" ${pg<=0?new Raw('disabled'):''} aria-label="이전 페이지">◀</button>
+          <div class="tlg-track"><i class="tlg-axis"></i>${P.n.map(node)}</div>
+          <button class="tlg-arr r" id="tlg-next" ${pg>=total-1?new Raw('disabled'):''} aria-label="다음 페이지">▶</button>
+        </div>
+        <div class="tlg-dots">${pages.map((_,i)=>h`<button data-pg="${i}" aria-current="${i==pg}" aria-label="${i+1}페이지"></button>`)}</div>
+        <div class="tlg-keys"><kbd>‹</kbd><kbd>›</kbd> 페이지 변경</div>
+        <div class="tlg-pop" id="tlg-pop" aria-hidden="true"></div>
+      </div></div>`;
+    $('#tlg-prev')?.addEventListener('click',()=>move(-1));
+    $('#tlg-next')?.addEventListener('click',()=>move(1));
+    $$('.tlg-dots button').forEach(b=>b.onclick=()=>move(+b.dataset.pg-pg));
+    $$('#tlg [data-bg]').forEach(a=>a.onmouseenter=()=>$('#tlg')?.style.setProperty('--tlbg',`url('${A(`img/${a.dataset.bg}.jpg`)}')`));
+    const pop=$('#tlg-pop'),fr=$('#tlg .tlg-frame');
+    const hide=()=>pop.classList.remove('on');
+    $$('#tlg [data-bg]').forEach(el=>{
+      el.addEventListener('mouseenter',()=>{
+        if(!finePtr())return;
+        const s=byId[el.dataset.bg];if(!s)return;
+        pop.style.setProperty('--pc',TLG_SH[s.id]||'#0f4d50');
+        pop.innerHTML=h`<div class="tlg-ph">${s.t}</div><img src="${A(`img/${s.id}.jpg`)}" alt=""><div class="tlg-pb"><p>${TLG_DESC[s.id]||s.s}</p></div><div class="tlg-pf">${isD1Story(s)?'데스티니 1':'데스티니 2'} · ${s.d.slice(0,4)} · 클릭하여 이야기 읽기</div>`;
+        const r=el.getBoundingClientRect(),f=fr.getBoundingClientRect(),pw=pop.offsetWidth||380,ph=pop.offsetHeight||300;
+        const rx=r.right-f.left+16,lx=r.left-f.left-pw-16;
+        const x=rx+pw<=f.width-8?rx:Math.max(8,lx);
+        const y=Math.max(8,Math.min(r.top-f.top+r.height/2-ph/2,f.height-ph-8));
+        pop.style.left=x+'px';pop.style.top=y+'px';pop.style.bottom='';
+        pop.classList.add('on');
+      });
+      el.addEventListener('mouseleave',hide);
+    });
+  };
+  timelineInput(main,pageScope.signal,canMove,move);
+  draw();
+}
+R.chrono=chronoD2;
+
+/* 인게임 수집품 화면 (아이템 3x2 + 최근 발견 + 기록 + 문양), 상세 화면은 기존 collections 그대로 */
+async function collectionsD2(){
+  const at=location.hash,scope=pageScope.signal;
+  main.innerHTML='<div class="wrap empty"><p>수집품 데이터를 불러오고 있습니다.</p></div>';
+  const [W,AR,G,EMB,BD,CN]=await Promise.all([load('weapons'),load('armor'),load('gear'),load('emblems').catch(()=>[]),load('badges').catch(()=>[]),load('colnodes').catch(()=>null)]);
+  if(location.hash!=at||scope.aborted)return;
+  const ARTS=Object.entries(CODEX).filter(([,v])=>v.c=='시즌 유물');
+  const EX=[W,AR,G].reduce((n,L)=>n+L.filter(x=>x.r=='경이').length,0);
+  const cards=[['exotic','경이',EX],['weapons','무기',W.length],['armor','방어구',AR.length],['artifacts','시즌 유물',ARTS.length],['equipment','장비',G.length],['flair','문양',EMB.length]];
+  const total=W.length+AR.length+G.length+ARTS.length+EMB.length;
+  // 인게임과 같은 '수록 / 전체' 표기: 전체 = 번지 매니페스트 수집품 노드의 아이템 수, 수록 = 그중 보관소에 있는 것
+  const HS=new Set([...W,...AR,...G].map(x=>x.h)),NS=new Set([...W,...AR,...G].map(x=>x.n).concat(EMB.map(e=>e[0]),ARTS.map(([k])=>k)));
+  const cov=id=>{const c=CN?.[id];if(!c)return null;let g=0;c.h.forEach((x,i)=>{if(HS.has(x)||NS.has(c.n[i]))g++});return [g,c.h.length]};
+  const CV=Object.fromEntries(cards.map(([id])=>[id,cov(id)]));
+  const sumG=Object.values(CV).reduce((n,v)=>n+(v?v[0]:0),0),sumT=Object.values(CV).reduce((n,v)=>n+(v?v[1]:0),0);
+  const ct=(id,n)=>CV[id]?h`<b>${CV[id][0].toLocaleString()}</b><i>&thinsp;/&thinsp;${CV[id][1].toLocaleString()}</i>`:h`<b>${n.toLocaleString()}</b>`;
+  const recs=[['#lore','지식','img/witchqueen.jpg'],['#codex','백과','img/finalshape.jpg'],['#cases','사건 기록','img/ttk.jpg'],['#acts','활동','img/lightfall.jpg']];
+  const sp=t=>t.split('').join(' ');
+  const visit=currentVisit;let bp=visit.badgePage??0;
+  main.innerHTML=h`<div class="clg"><div class="clg-in">
+    <section class="clg-l">
+      <h2 class="clg-bar">${sp('아이템')} &nbsp;–&nbsp; ${CN?sp(sumG+'/'+sumT):sp(String(total))}</h2>
+      <div class="clg-grid">${cards.map(([id,ko,n])=>h`<a class="clg-card" href="#collections/${id}"><span class="clg-ic"><img class="col-em" src="${A(`img/col/${id}-ig.png`)}" alt="" aria-hidden="true"></span><span class="clg-nm">${ko}</span><span class="clg-ct">${ct(id,n)}</span></a>`)}</div>
+    </section>
+    <section class="clg-r">
+      <h2 class="clg-bar">${sp('기록')}</h2>
+      <div class="clg-recs">${recs.map(([href,ko,img])=>h`<a class="clg-rc" href="${href}" style="--rcbg:url('${A(img)}')"><span>${ko}</span></a>`)}</div>
+      <h2 class="clg-bar">${sp('배지')} &nbsp;–&nbsp; ${sp(String(BD.length))}</h2>
+      <div class="clg-bdg"><button class="clg-pg" id="bdg-p" aria-label="이전 배지">◀</button><div class="clg-bg" id="bdg-g"></div><button class="clg-pg" id="bdg-n" aria-label="다음 배지">▶</button></div>
+      <div class="clg-rdots" id="bdg-d"></div>
+    </section>
+  </div><div class="clg-tip" id="bdg-tip" aria-hidden="true"></div></div>`;
+  const per=9,tot=Math.max(1,Math.ceil(BD.length/per)),tip=$('#bdg-tip');
+  const drawB=()=>{
+    $('#bdg-g').innerHTML=h`${BD.slice(bp*per,(bp+1)*per).map(b=>h`<a class="clg-bc" href="#collections/badge/${b.h}" data-b="${b.h}" aria-label="${b.n}"><img src="${A(b.a)}" alt="" loading="lazy"></a>`)}`;
+    $('#bdg-d').innerHTML=h`${Array.from({length:tot},(_,i)=>h`<i class="${i==bp?'on':''}"></i>`)}`;
+    $$('#bdg-g [data-b]').forEach(el=>{
+      el.onmouseenter=()=>{
+        if(!finePtr())return;
+        const b=BD.find(x=>x.h==el.dataset.b);if(!b)return;
+        tip.innerHTML=h`<div class="clg-th"><b>${b.n}</b><small>배지</small></div><p>${b.d}</p><div class="clg-tb"><p>이 배지를 완료하려면 하나의 수호자 직업에 대한 모든 아이템을 발견해야 합니다.</p><h4>배지 구성</h4>${b.c.map(([cn,items])=>h`<div class="clg-trow"><img src="${A(`img/badge/cls-${CLS_EN[cn]||'hunter'}.png`)}" alt=""><span>${cn}</span><em>${items.length}개</em></div>`)}</div><div class="clg-tf">클릭하여 콘텐츠 보기</div>`;
+        const r=el.getBoundingClientRect(),w=tip.offsetWidth||420;
+        tip.style.left=Math.max(8,Math.min(r.left+scrollX-w-12,innerWidth-w-8))+'px';
+        tip.style.top=Math.max(scrollY+8,Math.min(r.top+scrollY-40,scrollY+innerHeight-(tip.offsetHeight||460)-8))+'px';
+        tip.classList.add('on');
+      };
+      el.onmouseleave=()=>tip.classList.remove('on');
+    });
+  };
+  const go=d=>{bp=(bp+d+tot)%tot;visit.badgePage=bp;tip.classList.remove('on');drawB()};
+  $('#bdg-p').onclick=()=>go(-1);$('#bdg-n').onclick=()=>go(1);
+  drawB();
+}
+const CLS_EN={'헌터':'hunter','타이탄':'titan','워록':'warlock'};
+async function badgeD2(hash){
+  const at=location.hash,scope=pageScope.signal;
+  main.innerHTML='<div class="wrap empty"><p>배지를 불러오고 있습니다.</p></div>';
+  const [BD,W,AR,G]=await Promise.all([load('badges'),load('weapons'),load('armor'),load('gear')]);
+  if(location.hash!=at||scope.aborted)return;
+  const b=BD.find(x=>x.h==hash);
+  if(!b){main.innerHTML='<div class="wrap empty"><p>배지를 찾지 못했습니다.</p></div>';return}
+  const ws=new Set(W.map(x=>x.h)),as=new Set(AR.map(x=>x.h)),gs=new Set(G.map(x=>x.h));
+  const key=hh=>ws.has(hh)?'w'+hh:as.has(hh)?'a'+hh:gs.has(hh)?'g'+hh:'';
+  const ord=['헌터','타이탄','워록'],C=[...b.c].sort((x,y)=>ord.indexOf(x[0])-ord.indexOf(y[0]));
+  let ci=0;
+  main.innerHTML=h`<div class="bdv"><div class="bdv-in">
+    <aside class="bdv-l">
+      <a class="bdv-back" href="#collections">← 수집품</a>
+      <img class="bdv-art" src="${A(b.a)}" alt="">
+      <h1>${b.n}</h1><p>${b.d}</p>
+      <div class="bdv-prog"><small>배지 구성</small>${C.map(([cn,items])=>h`<div class="bdv-row"><img src="${A(`img/badge/cls-${CLS_EN[cn]||'hunter'}.png`)}" alt=""><span>${cn}</span><em>${items.length}개</em></div>`)}</div>
+    </aside>
+    <section class="bdv-r">
+      <div class="bdv-cls">${C.map(([cn],i)=>h`<button data-ci="${i}" aria-pressed="${i==0}" title="${cn}" aria-label="${cn}"><img src="${A(`img/badge/cls-${CLS_EN[cn]||'hunter'}.png`)}" alt=""></button>`)}</div>
+      <div class="bdv-grid" id="bdv-g"></div>
+    </section>
+  </div></div>`;
+  const draw=()=>{
+    $('#bdv-g').innerHTML=h`${C[ci][1].map(([n,ic,hh,tier,wm])=>{const k=key(hh);return k?h`<button class="bdv-it" data-i="${k}"><span class="bdv-ic">${pic(ic)}${pic(wm,'wm')}</span><b>${n}</b></button>`:h`<div class="bdv-it"><span class="bdv-ic">${pic(ic)}${pic(wm,'wm')}</span><b>${n}</b></div>`})}`;
+    $$('.bdv-cls button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.ci==ci));
+  };
+  $$('.bdv-cls button').forEach(x=>x.onclick=()=>{ci=+x.dataset.ci;draw()});
+  draw();
+}
+{const _col=R.collections;R.collections=(tab,n)=>tab=="badge"?badgeD2(n):tab?_col(tab):collectionsD2();}
 route();
 /* 스크롤 중에는 한 프레임에 한 번만 위치를 읽는다. */
 (()=>{
