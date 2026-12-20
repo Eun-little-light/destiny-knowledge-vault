@@ -1608,3 +1608,15 @@ button.bdv-it{cursor:pointer}button.bdv-it:hover{border-color:#fff;background:#6
 .clg-ic .col-em{transform:scale(1.14)}
 .clg-nm{font-weight:400}.clg-ct{font-weight:400}.clg-ct b{font-weight:500}
 .clg-ct i{letter-spacing:-.02em}
+
+/* ===== 연표: 노드 설명 + 왼쪽 정렬 간격 (2026-12-21) ===== */
+.tlg-nd{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;width:calc(var(--u)*400);margin-top:calc(var(--u)*12);color:#b9c0c8;font-size:calc(var(--u)*24);line-height:1.45}
+.tlg-start .tlg-orbl{top:auto;bottom:calc(var(--u)*14)}
+.tlg-end .tlg-nd{margin-left:auto;text-align:right}
+@media(min-width:861px){
+  .tlg-n{left:calc(var(--u)*25.59*var(--xn))}
+}
+@media(max-width:860px){
+  .tlg-nd{width:auto;font-size:13px;margin-top:4px}
+}
+.tlg-dial .tlg-nd{width:calc(var(--u)*340)}

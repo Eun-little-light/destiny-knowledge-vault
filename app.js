@@ -1540,6 +1540,30 @@ function updates(){
       <h1>보관소 업데이트</h1>
       <p>수호자 여러분, 이번에는 궤도로 돌아가기 전에 화력팀이 남긴 이야기를 조금 더 들여다보겠습니다.</p>
     </div>
+    <section aria-labelledby="patch-ingame">
+      <h2 id="patch-ingame">인게임 화면 · <time datetime="2026-12-21">2026.12.21</time></h2>
+      <div><h3><a href="#chrono">빛과 어둠의 대서사시</a></h3>
+        <ul>
+          <li>연표를 게임 속 ‘빛과 어둠의 대서사시’ 화면처럼 다시 만들었습니다. 확장팩은 육각형, 추가 확장팩은 마름모, 시즌과 에피소드는 문양으로 표시하고, 화면 전체를 채웁니다.</li>
+          <li>A와 D, 양옆 화살표, 아래 막대로 다섯 쪽을 넘길 수 있습니다.</li>
+          <li>노드에 마우스를 올리면 게임 속 툴팁 모양의 설명 창이 열립니다. 확장판과 시즌 설명은 번지 공식 게임 데이터의 문구를 썼고, 공식 문구가 없는 항목은 보관소 소개문을 보여 줍니다.</li>
+          <li>데스티니, 붉은 전쟁, 업적의 기념비와 추가 확장팩(도사리는 어둠, 늑대의 가문, 오시리스의 저주, 전쟁지능, 번지 30주년, 빛 속으로)에도 짧은 설명을 붙였습니다. 노드 간격을 좁혀 왼쪽부터 차례로 놓았습니다.</li>
+        </ul>
+      </div>
+      <div><h3><a href="#collections">수집품</a></h3>
+        <ul>
+          <li>수집품을 게임 속 화면처럼 왼쪽 ‘아이템’, 오른쪽 ‘기록’과 ‘배지’로 나눴습니다. 최근 발견 칸은 두지 않았습니다.</li>
+          <li>아이템 카드 여섯 장의 문양과 글씨, 카운트를 게임 화면에 맞췄습니다. 카운트는 ‘보관소 수록 수 / 전체 수집품 수’로 표시합니다. 전체 수는 번지 공식 게임 데이터의 수집품 분류를 기준으로 셉니다.</li>
+          <li>기록에서 지식, 백과, 사건 기록, 활동으로 이동합니다. 이 네 메뉴는 상단 바에서 빼고 이곳으로 옮겼습니다.</li>
+          <li>배지 39개를 번지 공식 게임 데이터에서 가져와 출시순으로 정렬했습니다. 세 줄씩 넘겨 볼 수 있고, 마우스를 올리면 배지 구성이, 선택하면 직업별 아이템 목록이 열립니다. 목록의 아이템을 선택하면 상세 정보를 볼 수 있습니다.</li>
+        </ul>
+      </div>
+      <div><h3>상단 메뉴</h3>
+        <ul>
+          <li>상단 메뉴를 한글(스토리, 수집품, 연표, 베테랑, 이용 안내, 업데이트)로 바꾸고, 게임처럼 양옆의 A와 D 표시로 메뉴를 넘길 수 있게 했습니다.</li>
+        </ul>
+      </div>
+    </section>
     <section aria-labelledby="patch-cxlore">
       <h2 id="patch-cxlore">지식 및 백과</h2>
       <div><h3><a href="#codex">백과와 지식 연결</a></h3>
@@ -1859,8 +1883,8 @@ $('#hk-ord')?.addEventListener('click',()=>heroCtrl?.toggleOrd());
 $('#hk-tog')?.addEventListener('click',()=>heroCtrl?.toggleAuto());
 /* 인게임 '빛과 어둠의 대서사시' 타임라인 (2026-12-20 사용자 요청, 기존 chrono는 그대로 두고 화면만 교체) */
 const TLG_PAGES=[
-  {g:'빛과 어둠의 대서사시',n:[['d1','start',14],['tdb','dlc',28,'dn'],['ttk','hex',37,'up'],['how','dlc',49,'dn'],['roi','hex',66,'dn']]},
-  {g:'빛과 어둠의 대서사시',n:[['redwar','start',26.6],['coo','dlc',50.1,'dn'],['warmind','dlc',74.5,'dn']]},
+  {g:'빛과 어둠의 대서사시',n:[['d1','start',14],['tdb','dlc',26,'dn'],['ttk','hex',37,'up'],['how','dlc',47,'dn'],['roi','hex',72,'dn']]},
+  {g:'빛과 어둠의 대서사시',n:[['redwar','start',14],['coo','dlc',34,'dn'],['warmind','dlc',56,'dn']]},
   {g:'빛과 어둠의 대서사시',n:[['forsaken','hex',16.4,'up','sh'],['shadowkeep','hex',31,'dn','pt'],['beyond','hex',63.3,'up','sh']]},
   {g:'빛과 어둠의 대서사시',n:[['anniv30','dlc',14.4,'dn'],['witchqueen','hex',20.8,'up','sh'],['lightfall','hex',49.9,'dn','sh'],['finalshape','hex',60,'up'],['itl','dlc',81,'dn']]},
   {g:'운명의 서사',n:[['edge','hex',26.2,'dn'],['renegades','hex',49.6,'up'],['mot','end',88.8]]}
@@ -1884,10 +1908,10 @@ function chronoD2(){
   const glyph=s=>TLG_SEA.has(s.id)?h`<img src="${A(`img/tl/sea/${s.id}.png`)}" alt="">`:h`<i class="tlg-gdot"></i>`;
   const node=([id,kind,x,dir,axis])=>{
     const s=byId[id],isCur=id==cur,lnk=`#s/${id}`;
-    if(kind=='start'||kind=='end')return h`<div class="tlg-n tlg-${kind}" style="--x:${x}%"><a class="tlg-orb" href="${lnk}" data-bg="${id}" title="${s.t}"><img src="${ico(id)}" alt=""></a><a class="tlg-orbl" href="${lnk}" data-bg="${id}">${isCur?h`<em>최신 기록</em>`:''}${s.t}</a></div>`;
-    if(kind=='dlc')return h`<div class="tlg-n tlg-dlc ${dir}" style="--x:${x}%"><i class="tlg-stem"></i><i class="tlg-pt"></i><a class="tlg-dia" href="${lnk}" data-bg="${id}" title="${s.t}"><span><img src="${TLG_DLC[id]?A(`img/tl/sea/${TLG_DLC[id]}.png`):ico(id)}" alt=""></span></a><a class="tlg-dial" href="${lnk}" data-bg="${id}">${s.t}</a></div>`;
+    if(kind=='start'||kind=='end')return h`<div class="tlg-n tlg-${kind}" style="--x:${x}%;--xn:${x}"><a class="tlg-orb" href="${lnk}" data-bg="${id}" title="${s.t}"><img src="${ico(id)}" alt=""></a><a class="tlg-orbl" href="${lnk}" data-bg="${id}">${isCur?h`<em>최신 기록</em>`:''}${s.t}<span class="tlg-nd">${TLG_DESC[id]||s.s}</span></a></div>`;
+    if(kind=='dlc')return h`<div class="tlg-n tlg-dlc ${dir}" style="--x:${x}%;--xn:${x}"><i class="tlg-stem"></i><i class="tlg-pt"></i><a class="tlg-dia" href="${lnk}" data-bg="${id}" title="${s.t}"><span><img src="${TLG_DLC[id]?A(`img/tl/sea/${TLG_DLC[id]}.png`):ico(id)}" alt=""></span></a><a class="tlg-dial" href="${lnk}" data-bg="${id}">${s.t}<span class="tlg-nd">${TLG_DESC[id]||s.s}</span></a></div>`;
     const ss=seas(id);
-    return h`<div class="tlg-n tlg-hex ${dir}" style="--x:${x}%">
+    return h`<div class="tlg-n tlg-hex ${dir}" style="--x:${x}%;--xn:${x}">
       <i class="tlg-stem"></i>${axis=='sh'?h`<a class="tlg-sh" href="${lnk}" data-bg="${id}" style="--shc:${TLG_SH[id]}"><img src="${ico(id)}" alt=""></a>`:axis=='pt'?h`<a class="tlg-ptn" href="${lnk}" data-bg="${id}"><img src="${ico(id)}" alt=""></a>`:h`<i class="tlg-pt"></i>`}
       <div class="tlg-box">
         <a class="tlg-hx" href="${lnk}" data-bg="${id}" title="${s.t}"><span class="tlg-hx1"><span class="tlg-hx2"><img src="${ico(id)}" alt=""></span></span></a>
