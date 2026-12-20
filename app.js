@@ -1420,9 +1420,9 @@ function guide(){
     <p><a href="#acts">활동</a>에서 함께 싸운 전장을, <a href="#chrono">연표</a>에서 사건의 순서를 확인하세요. <a href="#veteran">베테랑</a>에는 오랜 여정의 회상과 베테랑 수호자에게만 들리는 대사가 남아 있습니다.</p>
     <p><a href="#lore">지식</a>에서 지식 기록을 읽고, <a href="#codex">백과</a>에서 낯선 이름을 찾아보세요. <a href="#collections">수집품</a>에서는 아이템을 선택해 상세 정보를 볼 수 있습니다.</p></div>
     <div><h3>빛과 어둠의 대서사시</h3>
-    <p><a href="#chrono">연표</a>는 게임 속 화면처럼 확장팩과 시즌을 시간 순서로 펼쳐 놓았습니다. 양옆의 화살표나 아래 막대, <kbd>A</kbd> <kbd>D</kbd>로 쪽을 넘기세요. 확장팩이나 시즌 문양에 마우스를 올리면 설명 창이 열리고, 선택하면 그 이야기가 열립니다.</p></div>
+    <p><a href="#chrono">연표</a>는 게임 속 화면처럼 확장팩과 시즌을 시간 순서로 펼쳐 놓았습니다. 양옆의 화살표나 아래 막대, 방향키 <kbd>←</kbd> <kbd>→</kbd>로 쪽을 넘기세요. 확장팩이나 시즌 문양에 마우스를 올리면 설명 창이 열리고, 선택하면 그 이야기가 열립니다.</p></div>
     <div><h3>수집품 둘러보기</h3>
-    <p><a href="#collections">수집품</a> 왼쪽의 아이템 카드(경이, 무기, 방어구, 시즌 유물, 장비, 문양)를 선택하면 게임 속 수집품 화면이 열립니다. 위쪽 문양 버튼으로 큰 분류를, 왼쪽 목록으로 세부 분류를 고르고, 오른쪽 화살표로 쪽을 넘기세요. 방어구는 세트별로 묶여 있습니다. 아이템을 선택하면 상세 정보가 열리고, <kbd>Esc</kbd>나 오른쪽 아래의 닫기를 누르면 수집품으로 돌아갑니다.</p>
+    <p><a href="#collections">수집품</a> 왼쪽의 아이템 카드(경이, 무기, 방어구, 시즌 유물, 장비, 문양)를 선택하면 게임 속 수집품 화면이 열립니다. 위쪽 문양 버튼으로 큰 분류를, 왼쪽 목록으로 세부 분류를 고르고, 오른쪽 화살표로 쪽을 넘기세요. 이 화면에서는 <kbd>W</kbd> <kbd>S</kbd>로 왼쪽 분류를 위아래로, <kbd>A</kbd> <kbd>D</kbd>로 쪽을 넘깁니다. 아이템에 마우스를 올리면 미리보기 창이 열립니다. 방어구는 세트별로 묶여 있습니다. 아이템을 선택하면 상세 정보가 열리고, <kbd>Esc</kbd>나 오른쪽 아래의 닫기를 누르면 수집품으로 돌아갑니다.</p>
     <p>지식과 백과도 같은 화면으로 열립니다. 지식은 위쪽 버튼으로 데스티니 2 지식, 데스티니 1 그리모어, 하위직업, 만신전, 한정판 로어북을 고르고, 백과는 시대를 고른 뒤 왼쪽에서 진영을 고르세요.</p>
     <p>오른쪽 아래 <b>배지</b>는 출시순으로 놓여 있습니다. 마우스를 올리면 배지 구성이, 선택하면 직업별 아이템이 보입니다.</p></div>
     <div><h3>지식과 백과를 오가며</h3>
@@ -1551,7 +1551,7 @@ function updates(){
       <div><h3><a href="#chrono">빛과 어둠의 대서사시</a></h3>
         <ul>
           <li>연표를 게임 속 ‘빛과 어둠의 대서사시’ 화면처럼 다시 만들었습니다. 확장팩은 육각형, 추가 확장팩은 마름모, 시즌과 에피소드는 문양으로 표시하고, 화면 전체를 채웁니다.</li>
-          <li>A와 D, 양옆 화살표, 아래 막대로 다섯 쪽을 넘길 수 있습니다.</li>
+          <li>양옆 화살표, 아래 막대, 방향키 ←와 →, 오른쪽 아래 ‹ › 표시로 다섯 쪽을 넘길 수 있습니다.</li>
           <li>노드에 마우스를 올리면 게임 속 툴팁 모양의 설명 창이 열립니다. 확장판과 시즌 설명은 번지 공식 게임 데이터의 문구를 썼고, 공식 문구가 없는 항목은 보관소 소개문을 보여 줍니다.</li>
           <li>데스티니, 붉은 전쟁, 업적의 기념비와 추가 확장팩(도사리는 어둠, 늑대의 가문, 오시리스의 저주, 전쟁지능, 번지 30주년, 빛 속으로)에도 설명을 붙였습니다. 확장팩 옆 문구는 게임처럼 한 줄로 줄이고, 노드는 쪽마다 같은 간격으로 놓았습니다.</li>
         </ul>
@@ -1569,7 +1569,8 @@ function updates(){
           <li>경이, 무기, 방어구, 시즌 유물, 장비, 문양 카드를 선택하면 게임 속 수집품 목록 화면이 열립니다. 제목과 문양, 위쪽 분류 버튼, 왼쪽 세부 분류, 오른쪽 3열 목록과 쪽 넘김을 게임과 같은 배치로 만들었습니다.</li>
           <li>분류와 이름, 순서는 번지 공식 게임 데이터의 수집품 분류를 그대로 따랐습니다. 무기는 주 무기·특수 화기·중화기, 방어구는 직업과 획득처별 세트, 장비는 시즌별로 나뉩니다.</li>
           <li>지식과 백과의 첫 화면도 같은 목록 화면으로 바꿨습니다. 책이나 항목을 선택하면 기존 읽기 화면이 열립니다.</li>
-          <li><kbd>Esc</kbd>나 오른쪽 아래 닫기로 수집품 화면에 돌아갑니다.</li>
+          <li><kbd>W</kbd> <kbd>S</kbd>로 왼쪽 분류를 위아래로 옮기고, <kbd>A</kbd> <kbd>D</kbd>로 쪽을 넘깁니다. <kbd>Esc</kbd>나 오른쪽 아래 닫기로 수집품 화면에 돌아갑니다.</li>
+          <li>아이템과 백과 항목에 마우스를 올리면 기존 수집품과 같은 미리보기 창이 열립니다.</li>
         </ul>
       </div>
       <div><h3><a href="#guide">이용 안내</a></h3>
@@ -1958,6 +1959,7 @@ function chronoD2(){
       </div></div>`;
     $('#tlg-prev')?.addEventListener('click',()=>move(-1));
     $('#tlg-next')?.addEventListener('click',()=>move(1));
+    {const k=$$('.tlg-keys kbd');if(k[0])k[0].onclick=()=>move(-1);if(k[1])k[1].onclick=()=>move(1);}
     $$('.tlg-dots button').forEach(b=>b.onclick=()=>move(+b.dataset.pg-pg));
     $$('#tlg [data-bg]').forEach(a=>a.onmouseenter=()=>$('#tlg')?.style.setProperty('--tlbg',`url('${A(`img/${a.dataset.bg}.jpg`)}')`));
     const pop=$('#tlg-pop'),fr=$('#tlg .tlg-frame');
@@ -1979,6 +1981,9 @@ function chronoD2(){
     });
   };
   timelineInput(main,pageScope.signal,canMove,move);
+  // 화면의 ‹ › 표시대로 방향키로도 쪽을 넘김
+  addEventListener('keydown',e=>{if(!$('#tlg')||e.ctrlKey||e.metaKey||e.altKey||e.target.matches?.('input,select,textarea')||document.querySelector('dialog[open]'))return;
+    const d=e.key=='ArrowRight'?1:e.key=='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();move(d)},{signal:pageScope.signal});
   draw();
 }
 R.chrono=chronoD2;
@@ -2097,30 +2102,70 @@ function igList(spec){
         <button class="igl-pg r" id="igl-n" ${st.p>=pages-1?new Raw('disabled'):''} aria-label="다음 쪽">▶</button>
         <div class="igl-dots">${pages>1?Array.from({length:Math.min(pages,40)},(_,i)=>h`<i class="${i==st.p?'on':''}"></i>`):''}</div>
       </section>
+      <div class="igl-keys"><span><kbd>W</kbd><kbd>S</kbd> 분류</span><span><kbd>A</kbd><kbd>D</kbd> 페이지</span></div>
       <a class="igl-esc" href="${spec.back}"><kbd>Esc</kbd> 닫기</a>
     </div></div>`;
     $$('.igl-tab').forEach(b=>b.onclick=()=>{st.t=+b.dataset.t;st.l=0;st.p=0;draw()});
     $$('.igl-li[data-l]').forEach(b=>b.onclick=()=>{st.l=+b.dataset.l;st.p=0;draw()});
     $('#igl-p').onclick=()=>{st.p--;draw()};$('#igl-n').onclick=()=>{st.p++;draw()};
-    const ls=$('#igl-ls'),on=ls.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'});
+    const ls=$('#igl-ls'),on=ls.querySelector('.on');if(on)ls.scrollTop=Math.max(0,Math.min(ls.scrollTop,on.offsetTop-ls.offsetTop),on.offsetTop-ls.offsetTop+on.offsetHeight-ls.clientHeight);
+    spec.onDraw?.();
   };
   draw();
-  const key=e=>{if(!document.querySelector('.igl')){removeEventListener('keydown',key);return}
-    if(e.target.closest?.('input,textarea')||document.querySelector('dialog[open]'))return;
-    if(e.key=='Escape'){location.hash=spec.back}};
-  addEventListener('keydown',key);
+  const key=e=>{if(!document.querySelector('.igl'))return;
+    if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,textarea,select')||document.querySelector('dialog[open]'))return;
+    const k=e.key.toLowerCase(),T=spec.tabs[st.t]||spec.tabs[0];
+    const L=T.l[st.l]||{},n=(L.s&&L.s.length?(L.i||[]).length+L.s.length:(L.i||[]).length),per=L.s&&L.s.length?7:21,pages=Math.max(1,Math.ceil(n/per));
+    let hit=true;
+    if(k=='escape')location.hash=spec.back;
+    else if(k=='w'||k=='ㅈ'){if(st.l>0){st.l--;st.p=0;draw()}}
+    else if(k=='s'||k=='ㄴ'){if(st.l<T.l.length-1){st.l++;st.p=0;draw()}}
+    else if(k=='a'||k=='ㅁ'){if(st.p>0){st.p--;draw()}}
+    else if(k=='d'||k=='ㅇ'){if(st.p<pages-1){st.p++;draw()}}
+    else hit=false;
+    if(hit){e.preventDefault();e.stopImmediatePropagation();spec.onDraw?.()}};
+  addEventListener('keydown',key,{capture:true,signal:pageScope.signal});
+  spec.onReady?.();
+}
+// 목록 화면 호버 미리보기 (기존 수집품 #it-tip 모양 그대로)
+function igTip(itemMap,P){
+  const root=$('.igl');if(!root)return;
+  let tip=$('#it-tip');
+  if(!tip){tip=document.createElement('div');tip.id='it-tip';tip.className='it-tip';tip.setAttribute('aria-hidden','true');document.body.append(tip)}
+  let cur=null;
+  const hide=()=>{if(!cur)return;cur=null;tip.classList.remove('on')};
+  const place=btn=>{const r=btn.getBoundingClientRect(),tw=tip.offsetWidth||340,th=tip.offsetHeight||210,gap=12;
+    let left=r.right+gap;if(left+tw>innerWidth-12)left=r.left-tw-gap;if(left<12)left=Math.max(12,innerWidth-tw-12);
+    let top=r.top;if(top+th>innerHeight-12)top=Math.max(12,innerHeight-th-12);tip.style.left=left+'px';tip.style.top=top+'px'};
+  const show=btn=>{
+    if(btn.dataset.c){const c=CODEX[btn.dataset.c];if(!c)return;cur=btn;tip.className='it-tip r0 on';
+      tip.innerHTML=h`<div class="it-th"><b>${btn.dataset.c}</b><small>${c.c} · ${c.e}</small></div><div class="it-tb"><p class="it-fl">${c.t.slice(0,160)}${c.t.length>160?'…':''}</p><div class="it-ft">클릭하여 상세 기록 보기</div></div>`;place(btn);return}
+    const hit=itemMap?.get(btn.dataset.i);if(!hit)return;
+    const [pfx,b]=hit,isW=pfx=='w',isG=pfx=='g';cur=btn;
+    const intr=isG?[]:(b.x||[]).map(i=>P[i]).filter(Boolean);
+    const perks=isG?[]:(b.p||[]).flatMap(c=>c.slice(0,1)).map(i=>P[i]).filter(Boolean).slice(0,4);
+    tip.className=`it-tip r${rk(b)} on`;
+    tip.innerHTML=h`<div class="it-th"><b>${b.n}</b><small>${b.r} · ${isG?b.t:sub(b,isW)}${isW?' · '+AMMO[b.a]:''}${b.sn?' · 시즌 '+b.sn:''}</small></div>
+    <div class="it-tb">${b.f?h`<p class="it-fl">${flav(b.f)}</p>`:''}${b.v?h`<div class="it-st">${b.v.slice(0,6).map(([k,v])=>h`<div><span>${k}</span><b>${v}</b>${['탄창','분당 발사 수','충전 시간','당기는 시간'].includes(k)?'':h`<i><u style="width:${Math.min(100,v)}%"></u></i>`}</div>`)}</div>`:''}${intr.length?h`<div class="it-pk">${intr.map(p=>h`<div class="it-pr">${pic(p[3])}<span><b>${p[0]}</b><small>${p[1].slice(0,72)}${p[1].length>72?'…':''}</small></span></div>`)}</div>`:''}${perks.length?h`<div class="it-pks">${perks.map(p=>h`<span>${pic(p[3])}${p[0]}</span>`)}</div>`:''}${isG&&b.src?h`<div class="it-set"><b>얻는 곳</b><small>${b.src}</small></div>`:''}<div class="it-ft">클릭하여 상세 정보 및 지식 보기</div></div>`;
+    place(btn)};
+  root.onpointerover=e=>{if(e.pointerType=='touch'||!finePtr())return;const btn=e.target.closest('[data-i],[data-c]');if(btn&&btn!=cur)show(btn)};
+  root.onpointerout=e=>{if(cur&&!cur.contains(e.relatedTarget))hide()};
+  root.addEventListener('click',hide);
+  addEventListener('keydown',hide,{signal:pageScope.signal});
+  pageScope.signal.addEventListener('abort',hide,{once:true});
 }
 async function colPageD2(tab){
   const at=location.hash,scope=pageScope.signal;
   main.innerHTML='<div class="wrap empty"><p>수집품 데이터를 불러오고 있습니다.</p></div>';
-  const [UI,W,AR,G]=await Promise.all([load('colui'),load('weapons'),load('armor'),load('gear')]);
+  const [UI,W,AR,G,PK]=await Promise.all([load('colui'),load('weapons'),load('armor'),load('gear'),load('perks').catch(()=>[])]);
+  const itemMap=new Map([...W.map(x=>['w'+x.h,['w',x]]),...AR.map(x=>['a'+x.h,['a',x]]),...G.map(x=>['g'+x.h,['g',x]])]);
   if(location.hash!=at||scope.aborted)return;
   const pre=new Map([...W.map(x=>[x.h,'w']),...AR.map(x=>[x.h,'a']),...G.map(x=>[x.h,'g'])]);
   const ic=p=>p?A(B+(p[0]=='~'?'/common/destiny2_content/icons/'+p.slice(1):p)):'';
   const it=([n,i,hh,wm])=>({n,img:ic(i),wm:ic(wm),attr:pre.has(hh)?pre.get(hh)+hh:''});
   const R0=UI[tab];if(!R0)return;
   const TI={exotic:'exotic',weapons:'weapons',armor:'armor',equipment:'equipment',flair:'flair',artifacts:'artifacts'};
-  igList({t:R0.t,ic:A(`img/col/${TI[tab]}-ig.png`),back:'#collections',key:'igl-'+tab,
+  igList({t:R0.t,ic:A(`img/col/${TI[tab]}-ig.png`),back:'#collections',key:'igl-'+tab,onDraw:()=>igTip(itemMap,PK),
     tabs:R0.tabs.map(T=>({n:T.n,ic:A(`img/col/tab/${T.h}.png`),l:T.l.map(L=>({n:L.n,i:(L.i||[]).map(it),s:L.s?L.s.map(([n,a])=>[n,a.map(it)]):null}))}))});
 }
 {const _c2=R.collections;R.collections=(tab,n)=>['exotic','weapons','armor','equipment','flair','artifacts'].includes(tab)&&!n?colPageD2(tab):_c2(tab,n);}
@@ -2146,7 +2191,7 @@ function codexLandingD2(){
   const meta=Object.fromEntries(Object.keys(CODEX).map(k=>[k,cxMeta(k)]));
   const cats=[...new Set(Object.values(CODEX).map(c=>c.c))];
   const mk=f=>({l:cats.map(c=>({n:c,i:Object.entries(CODEX).filter(([k,v])=>v.c==c&&f(k)).sort(([a],[b])=>meta[a].ord-meta[b].ord).map(([k])=>({n:k,img:CXI[k]?A(`img/${CXI[k]}`):A('img/lore/lore.png'),dc:k}))})).filter(x=>x.i.length)});
-  igList({t:'백과',ic:A('img/lore/lore.png'),back:'#collections',key:'igl-codex',tabs:[
+  igList({t:'백과',ic:A('img/lore/lore.png'),back:'#collections',key:'igl-codex',onDraw:()=>igTip(null,[]),tabs:[
     {n:'전체 시대',...mk(()=>true)},{n:'데스티니 1',...mk(k=>meta[k].d1)},{n:'데스티니 2',...mk(k=>!meta[k].d1)}]});
 }
 {const _l=R.lore;R.lore=(id,n,sub)=>id==null?loreLandingD2():_l(id,n,sub);const _cx=R.codex;R.codex=(...a)=>a[0]==null?codexLandingD2():_cx(...a);}
