@@ -1873,7 +1873,8 @@ main .wrap:has(>.vault-head),main .home-hero+.wrap,.read .cols{
 }
 main .wrap:has(>.vault-head)::before,main .home-hero+.wrap::before,.read .cols::before{
   content:"";position:absolute;z-index:-1;pointer-events:none;inset:0 calc((100% - 100vw)/2);
-  background:linear-gradient(180deg,#25242f62,#23242d88 640px,#21232d80);
+  --list-shade:linear-gradient(180deg,#25242f62,#23242d88 640px,#21232d80);
+  background:var(--list-shade);
 }
 main .home-hero+.wrap,.read .cols{display:flow-root}
 main .read .cols{display:grid;align-items:start}
@@ -1964,7 +1965,14 @@ main .read .cols::after{
 /* 스토리 홈의 카드 목록 배경 */
 main .home-hero + .wrap:has(> .home-bar) > .saga::before{content:none}
 
+main .home-hero + .wrap:has(> .home-orbit){
+ padding-top:0
+}
+main .home-hero + .wrap:has(> .home-orbit)::before{
+ background:linear-gradient(var(--bg),transparent clamp(160px,22vw,360px)),var(--list-shade)
+}
 main .home-orbit{
+ mask-image:linear-gradient(transparent,#000 14%);
  --orbit-height:100svh;position:sticky;top:0;height:var(--orbit-height);
  margin:0 calc((100% - 100vw)/2) calc(-1 * var(--orbit-height));
  z-index:-1;pointer-events:none;
