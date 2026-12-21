@@ -1944,7 +1944,7 @@ const TLG_PAGES=[
   {g:'빛과 어둠의 대서사시',n:[['d1','start',11],['tdb','dlc',26,'dn'],['ttk','hex',41,'up'],['how','dlc',56,'dn'],['roi','hex',71,'up']]},
   {g:'빛과 어둠의 대서사시',n:[['redwar','start',12],['coo','dlc',42,'dn'],['warmind','dlc',72,'dn']]},
   {g:'빛과 어둠의 대서사시',n:[['forsaken','hex',12,'up','sh'],['shadowkeep','hex',42,'dn','pt'],['beyond','hex',72,'up','sh']]},
-  {g:'빛과 어둠의 대서사시',n:[['anniv30','dlc',11,'dn'],['witchqueen','hex',26,'up','sh'],['lightfall','hex',41,'dn','sh'],['finalshape','hex',56,'up'],['itl','dlc',71,'dn']]},
+  {g:'빛과 어둠의 대서사시',n:[['anniv30','dlc',11,'dn'],['witchqueen','hex',26,'up','sh'],['lightfall','hex',41,'dn','sh'],['itl','dlc',69,'dn'],['finalshape','hex',74,'up']]},
   {g:'운명의 서사',n:[['edge','hex',12,'dn'],['renegades','hex',46,'up'],['mot','end',80]]}
 ];
 const TLG_SH={forsaken:'#6d6a2a',beyond:'#1e2a72',witchqueen:'#17664a',lightfall:'#6a2a4a'};
