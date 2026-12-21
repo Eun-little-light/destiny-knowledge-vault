@@ -1529,22 +1529,23 @@ img[data-lazy]:where(:not([width])){aspect-ratio:auto 16/9}
 @media(max-width:760px){#top .nav-tabs a.ko-tab{font-size:12.5px;padding-inline:10px}}
 
 /* 타임라인 설명 팝업 (인게임 툴팁 모양) */
-.tlg-pop{position:absolute;z-index:20;display:flex;flex-direction:column;
- width:min(clamp(580px,48vw,1120px),100% - 24px);max-height:calc(100% - 24px);
- --pad:clamp(20px,1.8vw,42px);background:#0d1014f2;border-top:5px solid color-mix(in srgb,var(--pc) 60%,#8ff);box-shadow:0 18px 50px #000c;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .15s,transform .15s}
+.tlg-pop{position:absolute;z-index:20;width:min(calc(var(--u)*1360),560px,86vw);min-width:300px;background:#0d1014f2;border-top:5px solid color-mix(in srgb,var(--pc) 60%,#8ff);box-shadow:0 18px 50px #000c;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .15s,transform .15s}
 .tlg-pop.on{opacity:1;transform:none}
-.tlg-ph{padding:0.5em var(--pad);background:color-mix(in srgb,var(--pc) 75%,#000);color:#eef3f3;font-size:clamp(24px,calc(var(--u)*56),54px);font-weight:500;line-height:1.3}
-.tlg-pop img{display:block;width:100%;min-height:0;flex:0 1 auto;aspect-ratio:2.6;object-fit:cover}
-.tlg-pb{padding:clamp(15px,1.3vw,30px) var(--pad)}
-.tlg-pb p{margin:0;color:#e3e7ea;font-size:clamp(17px,calc(var(--u)*37),36px);line-height:1.6;white-space:pre-line}
-.tlg-pf{padding:0.65em var(--pad);background:#000;color:#cfd5da;font-size:clamp(15px,calc(var(--u)*30),30px)}
+.tlg-ph{padding:12px 20px;background:color-mix(in srgb,var(--pc) 75%,#000);color:#eef3f3;font-size:max(20px,calc(var(--u)*44));font-weight:500;line-height:1.3}
+.tlg-pop img{display:block;width:100%;aspect-ratio:2.6;object-fit:cover}
+.tlg-pb{padding:16px 20px 14px}
+.tlg-pb p{margin:0;color:#e3e7ea;font-size:max(14.5px,calc(var(--u)*30));line-height:1.75;white-space:pre-line}
+.tlg-pf{padding:9px 20px;background:#000;color:#cfd5da;font-size:max(13px,calc(var(--u)*26))}
 /* 수집품 배지 (2026-12-20, 번지 매니페스트 배지 39종) */
 .clg-bdg{display:flex;align-items:stretch;gap:calc(var(--u)*10);margin:0 calc(var(--u)*-60)}
 .clg-bg{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*10)}
 .clg-bc{display:block;aspect-ratio:440/268;overflow:hidden;border:calc(var(--u)*3) solid transparent;border-radius:calc(var(--u)*6);background:#2a2c31;transition:border-color .15s,filter .15s}
 .clg-bc:hover{border-color:#fff;filter:brightness(1.08)}
 .clg-bc img{width:100%;height:100%;object-fit:cover;display:block}
-.clg-tip{position:absolute;z-index:30;width:420px;background:#1b1d21f5;color:#e9ecef;box-shadow:0 16px 40px #000a;border-top:4px solid #d9dde1;pointer-events:none;opacity:0;transition:opacity .12s}
+/* 수집품 아이템 및 배지 미리보기 */
+.it-tip.collection-preview,.clg-tip{transform-origin:top left;scale:var(--preview-scale,1)}
+.it-tip.collection-preview{width:370px}
+.clg-tip{position:fixed;max-width:calc(100vw - 24px);z-index:30;width:420px;background:#1b1d21f5;color:#e9ecef;box-shadow:0 16px 40px #000a;border-top:4px solid #d9dde1;pointer-events:none;opacity:0;transition:opacity .12s}
 .clg-tip.on{opacity:1}
 .clg-th{padding:14px 18px 10px;background:#0f1013}
 .clg-th b{display:block;font-size:22px;font-weight:700}.clg-th small{font-size:16px;color:#c9ced3}
@@ -1959,3 +1960,17 @@ main .read .cols::after{
 .encounter-frame{display:block;position:relative;overflow:hidden;margin:auto;aspect-ratio:var(--frame-ratio);width:min(100%,calc(78svh * var(--frame-ratio)),960px)}
 .cut.story-ref .encounter-frame img,.cut-view .encounter-frame img{position:absolute;top:var(--frame-top);left:var(--frame-left);width:var(--frame-width);max-width:none;height:auto;max-height:none}
 .cut-view .encounter-frame{width:min(100%,calc(84svh * var(--frame-ratio)))}
+
+/* 스토리 홈 표지의 궤도 문양 */
+main .home-hero:has(+ .wrap > .home-bar)::after{
+ display:block;inset:0;transform:none;width:auto;aspect-ratio:auto;
+ background:var(--orbit) no-repeat center / 90vw auto;
+ mask-image:radial-gradient(ellipse,#0008 10%,#000 62%,transparent 94%);
+ opacity:.29
+}
+@media(max-width:860px){
+ main .home-hero:has(+ .wrap > .home-bar)::after{
+  height:56.25vw;background-size:106vw;
+  opacity:.23
+ }
+}

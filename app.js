@@ -2082,6 +2082,8 @@ async function collectionsD2(){
     </section>
   </div><div class="clg-tip" id="bdg-tip" aria-hidden="true"></div></div>`;
   const per=9,tot=Math.max(1,Math.ceil(BD.length/per)),tip=$('#bdg-tip');
+  document.body.append(tip);
+  scope.addEventListener('abort',()=>tip.remove(),{once:true});
   const drawB=()=>{
     $('#bdg-g').innerHTML=h`${BD.slice(bp*per,(bp+1)*per).map(b=>h`<a class="clg-bc" href="#collections/badge/${b.h}" data-b="${b.h}" aria-label="${b.n}"><img src="${A(b.a)}" alt="" loading="lazy"></a>`)}`;
     $('#bdg-d').innerHTML=h`${Array.from({length:tot},(_,i)=>h`<i class="${i==bp?'on':''}"></i>`)}`;
@@ -2090,9 +2092,7 @@ async function collectionsD2(){
         if(!finePtr())return;
         const b=BD.find(x=>x.h==el.dataset.b);if(!b)return;
         tip.innerHTML=h`<div class="clg-th"><b>${b.n}</b><small>배지</small></div><p>${b.d}</p><div class="clg-tb"><p>이 배지를 완료하려면 하나의 수호자 직업에 대한 모든 아이템을 발견해야 합니다.</p><h4>배지 구성</h4>${b.c.map(([cn,items])=>h`<div class="clg-trow"><img src="${A(`img/badge/cls-${CLS_EN[cn]||'hunter'}.png`)}" alt=""><span>${cn}</span><em>${items.length}개</em></div>`)}</div><div class="clg-tf">클릭하여 콘텐츠 보기</div>`;
-        const r=el.getBoundingClientRect(),w=tip.offsetWidth||420;
-        tip.style.left=Math.max(8,Math.min(r.left+scrollX-w-12,innerWidth-w-8))+'px';
-        tip.style.top=Math.max(scrollY+8,Math.min(r.top+scrollY-40,scrollY+innerHeight-(tip.offsetHeight||460)-8))+'px';
+        placeCollectionPreview(tip,el);
         tip.classList.add('on');
       };
       el.onmouseleave=()=>tip.classList.remove('on');
@@ -2190,6 +2190,19 @@ function igList(spec){
   addEventListener('keydown',key,{capture:true,signal:pageScope.signal});
   spec.onReady?.();
 }
+// 수집품은 아이콘과 능력치 막대도 글자와 같은 비율로 확대한다.
+function placeCollectionPreview(tip,btn){
+  const box=btn.getBoundingClientRect(),gap=12;
+  const scale=Math.min(1.6,Math.max(1.2,innerWidth/1050),
+    (innerWidth-2*gap)/tip.offsetWidth,(innerHeight-2*gap)/tip.offsetHeight);
+  const w=Math.ceil(tip.offsetWidth*scale),h=Math.ceil(tip.offsetHeight*scale);
+  const right=box.right+gap,left=box.left-gap-w;
+  const x=right+w<=innerWidth-gap?right:left>=gap?left:
+    box.left+box.width/2>innerWidth/2?gap:innerWidth-gap-w;
+  tip.style.setProperty('--preview-scale',scale);
+  tip.style.left=x+'px';
+  tip.style.top=Math.max(gap,Math.min(box.top,innerHeight-gap-h))+'px';
+}
 // 목록 화면 호버 미리보기 (기존 수집품 #it-tip 모양 그대로)
 function igTip(itemMap,P,sel='.igl'){
   const root=$(sel);if(!root)return;
@@ -2197,7 +2210,12 @@ function igTip(itemMap,P,sel='.igl'){
   if(!tip){tip=document.createElement('div');tip.id='it-tip';tip.className='it-tip';tip.setAttribute('aria-hidden','true');document.body.append(tip)}
   let cur=null;
   const hide=()=>{if(!cur)return;cur=null;tip.classList.remove('on')};
-  const place=btn=>{const r=btn.getBoundingClientRect(),tw=tip.offsetWidth||340,th=tip.offsetHeight||210,gap=12;
+  const place=btn=>{
+    if(itemMap){
+      tip.classList.add('collection-preview');
+      return placeCollectionPreview(tip,btn);
+    }
+    const r=btn.getBoundingClientRect(),tw=tip.offsetWidth||340,th=tip.offsetHeight||210,gap=12;
     let left=r.right+gap;if(left+tw>innerWidth-12)left=r.left-tw-gap;if(left<12)left=Math.max(12,innerWidth-tw-12);
     let top=r.top;if(top+th>innerHeight-12)top=Math.max(12,innerHeight-th-12);tip.style.left=left+'px';tip.style.top=top+'px'};
   const show=btn=>{
