@@ -261,6 +261,7 @@ function home(){
   });
   main.innerHTML=h`${heroFrame()}
   <div class="wrap">
+    <div class="home-orbit" aria-hidden="true"></div>
     ${STORY.length?h`<div class="home-bar"><a class="hb-main" href="#s/${(last||STORY[0]).id}"><small>${last?'이어 읽기':'여정 시작하기'}</small><b>${last?last.t:STORY[0].t} →</b></a><a class="hb-sub" href="#veteran">베테랑 기록 열기 →</a></div>`:''}
     ${sagas.map(g=>h`<div class="saga"><h2>${g}</h2>${SAGA_DESC[g]?h`<p>${SAGA_DESC[g]}</p>`:''}</div><div class="bt-grid">${vis.filter(s=>s.g==g&&!s.p).map(e=>{
       const sea=vis.filter(s=>s.p==e.id);
@@ -878,19 +879,21 @@ async function lore(id,n,subId){
   drawList(n!=null?+n:0);
 }
 async function inspect(key){
-  const kind=key[0],w=kind=='w',g=kind=='g',id=+key.slice(1),[L,P]=await Promise.all([load(w?'weapons':g?'gear':'armor'),g?[]:load('perks')]),b=L.find(x=>x.h==id);
+  const kind=key[0],w=kind=='w',extra=kind=='o',g=kind=='g'||extra,id=+key.slice(1);
+  const [L,P]=await Promise.all([load(extra?'armor-extra':w?'weapons':g?'gear':'armor'),g?[]:load('perks')]);
+  const b=extra?L[id]:L.find(x=>x.h==id);
   if(!b)return;
   const pk=i=>h`<button class="pk" data-p="${i}" aria-label="${P[i][0]}" title="${P[i][0]}">${pic(P[i][3])}</button>`;
   const full=i=>h`<div class="intr"><span class="pk">${pic(P[i][3])}</span><span><b>${P[i][0]}</b><br>${P[i][1]}</span></div>`;
   open(h`<button class="x" aria-label="닫기">×</button><div class="insp r${rk(b)}">${pic(b.s,'shot')}<div class="ihead"><h2>${b.n}</h2>${b.r} · ${g?b.t:sub(b,w)}${w?' · '+AMMO[b.a]:''}</div>
-  <div class="ibody"><div>${b.f?h`<p class="flav">${flav(b.f)}</p>`:''}${b.v?h`<h3>능력치</h3>${b.v.map(([k,v])=>h`<div class="stat"><span>${k}</span><b>${v}</b>${['탄창','분당 발사 수','충전 시간','당기는 시간'].includes(k)?'':h`<i style="--w:${Math.min(100,v)}%"></i>`}</div>`)}`:''}
+  <div class="ibody"><div>${b.f?h`<p class="flav">${extra?b.f:flav(b.f)}</p>`:''}${b.v?h`<h3>능력치</h3>${b.v.map(([k,v])=>h`<div class="stat"><span>${k}</span><b>${v}</b>${['탄창','분당 발사 수','충전 시간','당기는 시간'].includes(k)?'':h`<i style="--w:${Math.min(100,v)}%"></i>`}</div>`)}`:''}
   <h3>얻는 곳</h3><p>${b.src||'공식 데이터에 획득처가 적혀 있지 않습니다.'}</p></div>
   ${g?'':h`<div>${b.x?h`<h3>고유 속성</h3>${b.x.map(full)}`:''}${b.p?h`<h3>특성</h3>${b.p.map(c=>h`<div class="pcol">${c.map(pk)}</div>`)}<div class="pd" id="pd" aria-live="polite">문양을 누르면 특성 설명이 열립니다.</div>`:''}
   ${b.set?h`<h3>세트: ${b.set[0]}</h3>${b.set.slice(1).map(([n,t,d])=>h`<p><b>${n}개 착용 · ${t}</b><br>${d}</p>`)}`:''}${!b.x&&!b.p&&!b.set?h`<h3>특성</h3><p>고유 속성이나 세트 효과가 없는 방어구입니다.</p>`:''}</div>`}</div>
-  ${b.l?h`<details class="lore" open><summary>지식</summary><div id="lore">불러오고 있습니다.</div></details>`:''}</div>`);
+  ${b.lore?h`<details class="lore" open><summary>지식</summary>${b.lore}</details>`:b.l?h`<details class="lore" open><summary>지식</summary><div id="lore">불러오고 있습니다.</div></details>`:''}</div>`);
   dlg.onclick=e=>{const t=e.target.closest('.pk[data-p]');if(t){const p=P[t.dataset.p];$$('.pk[data-p]').forEach(x=>x.ariaPressed=x==t);$('#pd').innerHTML=h`<b>${p[0]}</b>${p[2]?p[2]+'\n':''}${p[1]}`}};
-  const d=dlg.querySelector('.lore');
-  if(d)(async()=>{try{$('#lore').textContent=(await load('lore-'+id%16))[id]}catch{$('#lore').textContent='지식을 불러오지 못했습니다. 창을 닫았다가 다시 열어 보세요.'}})();
+  const d=dlg.querySelector('#lore');
+  if(d)(async()=>{try{d.textContent=(await load('lore-'+id%16))[id]}catch{d.textContent='지식을 불러오지 못했습니다. 창을 닫았다가 다시 열어 보세요.'}})();
 }
 
 /* 백과·연표·베테랑 — 사건·출시 연대순 정렬 */
@@ -2103,15 +2106,29 @@ async function collectionsD2(){
   drawB();
 }
 const CLS_EN={'헌터':'hunter','타이탄':'titan','워록':'warlock'};
+// 재발행 방어구와 장식도 수집품의 원래 아이템 해시로 조회한다.
+function collectionIndex(weapons,armor,gear,extra){
+  const items=new Map(),keys=new Map();
+  const add=(prefix,hash,item)=>{
+    const key=prefix+hash;
+    items.set(key,[prefix,item]);
+    keys.set(+hash,key);
+  };
+  for(const [prefix,list] of [['w',weapons],['a',armor],['g',gear]]){
+    for(const item of list)add(prefix,item.h,item);
+  }
+  for(const hash in extra)add('o',hash,extra[hash]);
+  return {items,keys};
+}
 async function badgeD2(hash){
   const at=location.hash,scope=pageScope.signal;
   main.innerHTML='<div class="wrap empty"><p>배지를 불러오고 있습니다.</p></div>';
-  const [BD,W,AR,G,PK]=await Promise.all([load('badges'),load('weapons'),load('armor'),load('gear'),load('perks').catch(()=>[])]);
+  const [BD,W,AR,G,PK,extra]=await Promise.all([load('badges'),load('weapons'),load('armor'),load('gear'),load('perks').catch(()=>[]),load('armor-extra')]);
   if(location.hash!=at||scope.aborted)return;
   const b=BD.find(x=>x.h==hash);
   if(!b){main.innerHTML='<div class="wrap empty"><p>배지를 찾지 못했습니다.</p></div>';return}
-  const ws=new Set(W.map(x=>x.h)),as=new Set(AR.map(x=>x.h)),gs=new Set(G.map(x=>x.h));
-  const key=hh=>ws.has(hh)?'w'+hh:as.has(hh)?'a'+hh:gs.has(hh)?'g'+hh:'';
+  const {items,keys}=collectionIndex(W,AR,G,extra);
+  const key=hh=>keys.get(hh);
   const ord=['헌터','타이탄','워록'],C=[...b.c].sort((x,y)=>ord.indexOf(x[0])-ord.indexOf(y[0]));
   let ci=0;
   main.innerHTML=h`<div class="bdv"><div class="bdv-in">
@@ -2133,7 +2150,7 @@ async function badgeD2(hash){
   $$('.bdv-cls button').forEach(x=>x.onclick=()=>{ci=+x.dataset.ci;draw()});
   draw();
   // 배지 안 아이템 호버 미리보기 (수집품과 같은 창)
-  igTip(new Map([...W.map(x=>['w'+x.h,['w',x]]),...AR.map(x=>['a'+x.h,['a',x]]),...G.map(x=>['g'+x.h,['g',x]])]),PK,'.bdv');
+  igTip(items,PK,'.bdv');
 }
 {const _col=R.collections;R.collections=(tab,n)=>tab=="badge"?badgeD2(n):tab?_col(tab):collectionsD2();}
 
@@ -2150,7 +2167,7 @@ function igList(spec){
     const cur=all.slice(st.p*per,(st.p+1)*per);
     const tile=x=>{const inner=h`<span class="igl-im"><img src="${x.img}" alt="" loading="lazy">${x.wm?h`<img class="igl-wm" src="${x.wm}" alt="">`:''}</span><span class="igl-nm">${x.n}</span>`;
       return x.href?h`<a class="igl-t" href="${x.href}" ${x.cx?new Raw(`data-cx="${esc(x.cx)}"`):''}>${inner}</a>`:x.dc?h`<button class="igl-t" data-c="${x.dc}">${inner}</button>`:x.attr?h`<button class="igl-t" data-i="${x.attr}">${inner}</button>`:h`<div class="igl-t">${inner}</div>`};
-    const setRow=([n,its])=>h`<div class="igl-set">${its.slice(0,5).map(x=>x.attr?h`<button class="igl-sim" data-i="${x.attr}" title="${x.n}"><img src="${x.img}" alt="" loading="lazy">${x.wm?h`<img class="igl-wm" src="${x.wm}" alt="">`:''}</button>`:h`<span class="igl-sim" title="${x.n}"><img src="${x.img}" alt="" loading="lazy">${x.wm?h`<img class="igl-wm" src="${x.wm}" alt="">`:''}</span>`)}<span class="igl-nm">${n}</span></div>`;
+    const setRow=([n,its])=>h`<div class="igl-set">${its.slice(0,5).map(x=>x.attr?h`<button class="igl-sim" data-i="${x.attr}" aria-label="${x.n}"><img src="${x.img}" alt="" loading="lazy">${x.wm?h`<img class="igl-wm" src="${x.wm}" alt="">`:''}</button>`:h`<span class="igl-sim" title="${x.n}"><img src="${x.img}" alt="" loading="lazy">${x.wm?h`<img class="igl-wm" src="${x.wm}" alt="">`:''}</span>`)}<span class="igl-nm">${n}</span></div>`;
     const empty=per-cur.length;
     main.innerHTML=h`<div class="igl"><div class="igl-in">
       <header class="igl-hd">${spec.ic?h`<img class="igl-hic" src="${spec.ic}" alt="">`:''}<div><h1>${spec.t}</h1><p>${T.l.length>1||spec.tabs.length>1?(spec.tabs.length>1?T.n:L.n):T.n}</p></div></header>
@@ -2224,12 +2241,12 @@ function igTip(itemMap,P,sel='.igl'){
     if(btn.dataset.tn){cur=btn;const r=RAR.indexOf(btn.dataset.tt);tip.className=`it-tip r${r<0?4:r} on`;
       tip.innerHTML=h`<div class="it-th"><b>${btn.dataset.tn}</b><small>${btn.dataset.tt||'아이템'}</small></div><div class="it-tb"><div class="it-bdg-prev"><img src="${btn.querySelector('img')?.src||''}" alt=""></div><div class="it-ft">배지 구성 아이템</div></div>`;place(btn);return}
     const hit=itemMap?.get(btn.dataset.i);if(!hit)return;
-    const [pfx,b]=hit,isW=pfx=='w',isG=pfx=='g';cur=btn;
+    const [pfx,b]=hit,isW=pfx=='w',isG=pfx=='g'||pfx=='o';cur=btn;
     const intr=isG?[]:(b.x||[]).map(i=>P[i]).filter(Boolean);
     const perks=isG?[]:(b.p||[]).flatMap(c=>c.slice(0,1)).map(i=>P[i]).filter(Boolean).slice(0,4);
     tip.className=`it-tip r${rk(b)} on`;
     tip.innerHTML=h`<div class="it-th"><b>${b.n}</b><small>${b.r} · ${isG?b.t:sub(b,isW)}${isW?' · '+AMMO[b.a]:''}${b.sn?' · 시즌 '+b.sn:''}</small></div>
-    <div class="it-tb">${b.f?h`<p class="it-fl">${flav(b.f)}</p>`:''}${b.v?h`<div class="it-st">${b.v.slice(0,6).map(([k,v])=>h`<div><span>${k}</span><b>${v}</b>${['탄창','분당 발사 수','충전 시간','당기는 시간'].includes(k)?'':h`<i><u style="width:${Math.min(100,v)}%"></u></i>`}</div>`)}</div>`:''}${intr.length?h`<div class="it-pk">${intr.map(p=>h`<div class="it-pr">${pic(p[3])}<span><b>${p[0]}</b><small>${p[1].slice(0,72)}${p[1].length>72?'…':''}</small></span></div>`)}</div>`:''}${perks.length?h`<div class="it-pks">${perks.map(p=>h`<span>${pic(p[3])}${p[0]}</span>`)}</div>`:''}${isG&&b.src?h`<div class="it-set"><b>얻는 곳</b><small>${b.src}</small></div>`:''}<div class="it-ft">클릭하여 상세 정보 및 지식 보기</div></div>`;
+    <div class="it-tb">${b.f?h`<p class="it-fl">${pfx=='o'?b.f:flav(b.f)}</p>`:''}${b.v?h`<div class="it-st">${b.v.slice(0,6).map(([k,v])=>h`<div><span>${k}</span><b>${v}</b>${['탄창','분당 발사 수','충전 시간','당기는 시간'].includes(k)?'':h`<i><u style="width:${Math.min(100,v)}%"></u></i>`}</div>`)}</div>`:''}${intr.length?h`<div class="it-pk">${intr.map(p=>h`<div class="it-pr">${pic(p[3])}<span><b>${p[0]}</b><small>${p[1].slice(0,72)}${p[1].length>72?'…':''}</small></span></div>`)}</div>`:''}${perks.length?h`<div class="it-pks">${perks.map(p=>h`<span>${pic(p[3])}${p[0]}</span>`)}</div>`:''}${(isG||pfx=='a')&&b.src?h`<div class="it-set"><b>얻는 곳</b><small>${b.src}</small></div>`:''}<div class="it-ft">클릭하여 상세 정보 및 지식 보기</div></div>`;
     place(btn)};
   root.onpointerover=e=>{if(e.pointerType=='touch'||!finePtr())return;const btn=e.target.closest('[data-i],[data-c],[data-cx],[data-tn]');if(btn&&btn!=cur)show(btn)};
   root.onpointerout=e=>{if(cur&&!cur.contains(e.relatedTarget))hide()};
@@ -2240,12 +2257,14 @@ function igTip(itemMap,P,sel='.igl'){
 async function colPageD2(tab){
   const at=location.hash,scope=pageScope.signal;
   main.innerHTML='<div class="wrap empty"><p>수집품 데이터를 불러오고 있습니다.</p></div>';
-  const [UI,W,AR,G,PK]=await Promise.all([load('colui'),load('weapons'),load('armor'),load('gear'),load('perks').catch(()=>[])]);
-  const itemMap=new Map([...W.map(x=>['w'+x.h,['w',x]]),...AR.map(x=>['a'+x.h,['a',x]]),...G.map(x=>['g'+x.h,['g',x]])]);
+  const [UI,W,AR,G,PK,extra]=await Promise.all([
+    load('colui'),load('weapons'),load('armor'),load('gear'),load('perks').catch(()=>[]),
+    tab==='armor'||tab==='exotic'?load('armor-extra'):{}
+  ]);
   if(location.hash!=at||scope.aborted)return;
-  const pre=new Map([...W.map(x=>[x.h,'w']),...AR.map(x=>[x.h,'a']),...G.map(x=>[x.h,'g'])]);
+  const {items:itemMap,keys}=collectionIndex(W,AR,G,extra);
   const ic=p=>p?A(B+(p[0]=='~'?'/common/destiny2_content/icons/'+p.slice(1):p)):'';
-  const it=([n,i,hh,wm])=>({n,img:ic(i),wm:ic(wm),dc:CODEX[n]?.c==='시즌 유물'?n:null,attr:pre.has(hh)?pre.get(hh)+hh:''});
+  const it=([n,i,hh,wm])=>({n,img:ic(i),wm:ic(wm),dc:CODEX[n]?.c==='시즌 유물'?n:null,attr:keys.get(hh)||''});
   const R0=UI[tab];if(!R0)return;
   const TI={exotic:'exotic',weapons:'weapons',armor:'armor',equipment:'equipment',flair:'flair',artifacts:'artifacts'};
   igList({t:R0.t,ic:A(`img/col/${TI[tab]}-ig.png`),back:'#collections',key:'igl-'+tab,onDraw:()=>igTip(itemMap,PK),
@@ -2254,22 +2273,6 @@ async function colPageD2(tab){
 {const _c2=R.collections;R.collections=(tab,n)=>['exotic','weapons','armor','equipment','flair','artifacts'].includes(tab)&&!n?colPageD2(tab):_c2(tab,n);}
 
 
-// 지식·백과 첫 화면을 인게임 목록 화면으로 (2026-12-21)
-async function loreLandingD2(){
-  const at=location.hash,scope=pageScope.signal;
-  main.innerHTML='<div class="wrap empty"><p>지식을 불러오고 있습니다.</p></div>';
-  const [L,G,S,P,C]=await Promise.all([load('books'),load('grimoire'),load('subclasses'),load('pantheon'),load('collectors')]);
-  if(location.hash!=at||scope.aborted)return;
-  const bimg=(b,i)=>b[6]?A(`img/book/${i}.webp`):A('img/lore/lore.png');
-  const tabs=[
-    {n:'데스티니 2 지식',s:'D2\n지식',l:D2_CATS.filter(c=>L.some(b=>b[1]==c)).map(c=>({n:c,i:L.map((b,i)=>[b,i]).filter(([b])=>b[1]==c).map(([b,i])=>({n:b[0],img:bimg(b,i),href:`#lore/${i}`}))}))},
-    {n:'데스티니 1 그리모어',s:'D1\n그리모어',l:G.themes.map(([,ko],ti)=>({n:ko,i:G.pages.map((p,i)=>[p,i]).filter(([p])=>p[0]==ti).map(([p,i])=>({n:p[1],img:A(B+p[3]),href:`#lore/d1/${i}`}))}))},
-    {n:'하위직업 지식',s:'하위직업',l:[...new Set(S.map(x=>x.c))].map(c=>({n:S.find(x=>x.c==c).ck,i:S.map((x,i)=>[x,i]).filter(([x])=>x.c==c).map(([x,i])=>({n:x.n,img:A(B+x.i),href:`#lore/sub/${i}`}))}))},
-    {n:'만신전 보스',s:'만신전',l:[{n:'선봉대 표적 보고서',i:P.map((x,i)=>({n:x.n,img:A(B+x.img),href:`#lore/pantheon/${i}`}))}]},
-    {n:'컬렉터즈 로어',s:'한정판',l:[{n:'한정판 로어북',i:C.map((x,i)=>({n:x.t,img:A(x.img),href:`#lore/ce/${i}`}))}]}
-  ];
-  igList({t:'지식',ic:A('img/lore/lore.png'),back:'#collections',key:'igl-lore',tabs});
-}
 function codexLandingD2(){
   const meta=Object.fromEntries(Object.keys(CODEX).map(k=>[k,cxMeta(k)]));
   const cats=[...new Set(Object.values(CODEX).map(c=>c.c))];
@@ -2277,18 +2280,28 @@ function codexLandingD2(){
   igList({t:'백과',ic:A('img/lore/lore.png'),back:'#collections',key:'igl-codex',onDraw:()=>igTip(null,[]),tabs:[
     {n:'전체 시대',...mk(()=>true)},{n:'데스티니 1',...mk(k=>meta[k].d1)},{n:'데스티니 2',...mk(k=>!meta[k].d1)}]});
 }
-{const _l=R.lore;R.lore=(id,n,sub)=>id==null?loreLandingD2():_l(id,n,sub);const _cx=R.codex;R.codex=(...a)=>a[0]==null?codexLandingD2():_cx(...a);}
+{const _cx=R.codex;R.codex=(...a)=>a[0]==null?codexLandingD2():_cx(...a);}
 
 // ===== 인게임 지식·백과 상세 (2026-12-21) =====
 // 왼쪽: 제목·분류 문양 탭·분류 안의 책 전부 / 가운데: 고른 책 제목·표지·n / N / 오른쪽: 글 제목·본문, 아래 쪽 문양 = 책 속 글
 const ROMAN=n=>{const v=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];let s='';for(const [a,r] of v)while(n>=a){s+=r;n-=a}return s};
 // spec: {t,sub,ic,back,unit,tabs:[{n,ic|svg|s,href,on}],books:[{t,img,num}],selB,selE,open(bi)->Promise<{title,big,entries:[{t,read(en)->{body,tog,after}}]}>,onSel(bi,ei),subOf?(bi)}
+const loreShelves=[
+  ['d2','데스티니 2 지식','D2 지식','#lore'],
+  ['d1','데스티니 1 그리모어','그리모어','#lore/d1/0'],
+  ['sub','하위직업 지식','하위직업','#lore/sub/0'],
+  ['pantheon','만신전 보스','만신전','#lore/pantheon/0'],
+  ['ce','컬렉터즈 로어','한정판','#lore/ce/0']
+];
 function igBook(spec){
+  const scope=pageScope.signal;
+  const shelves=spec.shelf?h`<nav class="igb-shelves" aria-label="지식 모음">${loreShelves.map(([id,label,short,href])=>h`<a href="${href}" title="${label}" aria-label="${label}" aria-current="${id===spec.shelf?'page':'false'}">${short}</a>`)}</nav>`:'';
+
   const st={b:Math.max(0,Math.min(spec.books.length-1,spec.selB||0)),e:spec.selE||0,en:false,bk:null,tok:0};
   const thumb=(x,i)=>h`<button class="igb-th ${i==st.b?'on':''}" data-n="${i}" title="${x.t}" aria-label="${x.t}">${x.img?h`<img src="${x.img}" alt="" loading="lazy" onerror="this.remove()">`:h`<span class="igb-thb">${x.t}</span>`}${x.num?h`<em>${x.num}</em>`:''}${x.corner?h`<i class="igb-cnr"></i>`:''}</button>`;
   main.innerHTML=h`<div class="igb"><div class="igb-in">
     <header class="igb-hd"><img class="igb-hic" src="${spec.ic}" alt=""><div><h1>${spec.t}</h1><p id="igb-sub">${spec.sub}</p></div></header>
-    <div class="igb-left">${spec.tabs&&spec.tabs.length?h`<nav class="igb-tabs ${spec.tabs.every(x=>!x.ic&&!x.svg)?'tx':''}" aria-label="분류">${spec.tabs.map(x=>h`<a class="igb-tab ${x.on?'on':''}" href="${x.href}" title="${x.n}" aria-label="${x.n}" aria-current="${x.on?'page':'false'}">${x.ic?h`<img src="${x.ic}" alt="">`:x.svg?new Raw(x.svg):h`<span>${x.s||x.n}</span>`}</a>`)}</nav>`:''}
+    <div class="igb-left">${shelves}${spec.tabs&&spec.tabs.length?h`<nav class="igb-tabs ${spec.tabs.every(x=>!x.ic&&!x.svg)?'tx':''}" aria-label="분류">${spec.tabs.map(x=>h`<a class="igb-tab ${x.on?'on':''}" href="${x.href}" title="${x.n}" aria-label="${x.n}" aria-current="${x.on?'page':'false'}">${x.ic?h`<img src="${x.ic}" alt="">`:x.svg?new Raw(x.svg):h`<span>${x.s||x.n}</span>`}</a>`)}</nav>`:''}
     <div class="igb-grid" id="igb-grid">${spec.books.map(thumb)}</div></div>
     <section class="igb-mid"><div class="igb-bt" id="igb-bt"></div><div class="igb-cv" id="igb-cv"></div><div class="igb-cnt" id="igb-cnt"></div></section>
     <section class="igb-rd"><div class="igb-rh"><h2 id="igb-rt"></h2><span id="igb-rx"></span></div>
@@ -2297,7 +2310,7 @@ function igBook(spec){
     <div class="igl-keys igb-keys"><span><kbd>W</kbd><kbd>S</kbd> ${spec.unit||'책'}</span><span><kbd>A</kbd><kbd>D</kbd> 글</span></div>
     <a class="igl-esc igb-esc" href="${spec.back}"><kbd>Esc</kbd> 닫기</a>
   </div></div>`;
-  const showE=async ei=>{const B=st.bk;if(!B)return;
+  const showE=async ei=>{const B=st.bk;if(!B||scope.aborted)return;
     st.e=Math.max(0,Math.min(B.entries.length-1,ei));const E=B.entries[st.e],r=E.read(st.en);
     $('#igb-cnt').textContent=`${st.e+1} / ${B.entries.length}`;
     $('#igb-rt').textContent=E.t;
@@ -2313,14 +2326,15 @@ function igBook(spec){
   const showB=async(bi,ei=0)=>{
     st.b=Math.max(0,Math.min(spec.books.length-1,bi));const tok=++st.tok;st.en=false;
     $$('#igb-grid .igb-th').forEach(b=>b.classList.toggle('on',+b.dataset.n==st.b));
-    const on=$('#igb-grid .on'),gr=$('#igb-grid');if(on&&gr){const t=on.offsetTop-gr.offsetTop;if(t<gr.scrollTop)gr.scrollTop=t-8;else if(t+on.offsetHeight>gr.scrollTop+gr.clientHeight)gr.scrollTop=t+on.offsetHeight-gr.clientHeight+20}
-    const B=await spec.open(st.b);if(tok!=st.tok||!document.querySelector('.igb'))return;
+    const on=$('#igb-grid .on'),gr=$('#igb-grid');if(on&&gr){const t=on.getBoundingClientRect().top-gr.getBoundingClientRect().top+gr.scrollTop;if(t<gr.scrollTop)gr.scrollTop=t-8;else if(t+on.offsetHeight>gr.scrollTop+gr.clientHeight)gr.scrollTop=t+on.offsetHeight-gr.clientHeight+20}
+    st.bk=null;
+    const B=await spec.open(st.b);if(scope.aborted||tok!=st.tok||!document.querySelector('.igb'))return;
     st.bk=B;
     if(spec.subOf)$('#igb-sub').textContent=spec.subOf(st.b);
     $('#igb-bt').textContent=B.title;$('#igb-cv').innerHTML=put(B.big);
     showE(ei=='last'?B.entries.length-1:ei);
   };
-  $('#igb-grid').onclick=e=>{const b=e.target.closest('[data-n]');if(b){showB(+b.dataset.n);if(innerWidth<=860)$('.igb-mid')?.scrollIntoView({behavior:'smooth',block:'start'})}};
+  $('#igb-grid').onclick=e=>{const b=e.target.closest('[data-n]');if(b){showB(+b.dataset.n);if(innerWidth<=860)$('.igb-mid')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'})}};
   $('#igb-pgs').onclick=e=>{const b=e.target.closest('[data-p]');if(b){st.en=false;showE(+b.dataset.p)}};
   const key=e=>{if(!document.querySelector('.igb'))return;
     if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,textarea,select')||document.querySelector('dialog[open]'))return;
@@ -2340,13 +2354,15 @@ const IGB_IC=A('img/lore/lore.png');
 // 데스티니 2 지식: 왼쪽에 같은 분류의 책 전부
 async function loreBookD2(bi,ei){
   const at=location.hash;const L=await load('books');if(location.hash!=at)return;
+  if(bi==null)bi=Math.max(0,L.findIndex(b=>b[1]===D2_CATS[0]));
   const b0=L[bi];if(!b0){location.hash='#lore';return}
   const cats=D2_CATS.filter(c=>L.some(x=>x[1]==c)),list=L.map((b,i)=>[b,i]).filter(([b])=>b[1]==b0[1]);
-  igBook({t:'지식',sub:b0[1],ic:IGB_IC,back:'#lore',unit:'책',
+  const label=b=>b[6]?b[0]:b[0]+' · '+b[4][0];
+  igBook({t:'지식',sub:b0[1],ic:IGB_IC,back:'#collections',shelf:'d2',unit:'책',
     tabs:cats.map(c=>({n:c,ic:A(LORE_CAT_IMG[c]||'img/lore/lore.png'),href:`#lore/${L.findIndex(x=>x[1]==c)}`,on:c==b0[1]})),
-    books:list.map(([b,i])=>({t:b[0],img:b[6]?A(`img/book/${i}.webp`):''})),selB:list.findIndex(([,i])=>i==bi),selE:+ei||0,
+    books:list.map(([b,i])=>({t:label(b),img:b[6]?A(`img/book/${i}.webp`):''})),selB:list.findIndex(([,i])=>i==bi),selE:+ei||0,
     open:async j=>{const [b,i]=list[j],E=await load('book-'+i);
-      return {title:b[0],big:h`<div class="igb-book">${cover(b,i)}</div>`,
+      return {title:b[0],big:h`<div class="igb-book">${b[6]?cover(b,i):h`<i>${label(b)}</i>`}</div>`,
         entries:E.map((e,k)=>({t:e[0],read:()=>({body:h`<div class="igb-txt">${e[1]}</div><div id="l-cx" class="igb-cx"></div>`,after:()=>loreCxPills(i,k)})}))}},
     onSel:(j,k)=>setHash(`#lore/${list[j][1]}/${k}`)});
 }
@@ -2355,7 +2371,7 @@ async function grimBookD2(pi,ci){
   const at=location.hash;const G=await load('grimoire');if(location.hash!=at)return;
   const {themes,pages,terms}=G;const p0=pages[+pi];if(!p0){location.hash='#lore';return}
   const list=pages.map((p,i)=>[p,i]).filter(([p])=>p[0]==p0[0]);
-  igBook({t:'그리모어',sub:themes[p0[0]][1],ic:IGB_IC,back:'#lore',unit:'분류',
+  igBook({t:'그리모어',sub:themes[p0[0]][1],ic:IGB_IC,back:'#collections',shelf:'d1',unit:'분류',
     tabs:themes.map(([tid,ko],ti)=>({n:ko,svg:D1_ICO[tid]||'',href:`#lore/d1/${pages.findIndex(x=>x[0]==ti)}`,on:ti==p0[0]})),
     books:list.map(([p])=>({t:p[1],img:p[3]?A(B+p[3]):''})),selB:list.findIndex(([,i])=>i==+pi),selE:+ci||0,
     open:async j=>{const [p,pi2]=list[j],C=await load('grim-'+pi2);let cur=0;
@@ -2371,7 +2387,7 @@ async function grimBookD2(pi,ci){
 async function subBookD2(si){
   const at=location.hash;const S=await load('subclasses');if(location.hash!=at)return;
   const s0=S[+si]||S[0],cls=['타이탄','헌터','워록'],list=S.map((x,i)=>[x,i]).filter(([x])=>x.c==s0.c);
-  igBook({t:'하위직업 지식',sub:cls[s0.c],ic:IGB_IC,back:'#lore',unit:'하위직업',
+  igBook({t:'하위직업 지식',sub:cls[s0.c],ic:IGB_IC,back:'#collections',shelf:'sub',unit:'하위직업',
     tabs:cls.map((n,c)=>({n,s:n,href:`#lore/sub/${S.findIndex(x=>x.c==c)}`,on:c==s0.c})),
     books:list.map(([x])=>({t:x.n,img:A(B+x.i)})),selB:Math.max(0,list.findIndex(([,i])=>i==+si)),
     open:async j=>{const s=list[j][0];return {title:`${s.ck} · ${s.e}`,big:h`<div class="igb-card igb-ico"><img src="${A(B+s.i)}" alt="" onerror="this.remove()"></div>`,
@@ -2381,7 +2397,7 @@ async function subBookD2(si){
 // 만신전: 왼쪽에 보스 전부
 async function panBookD2(n){
   const at=location.hash;const P=await load('pantheon');if(location.hash!=at)return;
-  igBook({t:'만신전',sub:'선봉대 표적 보고서',ic:IGB_IC,back:'#lore',unit:'보스',tabs:[],
+  igBook({t:'만신전',sub:'선봉대 표적 보고서',ic:IGB_IC,back:'#collections',shelf:'pantheon',unit:'보스',tabs:[],
     books:P.map(x=>({t:x.n,img:A(B+x.img)})),selB:+n||0,
     open:async j=>{const b=P[j];return {title:b.raid,big:h`<div class="igb-card"><img src="${A(B+b.img)}" alt="${b.n}" onerror="this.remove()"></div>`,
       entries:[{t:b.n,read:()=>({body:h`<p class="igb-ent" lang="en">${b.en} · ${b.wk}</p><p class="igb-sec">분류</p><div class="igb-txt">${b.cls}</div><p class="igb-sec">위험 요소</p><ul class="igb-ul">${b.haz.map(x=>h`<li>${x}</li>`)}</ul><p class="igb-sec">정보</p><div class="igb-txt">${b.intel}</div><p class="igb-sec">참고</p><ul class="igb-ul">${b.note.map(x=>h`<li>${x}</li>`)}</ul><p class="igb-ent">공식 출처 · ${b.src}</p>`})}]}},
@@ -2390,7 +2406,7 @@ async function panBookD2(n){
 // 한정판 로어북: 왼쪽에 로어북 전부, 쪽 = 장
 async function ceBookD2(n,ch){
   const at=location.hash;const C=await load('collectors');if(location.hash!=at)return;
-  igBook({t:'한정판 로어북',sub:'',ic:IGB_IC,back:'#lore',unit:'로어북',tabs:[],subOf:j=>`${C[j].exp} · ${C[j].yr}`,
+  igBook({t:'한정판 로어북',sub:'',ic:IGB_IC,back:'#collections',shelf:'ce',unit:'로어북',tabs:[],subOf:j=>`${C[j].exp} · ${C[j].yr}`,
     books:C.map(x=>({t:x.t,img:A(x.img)})),selB:C[+n]?+n:0,selE:+ch||0,
     open:async j=>{const b=C[j];return {title:b.t,big:h`<div class="igb-book"><img src="${A(b.img)}" alt="${b.t}" onerror="this.remove()"></div>`,
       entries:b.chs.map(x=>({t:x.t,read:en=>({tog:!!x.en,body:en?h`<p class="igb-ent" lang="en">${x.te||b.en}</p><div class="igb-txt" lang="en">${x.en}</div>`:h`<div class="igb-txt">${x.x}</div>`})}))}},
@@ -2415,7 +2431,7 @@ function codexDetailD2(k){
     onSel:j=>setHash('#codex/'+encodeURIComponent(list[j]))});
   $$('.igb-tab').forEach((a,i)=>a.addEventListener('click',()=>{cxEra=eras[i][0]}));
 }
-{const _l2=R.lore;R.lore=(id,n,sub)=>/^\d+$/.test(id??'')?loreBookD2(+id,n):id=='d1'?grimBookD2(n??0,sub):id=='sub'?subBookD2(n??0):id=='pantheon'?panBookD2(n):id=='ce'?ceBookD2(n??0,sub):_l2(id,n,sub);
+{const _l2=R.lore;R.lore=(id,n,sub)=>id==null?loreBookD2():/^\d+$/.test(id??'')?loreBookD2(+id,n):id=='d1'?grimBookD2(n??0,sub):id=='sub'?subBookD2(n??0):id=='pantheon'?panBookD2(n):id=='ce'?ceBookD2(n??0,sub):_l2(id,n,sub);
  const _cx2=R.codex;R.codex=(...a)=>{const k=a.filter(x=>x!=null).join('/');return k&&CODEX[k]?codexDetailD2(k):_cx2(...a)};}
 
 route();

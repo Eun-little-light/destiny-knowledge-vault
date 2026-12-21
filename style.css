@@ -1963,12 +1963,80 @@ main .read .cols::after{
 
 /* 스토리 홈의 카드 목록 배경 */
 main .home-hero + .wrap:has(> .home-bar) > .saga::before{content:none}
-main .home-hero + .wrap:has(> .home-bar)::after{
- content:"";position:absolute;inset:0 calc((100% - 100vw)/2);
+
+main .home-orbit{
+ --orbit-height:100svh;position:sticky;top:0;height:var(--orbit-height);
+ margin:0 calc((100% - 100vw)/2) calc(-1 * var(--orbit-height));
  z-index:-1;pointer-events:none;
- background:var(--orbit) repeat-y center top / 104vw auto;
+ background:var(--orbit) no-repeat center / 104vw auto;
  opacity:.16
 }
 @media(max-width:860px){
- main .home-hero + .wrap:has(> .home-bar)::after{background-size:132vw auto;opacity:.13}
+ main .home-orbit{background-size:132vw auto;opacity:.13}
+}
+
+/* 화면 전환과 선택 효과 */
+@keyframes vaultReveal{from{opacity:.25}to{opacity:1}}
+@keyframes vaultPanel{from{opacity:0;translate:0 6px;scale:.987}to{opacity:1;translate:0 0;scale:1}}
+@keyframes vaultLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes vaultFocus{from{outline-offset:6px;outline-color:#fff0}to{outline-offset:2px;outline-color:#fffd}}
+@media(prefers-reduced-motion:no-preference){
+ :root{--vault-ease:cubic-bezier(.18,.78,.24,1)}
+ #main.view-in{animation:vaultReveal .22s var(--vault-ease)}
+ dialog[open]{animation:vaultPanel .22s var(--vault-ease)}
+ dialog[open]::backdrop{animation:vaultReveal .18s ease-out}
+ #top nav a[aria-current]::after,.it-st u{
+  transform-origin:left;animation:vaultLine .24s var(--vault-ease)
+ }
+ .igl-grid,.bdv-grid,.igb-grid,.tlg-track,.clg-bg{animation:vaultReveal .18s ease-out}
+ :is(.clg-card,.clg-bc,.igl-t,.igl-tab,.igl-li,.igl-sim,.bdv-it,.igb-tab,.igb-th,.rail a){
+  transition:border-color .14s,background-color .14s,box-shadow .16s,filter .16s
+ }
+ .it-tip.on .it-th,.clg-tip.on .clg-th,.cp-tip.on>img,.tlg-pop.on .tlg-ph{
+  animation:vaultReveal .16s ease-out
+ }
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
+ .clg-l,.clg-r,.igl-side,.igl-main,.igb-left,.igb-rd,.vault-head{
+  animation:vaultPanel .26s var(--vault-ease) backwards
+ }
+ .clg-r,.igl-main,.igb-rd{animation-delay:45ms}
+ :is(.clg-card,.clg-bc,.igl-t[data-i],.igl-t[data-c],.igl-sim[data-i],.bdv-it,.bt-card,.igb-th):is(:hover,:focus-visible){
+  outline:1px solid #fffd;outline-offset:2px;animation:vaultFocus .16s var(--vault-ease)
+ }
+ .igl-sim[data-i]:is(:hover,:focus-visible),.bt-card:is(:hover,:focus-visible){outline-offset:-2px;animation:none}
+ .igl-sim[data-i]:hover{filter:brightness(1.17)}
+ .clg-ic,.igl-im,.bdv-ic{transition:scale .2s var(--vault-ease)}
+ .clg-card:hover .clg-ic,.igl-t:hover .igl-im,.bdv-it:hover .bdv-ic{scale:1.045}
+}
+@media(prefers-reduced-motion:reduce){
+ .it-tip,.clg-tip,.cp-tip,.tlg-pop{transition:none;transform:none}
+}
+
+/* 펼친 책에서 지식 모음과 분류를 전환한다. */
+.igb-shelves{display:flex;gap:calc(var(--k)*6);flex:none;margin:0 0 calc(var(--k)*16) calc(var(--k)*8)}
+.igb-shelves a{display:grid;place-items:center;flex:1;min-height:calc(var(--k)*50);color:#e1e0e4;background:#ffffff0a;border:1px solid #ffffff38;text-decoration:none;font-size:clamp(11px,calc(var(--k)*20),21px);white-space:nowrap}
+.igb-shelves a[aria-current=page]{background:#e2e2e6;color:#26272c}
+.igb-shelves a:is(:hover,:focus-visible){border-color:#fff}
+.igb-left .igb-shelves~.igb-grid{margin-top:calc(var(--k)*28);scrollbar-width:thin}
+.igb-shelves~.igb-grid .igb-thb{font-size:clamp(9px,calc(var(--k)*13),14px)}
+@media(max-width:860px){
+ .igb-shelves{margin:0 0 10px;gap:4px}
+ .igb-shelves a{min-height:36px;font-size:clamp(10px,3.2vw,14px)}
+ .igb-left .igb-shelves~.igb-grid{max-height:168px;overflow-y:auto;grid-auto-rows:80px}
+ .igb-shelves~.igb-grid .igb-th{height:68px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .igb-shelves a{transition:background-color .16s,border-color .16s}
+ .igb-cv>:is(.igb-book,.igb-card),.igb-cols>.igb-txt{animation:vaultReveal .2s var(--vault-ease)}
+}
+@media(min-width:861px){
+ .igb-left:has(.igb-shelves){width:calc(var(--k)*452 + var(--E)*.08)}
+ .igb-shelves~.igb-grid{grid-template-columns:repeat(4,1fr)}
+ .igb-shelves a{font-size:clamp(10px,calc(var(--k)*18),21px)}
+ .igb-shelves~.igb-tabs{max-width:100%}
+ .igb-shelves~.igb-tabs .igb-tab{overflow:hidden}
+}
+@media(min-width:861px) and (max-width:1020px){
+ .igb-shelves{display:grid;grid-template-columns:repeat(3,1fr)}
 }
