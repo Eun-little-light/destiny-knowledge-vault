@@ -1961,16 +1961,14 @@ main .read .cols::after{
 .cut.story-ref .encounter-frame img,.cut-view .encounter-frame img{position:absolute;top:var(--frame-top);left:var(--frame-left);width:var(--frame-width);max-width:none;height:auto;max-height:none}
 .cut-view .encounter-frame{width:min(100%,calc(84svh * var(--frame-ratio)))}
 
-/* 스토리 홈 표지의 궤도 문양 */
-main .home-hero:has(+ .wrap > .home-bar)::after{
- display:block;inset:0;transform:none;width:auto;aspect-ratio:auto;
- background:var(--orbit) no-repeat center / 90vw auto;
- mask-image:radial-gradient(ellipse,#0008 10%,#000 62%,transparent 94%);
+/* 스토리 홈의 카드 목록 배경 */
+main .home-hero + .wrap:has(> .home-bar) > .saga::before{content:none}
+main .home-hero + .wrap:has(> .home-bar)::after{
+ content:"";position:absolute;inset:0 calc((100% - 100vw)/2);
+ z-index:-1;pointer-events:none;
+ background:var(--orbit) repeat-y center top / 104vw auto;
  opacity:.29
 }
 @media(max-width:860px){
- main .home-hero:has(+ .wrap > .home-bar)::after{
-  height:56.25vw;background-size:106vw;
-  opacity:.23
- }
+ main .home-hero + .wrap:has(> .home-bar)::after{background-size:132vw auto;opacity:.23}
 }
