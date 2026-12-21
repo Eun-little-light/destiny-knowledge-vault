@@ -1967,8 +1967,8 @@ main .home-hero + .wrap:has(> .home-bar)::after{
  content:"";position:absolute;inset:0 calc((100% - 100vw)/2);
  z-index:-1;pointer-events:none;
  background:var(--orbit) repeat-y center top / 104vw auto;
- opacity:.29
+ opacity:.16
 }
 @media(max-width:860px){
- main .home-hero + .wrap:has(> .home-bar)::after{background-size:132vw auto;opacity:.23}
+ main .home-hero + .wrap:has(> .home-bar)::after{background-size:132vw auto;opacity:.13}
 }
