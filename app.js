@@ -266,7 +266,6 @@ function home(){
   });
   main.innerHTML=h`${heroFrame()}
   <div class="wrap">
-    <div class="home-orbit" aria-hidden="true"></div>
     ${STORY.length?h`<div class="home-bar"><a class="hb-main" href="#s/${(last||STORY[0]).id}"><small>${last?'이어 읽기':'여정 시작하기'}</small><b>${last?last.t:STORY[0].t} →</b></a><a class="hb-sub" href="#veteran">베테랑 기록 열기 →</a></div>`:''}
     ${sagas.map(g=>h`<div class="saga"><h2>${g}</h2>${SAGA_DESC[g]?h`<p>${SAGA_DESC[g]}</p>`:''}</div><div class="bt-grid">${vis.filter(s=>s.g==g&&!s.p).map(e=>{
       const sea=vis.filter(s=>s.p==e.id);
@@ -1588,7 +1587,8 @@ function updates(){
           <li>이름표가 번지 닉네임으로 바뀌어, 설정에서 직접 적던 ‘수호자 이름’ 칸은 없앴습니다.</li>
           <li>계정 기록에서 완료한 데스티니 2 캠페인은 카드와 첫머리의 제목 옆에 ✓ 표시가 붙습니다.</li>
           <li>첫 화면 첫 장면에는 마지막으로 끝낸 캠페인의 대사가 흐릅니다. 대사 위에 있던 문구는 걷어 냈습니다.</li>
-          <li>첫 화면과 사건 기록 대문의 그림 높이를 줄여 업적 가이드 대문과 같은 크기로 맞췄습니다.</li>
+          <li>첫 화면과 사건 기록 대문의 그림 높이를 화면 너비에 맞춰 다시 잡았습니다.</li>
+          <li>화면 곳곳에 나뉘어 있던 여행자와 궤도 문양을 걷어 내고, 배경에 크게 하나만 두었습니다.</li>
           <li>정보 창이 뜨지 않던 문양, 안료, 장식, 개조 부품과 일부 무기 등 수집품 3,492개에 공식 설명과 얻는 곳을 채웠습니다. 선택하면 상세 정보도 열립니다.</li>
           <li>영상에서 가져온 장면 사진 아래쪽에 남아 있던 자막과 검은 띠를 잘라 냈습니다.</li>
           <li>다시 방문하면 지난번 닉네임과 완료 표시가 먼저 뜨고, 번지 기록은 뒤이어 새로 불러옵니다.</li>

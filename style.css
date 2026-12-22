@@ -1926,60 +1926,25 @@ main .read .cols::before,main .home-hero+.wrap::before{inset-block:auto 0;height
 @media(min-width:961px){main .read .rail a{min-height:40px}}
 @media(max-width:960px){main .read .rail{scroll-snap-type:x proximity}main .read .rail a{scroll-snap-align:start}}
 
-/* 여행자와 궤도. 제목과 본문 여백 안에서만 회전한다. */
-main{--orbit:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http://www.w3.org/2000/svg%22%20viewBox%3D%22-480%20-480%20960%20960%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.3%22%3E%3Ccircle%20r%3D%2275%22%20opacity%3D%220.55%22/%3E%3Ccircle%20r%3D%2293%22%20opacity%3D%220.88%22/%3E%3Ccircle%20r%3D%22104%22%20opacity%3D%220.5%22/%3E%3Ccircle%20r%3D%22184%22%20opacity%3D%220.65%22/%3E%3Ccircle%20r%3D%22188%22%20opacity%3D%220.42%22/%3E%3Ccircle%20r%3D%22224%22%20opacity%3D%220.7%22/%3E%3Ccircle%20r%3D%22318%22%20opacity%3D%220.85%22/%3E%3Ccircle%20r%3D%22326%22%20opacity%3D%220.55%22/%3E%3Ccircle%20r%3D%22381%22%20opacity%3D%220.7%22/%3E%3Ccircle%20r%3D%22450%22%20opacity%3D%220.42%22/%3E%3Ccircle%20r%3D%22305%22%20stroke-width%3D%228%22%20stroke-dasharray%3D%221%209%22%20opacity%3D%22.8%22/%3E%3Ccircle%20r%3D%22337%22%20stroke-dasharray%3D%222%2024.47%22/%3E%3Cpath%20d%3D%22M-480%200H480M0-480V480M-375%20375L375-375M-375-375L375%20375%22%20opacity%3D%22.38%22/%3E%3Cg%20transform%3D%22rotate%280%29%22%3E%3Cellipse%20cy%3D%22-110%22%20rx%3D%22136%22%20ry%3D%22214%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M0-368L318%20184H-318Z%22%20opacity%3D%22.45%22/%3E%3Cpath%20d%3D%22M0-318L159-42H-159Z%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cy%3D%22-185%22%20r%3D%228%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M0-395L14-381L0-367L-14-381Z%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cy%3D%22318%22%20r%3D%2210%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28120%29%22%3E%3Cellipse%20cy%3D%22-110%22%20rx%3D%22136%22%20ry%3D%22214%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M0-368L318%20184H-318Z%22%20opacity%3D%22.45%22/%3E%3Cpath%20d%3D%22M0-318L159-42H-159Z%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cy%3D%22-185%22%20r%3D%228%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M0-395L14-381L0-367L-14-381Z%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cy%3D%22318%22%20r%3D%2210%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28240%29%22%3E%3Cellipse%20cy%3D%22-110%22%20rx%3D%22136%22%20ry%3D%22214%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M0-368L318%20184H-318Z%22%20opacity%3D%22.45%22/%3E%3Cpath%20d%3D%22M0-318L159-42H-159Z%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cy%3D%22-185%22%20r%3D%228%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M0-395L14-381L0-367L-14-381Z%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cy%3D%22318%22%20r%3D%2210%22/%3E%3C/g%3E%3Cpath%20d%3D%22M0%20180L156-90H-156Z%22%20stroke-width%3D%222%22/%3E%3Ccircle%20r%3D%2253%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.15%22/%3E%3Ccircle%20r%3D%226%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M-450%200L0-450L450%200L0%20450Z%22%20opacity%3D%22.6%22/%3E%3C/svg%3E")}
-@media(prefers-reduced-motion:no-preference) and (min-width:861px){
-main{--orbit:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http://www.w3.org/2000/svg%22%20viewBox%3D%22-480%20-480%20960%20960%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.3%22%3E%3Cstyle%3E%40keyframes%20turn%7Bto%7Btransform:rotate%28360deg%29%7D%7D.ring%7Banimation:turn%20100s%20linear%20infinite%7D.dial%7Banimation:turn%20160s%20linear%20infinite%20reverse%7D%3C/style%3E%3Ccircle%20r%3D%2275%22%20opacity%3D%220.55%22/%3E%3Ccircle%20r%3D%2293%22%20opacity%3D%220.88%22/%3E%3Ccircle%20r%3D%22104%22%20opacity%3D%220.5%22/%3E%3Ccircle%20r%3D%22184%22%20opacity%3D%220.65%22/%3E%3Ccircle%20r%3D%22188%22%20opacity%3D%220.42%22/%3E%3Ccircle%20r%3D%22224%22%20opacity%3D%220.7%22/%3E%3Ccircle%20r%3D%22318%22%20opacity%3D%220.85%22/%3E%3Ccircle%20r%3D%22326%22%20opacity%3D%220.55%22/%3E%3Ccircle%20r%3D%22381%22%20opacity%3D%220.7%22/%3E%3Ccircle%20r%3D%22450%22%20opacity%3D%220.42%22/%3E%3Cg%20class%3D%22dial%22%3E%3Ccircle%20r%3D%22305%22%20stroke-width%3D%228%22%20stroke-dasharray%3D%221%209%22%20opacity%3D%22.8%22/%3E%3Ccircle%20r%3D%22337%22%20stroke-dasharray%3D%222%2024.47%22/%3E%3Cpath%20d%3D%22M-480%200H480M0-480V480M-375%20375L375-375M-375-375L375%20375%22%20opacity%3D%22.38%22/%3E%3C/g%3E%3Cg%20class%3D%22ring%22%3E%3Cg%20transform%3D%22rotate%280%29%22%3E%3Cellipse%20cy%3D%22-110%22%20rx%3D%22136%22%20ry%3D%22214%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M0-368L318%20184H-318Z%22%20opacity%3D%22.45%22/%3E%3Cpath%20d%3D%22M0-318L159-42H-159Z%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cy%3D%22-185%22%20r%3D%228%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M0-395L14-381L0-367L-14-381Z%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cy%3D%22318%22%20r%3D%2210%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28120%29%22%3E%3Cellipse%20cy%3D%22-110%22%20rx%3D%22136%22%20ry%3D%22214%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M0-368L318%20184H-318Z%22%20opacity%3D%22.45%22/%3E%3Cpath%20d%3D%22M0-318L159-42H-159Z%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cy%3D%22-185%22%20r%3D%228%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M0-395L14-381L0-367L-14-381Z%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cy%3D%22318%22%20r%3D%2210%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28240%29%22%3E%3Cellipse%20cy%3D%22-110%22%20rx%3D%22136%22%20ry%3D%22214%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M0-368L318%20184H-318Z%22%20opacity%3D%22.45%22/%3E%3Cpath%20d%3D%22M0-318L159-42H-159Z%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cy%3D%22-185%22%20r%3D%228%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M0-395L14-381L0-367L-14-381Z%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cy%3D%22318%22%20r%3D%2210%22/%3E%3C/g%3E%3C/g%3E%3Cpath%20d%3D%22M0%20180L156-90H-156Z%22%20stroke-width%3D%222%22/%3E%3Ccircle%20r%3D%2253%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.15%22/%3E%3Ccircle%20r%3D%226%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M-450%200L0-450L450%200L0%20450Z%22%20opacity%3D%22.6%22/%3E%3C/svg%3E")}
+/* 여행자와 궤도 문양: 화면 뒤에 크게 하나만 고정한다. 구역마다 따로 넣지 않는다. */
+body{--orbit:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http://www.w3.org/2000/svg%22%20viewBox%3D%22-480%20-480%20960%20960%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.3%22%3E%3Ccircle%20r%3D%2275%22%20opacity%3D%220.55%22/%3E%3Ccircle%20r%3D%2293%22%20opacity%3D%220.88%22/%3E%3Ccircle%20r%3D%22104%22%20opacity%3D%220.5%22/%3E%3Ccircle%20r%3D%22184%22%20opacity%3D%220.65%22/%3E%3Ccircle%20r%3D%22188%22%20opacity%3D%220.42%22/%3E%3Ccircle%20r%3D%22224%22%20opacity%3D%220.7%22/%3E%3Ccircle%20r%3D%22318%22%20opacity%3D%220.85%22/%3E%3Ccircle%20r%3D%22326%22%20opacity%3D%220.55%22/%3E%3Ccircle%20r%3D%22381%22%20opacity%3D%220.7%22/%3E%3Ccircle%20r%3D%22450%22%20opacity%3D%220.42%22/%3E%3Ccircle%20r%3D%22305%22%20stroke-width%3D%228%22%20stroke-dasharray%3D%221%209%22%20opacity%3D%22.8%22/%3E%3Ccircle%20r%3D%22337%22%20stroke-dasharray%3D%222%2024.47%22/%3E%3Cpath%20d%3D%22M-480%200H480M0-480V480M-375%20375L375-375M-375-375L375%20375%22%20opacity%3D%22.38%22/%3E%3Cg%20transform%3D%22rotate%280%29%22%3E%3Cellipse%20cy%3D%22-110%22%20rx%3D%22136%22%20ry%3D%22214%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M0-368L318%20184H-318Z%22%20opacity%3D%22.45%22/%3E%3Cpath%20d%3D%22M0-318L159-42H-159Z%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cy%3D%22-185%22%20r%3D%228%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M0-395L14-381L0-367L-14-381Z%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cy%3D%22318%22%20r%3D%2210%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28120%29%22%3E%3Cellipse%20cy%3D%22-110%22%20rx%3D%22136%22%20ry%3D%22214%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M0-368L318%20184H-318Z%22%20opacity%3D%22.45%22/%3E%3Cpath%20d%3D%22M0-318L159-42H-159Z%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cy%3D%22-185%22%20r%3D%228%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M0-395L14-381L0-367L-14-381Z%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cy%3D%22318%22%20r%3D%2210%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28240%29%22%3E%3Cellipse%20cy%3D%22-110%22%20rx%3D%22136%22%20ry%3D%22214%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M0-368L318%20184H-318Z%22%20opacity%3D%22.45%22/%3E%3Cpath%20d%3D%22M0-318L159-42H-159Z%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cy%3D%22-185%22%20r%3D%228%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M0-395L14-381L0-367L-14-381Z%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cy%3D%22318%22%20r%3D%2210%22/%3E%3C/g%3E%3Cpath%20d%3D%22M0%20180L156-90H-156Z%22%20stroke-width%3D%222%22/%3E%3Ccircle%20r%3D%2253%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.15%22/%3E%3Ccircle%20r%3D%226%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M-450%200L0-450L450%200L0%20450Z%22%20opacity%3D%22.6%22/%3E%3C/svg%3E")}
+main :is(.vault-head,.saga,.clg,.igl,.igb,.bdv){position:relative;isolation:isolate}
+/* 수집품·목록·지식 화면은 자기 배경이 있어 같은 자리에 같은 문양을 그린다. 화면에는 언제나 하나만 보인다. */
+body::after,main :is(.clg,.igl,.igb,.bdv)::before{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:var(--orbit) no-repeat center / max(100vw,100vh) auto;opacity:.2
 }
-@media(prefers-reduced-motion:no-preference) and (max-width:860px){
-main{--orbit:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http://www.w3.org/2000/svg%22%20viewBox%3D%22-480%20-480%20960%20960%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.3%22%3E%3Cstyle%3E%40keyframes%20turn%7Bto%7Btransform:rotate%28360deg%29%7D%7D.ring%7Banimation:turn%20145s%20linear%20infinite%7D%3C/style%3E%3Ccircle%20r%3D%2275%22%20opacity%3D%220.55%22/%3E%3Ccircle%20r%3D%2293%22%20opacity%3D%220.88%22/%3E%3Ccircle%20r%3D%22104%22%20opacity%3D%220.5%22/%3E%3Ccircle%20r%3D%22184%22%20opacity%3D%220.65%22/%3E%3Ccircle%20r%3D%22188%22%20opacity%3D%220.42%22/%3E%3Ccircle%20r%3D%22224%22%20opacity%3D%220.7%22/%3E%3Ccircle%20r%3D%22318%22%20opacity%3D%220.85%22/%3E%3Ccircle%20r%3D%22326%22%20opacity%3D%220.55%22/%3E%3Ccircle%20r%3D%22381%22%20opacity%3D%220.7%22/%3E%3Ccircle%20r%3D%22450%22%20opacity%3D%220.42%22/%3E%3Cg%20class%3D%22dial%22%3E%3Ccircle%20r%3D%22305%22%20stroke-width%3D%228%22%20stroke-dasharray%3D%221%209%22%20opacity%3D%22.8%22/%3E%3Ccircle%20r%3D%22337%22%20stroke-dasharray%3D%222%2024.47%22/%3E%3Cpath%20d%3D%22M-480%200H480M0-480V480M-375%20375L375-375M-375-375L375%20375%22%20opacity%3D%22.38%22/%3E%3C/g%3E%3Cg%20class%3D%22ring%22%3E%3Cg%20transform%3D%22rotate%280%29%22%3E%3Cellipse%20cy%3D%22-110%22%20rx%3D%22136%22%20ry%3D%22214%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M0-368L318%20184H-318Z%22%20opacity%3D%22.45%22/%3E%3Cpath%20d%3D%22M0-318L159-42H-159Z%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cy%3D%22-185%22%20r%3D%228%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M0-395L14-381L0-367L-14-381Z%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cy%3D%22318%22%20r%3D%2210%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28120%29%22%3E%3Cellipse%20cy%3D%22-110%22%20rx%3D%22136%22%20ry%3D%22214%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M0-368L318%20184H-318Z%22%20opacity%3D%22.45%22/%3E%3Cpath%20d%3D%22M0-318L159-42H-159Z%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cy%3D%22-185%22%20r%3D%228%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M0-395L14-381L0-367L-14-381Z%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cy%3D%22318%22%20r%3D%2210%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28240%29%22%3E%3Cellipse%20cy%3D%22-110%22%20rx%3D%22136%22%20ry%3D%22214%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M0-368L318%20184H-318Z%22%20opacity%3D%22.45%22/%3E%3Cpath%20d%3D%22M0-318L159-42H-159Z%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cy%3D%22-185%22%20r%3D%228%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M0-395L14-381L0-367L-14-381Z%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cy%3D%22318%22%20r%3D%2210%22/%3E%3C/g%3E%3C/g%3E%3Cpath%20d%3D%22M0%20180L156-90H-156Z%22%20stroke-width%3D%222%22/%3E%3Ccircle%20r%3D%2253%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.15%22/%3E%3Ccircle%20r%3D%226%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M-450%200L0-450L450%200L0%20450Z%22%20opacity%3D%22.6%22/%3E%3C/svg%3E")}
-}
-main :is(.vault-head,.saga,.clg,.igl,.igb){position:relative;isolation:isolate}
-main :is(.vault-head,.saga,.clg,.igl,.igb)::before,
-main .read .cols::after{
- content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
- background:var(--orbit) no-repeat right -9vw center / clamp(440px,57vw,1140px) auto;
- mask-image:linear-gradient(90deg,transparent 42%,black 84%);opacity:.24
-}
-main :is(.clg,.igl,.igb)::before{
- background-position:right -21vw top -27vw;background-size:78vw;
- mask-image:linear-gradient(180deg,black,transparent min(75vh,680px));opacity:.21
-}
-main .saga::before{opacity:.15}
-main .read .cols::after{
- inset:0 calc((100% - 100vw)/2);background-position:right -31vw top -9vw;background-size:68vw;
- mask-image:linear-gradient(90deg,transparent 88%,black);opacity:.18
-}
-@media(max-width:860px){
- main :is(.vault-head,.saga,.clg,.igl,.igb)::before{background-size:410px;background-position:right -125px top -142px;opacity:.14;mask-image:linear-gradient(110deg,transparent 54%,black 94%)}
- main .read .cols::after{display:none}
-}
+@media(max-width:860px){body::after,main :is(.clg,.igl,.igb,.bdv)::before{background-size:max(132vw,92vh) auto;opacity:.13}}
 
 .encounter-frame{display:block;position:relative;overflow:hidden;margin:auto;aspect-ratio:var(--frame-ratio);width:min(100%,calc(78svh * var(--frame-ratio)),960px)}
 .cut.story-ref .encounter-frame img,.cut-view .encounter-frame img{position:absolute;top:var(--frame-top);left:var(--frame-left);width:var(--frame-width);max-width:none;height:auto;max-height:none}
 .cut-view .encounter-frame{width:min(100%,calc(84svh * var(--frame-ratio)))}
 
 /* 스토리 홈의 카드 목록 배경 */
-main .home-hero + .wrap:has(> .home-bar) > .saga::before{content:none}
 
-main .home-hero + .wrap:has(> .home-orbit){
- padding-top:0
-}
-main .home-hero + .wrap:has(> .home-orbit)::before{
+main .home-hero + .wrap::before{
  background:linear-gradient(var(--bg),transparent clamp(160px,22vw,360px)),var(--list-shade)
 }
-main .home-orbit{
- mask-image:linear-gradient(transparent,#000 14%);
- --orbit-height:100svh;position:sticky;top:0;height:var(--orbit-height);
- margin:0 calc((100% - 100vw)/2) calc(-1 * var(--orbit-height));
- z-index:-1;pointer-events:none;
- background:var(--orbit) no-repeat center / 104vw auto;
- opacity:.16
-}
-@media(max-width:860px){
- main .home-orbit{background-size:132vw auto;opacity:.13}
-}
-
 /* 화면 전환과 선택 효과 */
 @keyframes vaultReveal{from{opacity:.5}to{opacity:1}}
 @keyframes vaultPanel{from{opacity:0;translate:0 6px;scale:.987}to{opacity:1;translate:0 0;scale:1}}
@@ -2054,9 +2019,9 @@ main .home-orbit{
 .bn-acct .bn-in:hover{background:#fff}
 .bn-note{color:#e8d9a0!important}
 
-/* 첫 화면·사건 기록 대문: 업적 가이드 대문과 같은 높이(아래 선 1px 포함) */
+/* 첫 화면·사건 기록 대문: 가로 2,555px 화면에서 856px(사용자 캡처 기준), 다른 화면은 같은 비율 */
 @media(min-width:861px){
- .home-hero{--hero-h:calc(clamp(365px,31vw,506px) + 1px);height:var(--hero-h);min-height:0}
+ .home-hero{--hero-h:max(365px,min(33.5vw,100svh - 97px));height:var(--hero-h);min-height:0}
  .home-hero>.hslide,.home-hero>.hslide[data-cover]:not([data-cover=""]){top:0;height:100%;aspect-ratio:auto;object-fit:cover;object-position:50% 22%}
  .home-hero>.hslide,.home-hero>.hslide[data-cover]:not([data-cover=""]){mask-image:linear-gradient(#000 84%,transparent)}
  .home-hero::before{background:linear-gradient(0deg,var(--bg) 0%,#14161966 16%,transparent 44%),radial-gradient(60vw 34vw at 0 62%,#0b1014cc,#0b101480 45%,transparent)}
