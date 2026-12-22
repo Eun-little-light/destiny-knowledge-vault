@@ -2054,20 +2054,16 @@ main .home-orbit{
 .bn-acct .bn-in:hover{background:#fff}
 .bn-note{color:#e8d9a0!important}
 
-/* 첫 화면 대문: 넓은 화면에서는 한 화면 안에 들어오도록 높이를 줄인다. */
+/* 첫 화면·사건 기록 대문: 업적 가이드 대문과 같은 높이(아래 선 1px 포함) */
 @media(min-width:861px){
- .home-hero{--hero-h:min(45vw,max(36vw,100svh - 97px));height:var(--hero-h);min-height:0}
+ .home-hero{--hero-h:calc(clamp(365px,31vw,506px) + 1px);height:var(--hero-h);min-height:0}
  .home-hero>.hslide,.home-hero>.hslide[data-cover]:not([data-cover=""]){top:0;height:100%;aspect-ratio:auto;object-fit:cover;object-position:50% 22%}
  .home-hero>.hslide,.home-hero>.hslide[data-cover]:not([data-cover=""]){mask-image:linear-gradient(#000 84%,transparent)}
  .home-hero::before{background:linear-gradient(0deg,var(--bg) 0%,#14161966 16%,transparent 44%),radial-gradient(60vw 34vw at 0 62%,#0b1014cc,#0b101480 45%,transparent)}
- .home-hero>.hslide[data-cover="warmind"]{object-position:50% top}
+ .home-hero>.hslide[data-cover]:not([data-cover=""]):is([data-cover="warmind"],[data-cover="s6"],[data-cover="beyond"]){object-position:50% top}
 }
 .insp>.shot[src*="/destiny2_content/icons/"]{aspect-ratio:474/96;object-fit:contain}
-/* 사건 기록 대문은 첫 화면보다 낮게 */
-@media(min-width:861px){
- .home-hero:has(+.wrap>.vault-head){--hero-h:min(34vw,max(24vw,56svh))}
-}
-@media(min-width:981px){.read .case-hero{min-height:min(50svh,460px)}}
+@media(min-width:861px){.read .case-hero{min-height:calc(clamp(365px,31vw,506px) + 1px)}}
 
 /* 번지 로그인 중 아직 소지하지 않은 수집품·지식은 인게임처럼 흐리게 */
 .no-own :is(.igl-im,.bdv-ic),.igl-sim.no-own img,.igb-th.no-own :is(img,.igb-thb,em),.clg-bc.no-own img{filter:grayscale(.55) brightness(.55);opacity:.5}
