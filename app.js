@@ -2503,7 +2503,7 @@ function progressPool(){
   const list=HERO_QUOTES[last]||Array.from((st?.x||'').matchAll(/^> ([^|\n]+)\|(.+)$/gm),m=>[m[1],m[2]]);
   return list.length?list.map(q=>[q[0],q[1],head+' · 최근: '+(st?.t||'')]):null;
 }
-const LOGIN_MSG={cancel:'번지 로그인을 취소했습니다.',invalid:'로그인 요청이 만료됐습니다. 다시 시도하세요.',client:'번지 앱 설정을 확인해야 합니다.',grant:'인증 코드가 만료됐습니다. 다시 로그인하세요.',upstream:'번지 서버가 응답하지 않습니다. 잠시 후 다시 시도하세요.',redirect:'번지 인증을 완료하지 못했습니다. 다시 로그인하세요.',failed:'번지 인증을 완료하지 못했습니다. 다시 로그인하세요.',service:'번지 서버에 연결하지 못했습니다.',response:'번지 응답을 읽지 못했습니다.',session:'로그인 정보를 저장하지 못했습니다.'};
+const LOGIN_MSG={setup:'번지 로그인은 아직 준비 중입니다. 조금만 기다려 주세요.',cancel:'번지 로그인을 취소했습니다.',invalid:'로그인 요청이 만료됐습니다. 다시 시도하세요.',client:'번지 앱 설정을 확인해야 합니다.',grant:'인증 코드가 만료됐습니다. 다시 로그인하세요.',upstream:'번지 서버가 응답하지 않습니다. 잠시 후 다시 시도하세요.',redirect:'번지 인증을 완료하지 못했습니다. 다시 로그인하세요.',failed:'번지 인증을 완료하지 못했습니다. 다시 로그인하세요.',service:'번지 서버에 연결하지 못했습니다.',response:'번지 응답을 읽지 못했습니다.',session:'로그인 정보를 저장하지 못했습니다.'};
 function renderAccount(msg){
   const box=$('#bn-acct');if(!box)return;
   const online=/^https?:$/.test(location.protocol);
@@ -2532,5 +2532,6 @@ async function loadGuardian(again){
   const q=new URLSearchParams(location.search).get('login');
   if(q){msg=LOGIN_MSG[q]||LOGIN_MSG.failed;history.replaceState(null,'',location.pathname+location.hash)}
   if(guardian||again)afterGuardian(msg);else renderAccount(msg);
+  if(q&&setdlg&&!setdlg.open)setdlg.showModal();
 }
 loadGuardian();

@@ -38,3 +38,9 @@ test('login, refresh and guardian',async t=>{
  assert.equal((await (await send('/api/guardian',ses.split(';')[0]+'x')).json()).signedIn,false)
  assert.equal((await send('/auth/logout','','POST','https://evil.example')).status,403)
 })
+test('missing settings send login back to the site',async()=>{
+ const bare=path=>worker.fetch(new Request(origin+path),{})
+ const login=await bare('/auth/login')
+ assert.equal(login.status,303);assert.equal(login.headers.get('location'),'/?login=setup#home')
+ assert.equal((await bare('/api/guardian')).status,503)
+})

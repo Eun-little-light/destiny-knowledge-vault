@@ -163,7 +163,11 @@ export default {
       return reply({signedIn:false},200,[clear,clearState])
     }
     if(req.method!=='GET')return reply({},405)
-    if(!env.BUNGIE_API_KEY||!env.BUNGIE_CLIENT_SECRET||!env.BUNGIE_CLIENT_ID)return reply({error:'setup'},503)
+    if(!env.BUNGIE_API_KEY||!env.BUNGIE_CLIENT_SECRET||!env.BUNGIE_CLIENT_ID){
+      const missing=['BUNGIE_API_KEY','BUNGIE_CLIENT_SECRET','BUNGIE_CLIENT_ID'].filter(k=>!env[k])
+      console.warn('설정되지 않은 값: '+missing.join(', '))
+      return path.startsWith('/auth/')?reply('/?login=setup#home',303):reply({error:'setup'},503)
+    }
     if(path==='/auth/login'){
       const state=crypto.randomUUID()
       return reply('https://www.bungie.net/en/OAuth/Authorize?'+new URLSearchParams({client_id:String(env.BUNGIE_CLIENT_ID).trim(),response_type:'code',state}),303,[cookie('flow',state,600)])
