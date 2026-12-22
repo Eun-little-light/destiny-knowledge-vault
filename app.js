@@ -10,7 +10,13 @@ const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:
 const finePtr=()=>matchMedia('(hover:hover) and (pointer:fine)').matches;
 const setHash=x=>{try{history.replaceState(history.state,'',x)}catch{}};
 const cache={},// 파일을 더블클릭해 열면 fetch가 막히므로 스크립트로 읽는다
-  load=n=>cache[n]??=window.READ?READ(n):new Promise((ok,no)=>{const s=document.createElement('script');s.src=`data/${n}.js`+(n==="acts"?"?v=oblation":"");s.onload=()=>ok(DATA[n]);s.onerror=()=>{delete cache[n];s.remove();no(Error(n))};document.head.append(s)});
+  load=n=>cache[n]??=window.READ?READ(n):new Promise((ok,no)=>{notePre(n);const s=document.createElement('script');s.src=`data/${n}.js`+(n==="acts"?"?v=oblation":"");s.onload=()=>ok(DATA[n]);s.onerror=()=>{delete cache[n];s.remove();no(Error(n))};document.head.append(s)});
+/* 이 화면이 쓴 데이터 파일을 적어 두면, 새로고침 때 index.html이 미리 받는다. */
+function notePre(n){
+  if(!/^https?:$/.test(location.protocol)||n==='acts')return;
+  try{const k=location.hash.slice(1).split('/')[0]||'home',m=JSON.parse(localStorage.getItem('bnPre')||'{}'),a=m[k]||[];
+    if(!a.includes(n)&&a.length<8){m[k]=[...a,n];localStorage.setItem('bnPre',JSON.stringify(m))}}catch{}
+}
 const main=$('#main'),dlg=$('#dlg'),sdlg=$('#sdlg'),setdlg=$('#setdlg');
 
 const limit=()=>{const stop=store.get('spoil'),i=STORY.findIndex(s=>s.id===stop);return i<0?STORY.length-1:i};
@@ -1585,6 +1591,7 @@ function updates(){
           <li>정보 창이 뜨지 않던 문양, 안료, 장식, 개조 부품과 일부 무기 등 수집품 3,492개에 공식 설명과 얻는 곳을 채웠습니다. 선택하면 상세 정보도 열립니다.</li>
           <li>영상에서 가져온 장면 사진 아래쪽에 남아 있던 자막과 검은 띠를 잘라 냈습니다.</li>
           <li>다시 방문하면 지난번 닉네임과 완료 표시가 먼저 뜨고, 번지 기록은 뒤이어 새로 불러옵니다.</li>
+          <li>새로고침하거나 메뉴를 옮길 때 화면이 늦게 바뀌던 부분을 줄였습니다. 닉네임과 ✓ 표시는 첫 화면부터 바로 뜹니다.</li>
           <li>로그인은 번지 인증 기한(최대 90일) 동안 유지됩니다. 자세한 기준은 <a href="#guide">이용 안내</a>에 적었습니다.</li>
         </ul>
       </div>
@@ -1818,7 +1825,8 @@ async function route(){
   watchPhotos(main);
   main.classList.remove('view-in');
   if(finePtr()&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    requestAnimationFrame(()=>{if(!signal.aborted)main.classList.add('view-in')});
+    void main.offsetWidth; // 다 그린 화면이 한 번 보였다가 다시 흐려지지 않게 같은 프레임에서 시작
+    main.classList.add('view-in');
   }
   const s=k=='s'&&STORY.find(s=>s.id==id);
   document.title=(s?s.t+' · ':k==='cases'?(CASES.find(x=>x.slug===id&&caseAvailable(x))?.title||'사건 기록')+' · ':k==='guide'?'이용 안내 · ':k==='updates'?'업데이트 로그 · ':'')+'데스티니 지식 컨텐츠 금고';
@@ -2452,6 +2460,9 @@ function codexDetailD2(k){
 {const _l2=R.lore;R.lore=(id,n,sub)=>id==null?loreBookD2():/^\d+$/.test(id??'')?loreBookD2(+id,n):id=='d1'?grimBookD2(n??0,sub):id=='sub'?subBookD2(n??0):id=='pantheon'?panBookD2(n):id=='ce'?ceBookD2(n??0,sub):_l2(id,n,sub);
  const _cx2=R.codex;R.codex=(...a)=>{const k=a.filter(x=>x!=null).join('/');return k&&CODEX[k]?codexDetailD2(k):_cx2(...a)};}
 
+/* 지난번에 받은 번지 기록을 첫 화면부터 그린다. 최신 기록은 뒤에서 받아 달라졌을 때만 다시 그린다(loadGuardian). */
+const CAMP_ORDER=['redwar','coo','warmind','forsaken','shadowkeep','beyond','witchqueen','lightfall','finalshape','edge','renegades'];
+var guardian=(()=>{try{const g=JSON.parse(localStorage.getItem('bnGuardian')||'null');return g?.name&&/^https?:$/.test(location.protocol)?g:null}catch{return null}})();
 route();
 /* 스크롤 중에는 한 프레임에 한 번만 위치를 읽는다. */
 (()=>{
@@ -2493,8 +2504,6 @@ function renderGd(){const n=guardian?.name||'',b=$('#gd-n');if(!b)return;b.textC
 renderGd();
 
 /* 번지 로그인: 닉네임을 왼쪽 위에, 계정 기록으로 캠페인 완료 표시, 진행도에 따라 첫 화면 대사 */
-var guardian=null;
-const CAMP_ORDER=['redwar','coo','warmind','forsaken','shadowkeep','beyond','witchqueen','lightfall','finalshape','edge','renegades'];
 function campDone(id){return guardian?.campaigns?.[id]===true}
 function campMark(id){return campDone(id)?h`<span class="camp-done" role="img" aria-label="캠페인 완료" title="캠페인 완료">✓</span>`:''}
 function progressPool(){
@@ -2556,5 +2565,11 @@ async function loadGuardian(again){
   else{renderGd();renderAccount(msg)}
   if((failed||(q==='ok'&&!guardian))&&setdlg&&!setdlg.open)setdlg.showModal();
 }
-try{const g=JSON.parse(localStorage.getItem('bnGuardian')||'null');if(g?.name&&/^https?:$/.test(location.protocol)){guardian=g;afterGuardian()}}catch{}
+renderAccount();
 loadGuardian();
+/* 화면이 한가해지면 다른 메뉴에서 쓸 데이터 파일을 미리 받아 둔다(받기만 하고 실행하지 않는다). */
+if(/^https?:$/.test(location.protocol)&&!navigator.connection?.saveData)addEventListener('load',()=>setTimeout(()=>{
+  for(const n of ['colui','badges','colnodes','perks','weapons','armor','gear','armor-extra','books','cxlore'])if(!cache[n]){
+    const l=document.createElement('link');l.rel='prefetch';l.as='script';l.href=`data/${n}.js`;document.head.append(l);
+  }
+},1200));

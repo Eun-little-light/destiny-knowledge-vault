@@ -1981,14 +1981,14 @@ main .home-orbit{
 }
 
 /* 화면 전환과 선택 효과 */
-@keyframes vaultReveal{from{opacity:.25}to{opacity:1}}
+@keyframes vaultReveal{from{opacity:.5}to{opacity:1}}
 @keyframes vaultPanel{from{opacity:0;translate:0 6px;scale:.987}to{opacity:1;translate:0 0;scale:1}}
 @keyframes vaultLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes vaultFocus{from{outline-offset:6px;outline-color:#fff0}to{outline-offset:2px;outline-color:#fffd}}
 @media(prefers-reduced-motion:no-preference){
  :root{--vault-ease:cubic-bezier(.18,.78,.24,1)}
- #main.view-in{animation:vaultReveal .22s var(--vault-ease)}
- dialog[open]{animation:vaultPanel .22s var(--vault-ease)}
+ #main.view-in{animation:vaultReveal .12s var(--vault-ease)}
+ dialog[open]{animation:vaultPanel .13s var(--vault-ease)}
  dialog[open]::backdrop{animation:vaultReveal .18s ease-out}
  #top nav a[aria-current]::after,.it-st u{
   transform-origin:left;animation:vaultLine .24s var(--vault-ease)
@@ -2003,9 +2003,8 @@ main .home-orbit{
 }
 @media(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
  .clg-l,.clg-r,.igl-side,.igl-main,.igb-left,.igb-rd,.vault-head{
-  animation:vaultPanel .26s var(--vault-ease) backwards
+  animation:vaultPanel .13s var(--vault-ease) backwards
  }
- .clg-r,.igl-main,.igb-rd{animation-delay:45ms}
  :is(.clg-card,.clg-bc,.igl-t[data-i],.igl-t[data-c],.igl-sim[data-i],.bdv-it,.bt-card,.igb-th):is(:hover,:focus-visible){
   outline:1px solid #fffd;outline-offset:2px;animation:vaultFocus .16s var(--vault-ease)
  }

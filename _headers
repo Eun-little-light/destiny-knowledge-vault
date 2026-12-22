@@ -1,0 +1,7 @@
+# 사진·글꼴: 저장된 것을 바로 보여 주고, 새 파일은 뒤에서 확인해 다음 화면부터 쓴다
+/img/*
+  Cache-Control: public, max-age=0, stale-while-revalidate=604800
+
+# 데이터: 미리 받아 둔 것을 몇 분 동안 다시 묻지 않고 쓴다
+/data/*
+  Cache-Control: public, max-age=300
