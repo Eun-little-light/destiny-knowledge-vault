@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import worker,{campaignState,CAMPAIGNS} from './worker.js'
+import worker,{campaignState,ownership,CAMPAIGNS} from './worker.js'
 const origin='https://vault.example.workers.dev'
 const env={BUNGIE_CLIENT_SECRET:crypto.randomUUID(),BUNGIE_API_KEY:crypto.randomUUID(),BUNGIE_CLIENT_ID:'12345'}
 const send=(path,cookie='',method='GET',from=origin)=>worker.fetch(new Request(origin+path,{headers:{Cookie:cookie,Origin:from},method}),env)
@@ -11,6 +11,13 @@ test('campaign state from records and activities',()=>{
  assert.equal(s.coo,true);assert.equal(s.redwar,false);assert.equal(s.lightfall,null)
  assert.equal(campaignState(r,null).coo,null)
  assert.equal(Object.keys(CAMPAIGNS).length,11)
+})
+test('ownership from collectibles and lore records',()=>{
+ const o=ownership({profileCollectibles:{data:{collectibles:{36:{state:0},37:{state:1},38:{state:5},39:{state:1}}}},
+  characterCollectibles:{data:{a:{collectibles:{39:{state:16},40:{state:1}}},b:{collectibles:{39:{state:1}}}}},
+  profileRecords:{data:{records:{'1':{state:0}}}}})
+ assert.deepEqual([o.got,o.not,o.hid,o.lore],['10 13','11 14','12',''])
+ assert.equal(ownership({}),null)
 })
 test('login, refresh and guardian',async t=>{
  const start=await send('/auth/login')

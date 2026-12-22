@@ -2068,3 +2068,9 @@ main .home-orbit{
  .home-hero:has(+.wrap>.vault-head){--hero-h:min(34vw,max(24vw,56svh))}
 }
 @media(min-width:981px){.read .case-hero{min-height:min(50svh,460px)}}
+
+/* 번지 로그인 중 아직 소지하지 않은 수집품·지식은 인게임처럼 흐리게 */
+.no-own :is(.igl-im,.bdv-ic),.igl-sim.no-own img,.igb-th.no-own :is(img,.igb-thb,em),.clg-bc.no-own img{filter:grayscale(.55) brightness(.55);opacity:.5}
+.no-own>.igl-nm,.bdv-it.no-own>b{opacity:.42}
+.igl-t.no-own,.bdv-it.no-own{background:#ffffff0d;border-color:#ffffff1a}
+.igb-pg.no-own:not(.on){opacity:.32}

@@ -1462,7 +1462,8 @@ function guide(){
     <p>반대로 백과에서 한 인물을 열면 <b>나오는 지식</b>이 책별로 정리되어 있습니다. 대변자가 붉은 전쟁 말고 어느 기록에 또 나오는지 궁금하다면 거기서 바로 그 글로 건너가세요.</p></div></section>
     <section><h2>나만의 금고</h2><div><h3>번지 로그인</h3>
     <p>톱니바퀴의 <b>번지 로그인</b>을 누르고 번지 계정으로 로그인하세요. 로그인하는 동안에는 왼쪽 위 DKV 자리에 번지 닉네임이 걸리고, 로그아웃하면 다시 DKV로 돌아갑니다. 로그아웃하거나 번지 인증 기한(최대 90일)이 끝날 때까지 로그인이 유지됩니다.</p>
-    <p>계정 기록에서 완료한 데스티니 2 캠페인에는 제목 옆에 <b>✓</b> 표시가 붙고, 첫 화면 첫 장면의 대사가 마지막으로 끝낸 캠페인의 대사로 바뀝니다. 붉은 전쟁, 오시리스의 저주, 전쟁지능, 섀도우킵은 지금 남아 있는 캐릭터의 마지막 임무 완료 기록으로, 나머지는 번지 업적 기록으로 확인합니다. 데스티니 1 캠페인과 시즌은 표시되지 않습니다. 금고는 번지 기록을 읽기만 하고 바꾸지 않습니다.</p></div></section>
+    <p>계정 기록에서 완료한 데스티니 2 캠페인에는 제목 옆에 <b>✓</b> 표시가 붙고, 첫 화면 첫 장면의 대사가 마지막으로 끝낸 캠페인의 대사로 바뀝니다. 붉은 전쟁, 오시리스의 저주, 전쟁지능, 섀도우킵은 지금 남아 있는 캐릭터의 마지막 임무 완료 기록으로, 나머지는 번지 업적 기록으로 확인합니다. 데스티니 1 캠페인과 시즌은 표시되지 않습니다. 금고는 번지 기록을 읽기만 하고 바꾸지 않습니다.</p>
+    <p>로그인하는 동안 <a href="#collections">수집품</a>은 계정 기록을 따릅니다. 카드와 배지의 숫자는 소지한 수와 전체 수이고, 소지하지 않은 경이, 무기, 방어구, 시즌 유물, 장비, 문양은 흐리게 보입니다. 배지는 한 직업의 아이템을 모두 모으면 밝아집니다. 데스티니 2 지식도 아직 열지 못한 책과 글의 표시가 흐려지지만, 글은 그대로 읽을 수 있습니다. 데스티니 1 그리모어, 하위직업, 만신전, 한정판 로어북과 백과는 번지 수집 기록에 없어 원래대로 보입니다. 로그아웃하면 모두 밝게 돌아갑니다.</p></div></section>
   </div>`;
 }
 function updates(){
@@ -1591,6 +1592,7 @@ function updates(){
           <li>정보 창이 뜨지 않던 문양, 안료, 장식, 개조 부품과 일부 무기 등 수집품 3,492개에 공식 설명과 얻는 곳을 채웠습니다. 선택하면 상세 정보도 열립니다.</li>
           <li>영상에서 가져온 장면 사진 아래쪽에 남아 있던 자막과 검은 띠를 잘라 냈습니다.</li>
           <li>다시 방문하면 지난번 닉네임과 완료 표시가 먼저 뜨고, 번지 기록은 뒤이어 새로 불러옵니다.</li>
+          <li>로그인하면 수집품과 배지, 데스티니 2 지식이 계정 기록을 따릅니다. 카드에 소지한 수가 적히고, 소지하지 않은 것은 게임에서처럼 흐리게 보입니다.</li>
           <li>새로고침하거나 메뉴를 옮길 때 화면이 늦게 바뀌던 부분을 줄였습니다. 닉네임과 ✓ 표시는 첫 화면부터 바로 뜹니다.</li>
           <li>로그인은 번지 인증 기한(최대 90일) 동안 유지됩니다. 자세한 기준은 <a href="#guide">이용 안내</a>에 적었습니다.</li>
         </ul>
@@ -2083,6 +2085,7 @@ async function collectionsD2(){
   const at=location.hash,scope=pageScope.signal;
   main.innerHTML='<div class="wrap empty"><p>수집품 데이터를 불러오고 있습니다.</p></div>';
   const [W,AR,G,EMB,BD,CN]=await Promise.all([load('weapons'),load('armor'),load('gear'),load('emblems').catch(()=>[]),load('badges').catch(()=>[]),load('colnodes').catch(()=>null)]);
+  const own=await ownIndex(),UI=own&&await load('colui').catch(()=>null);
   if(location.hash!=at||scope.aborted)return;
   const ARTS=Object.entries(CODEX).filter(([,v])=>v.c=='시즌 유물');
   const EX=[W,AR,G].reduce((n,L)=>n+L.filter(x=>x.r=='경이').length,0);
@@ -2096,16 +2099,19 @@ async function collectionsD2(){
   const ct=(id,n)=>h`<b>${n.toLocaleString()}</b><i>&thinsp;/&thinsp;${n.toLocaleString()}</i>`;
   const recs=[['#lore','지식','img/witchqueen.jpg'],['#codex','백과','img/finalshape.jpg'],['#cases','사건 기록','img/ttk.jpg'],['#acts','활동','img/lightfall.jpg']];
   const sp=t=>t.split('').join(' ');
+  // 번지 로그인 중이면 계정이 소지한 수 / 전체
+  const OC=UI?Object.fromEntries(cards.map(([id])=>[id,own.count(colItems(UI[id]))])):null,sumO=OC&&Object.values(OC).reduce((a,v)=>[a[0]+v[0],a[1]+v[1]],[0,0]);
+  const classDone=its=>own.count(its.map(x=>x[2])),badgeDone=b=>!own||b.c.some(([,its])=>{const [g,n]=classDone(its);return n&&g>=n});
   const visit=currentVisit;let bp=visit.badgePage??0;
   main.innerHTML=h`<div class="clg"><div class="clg-in">
     <section class="clg-l">
-      <h2 class="clg-bar">${sp('아이템')} &nbsp;–&nbsp; ${sp(total+'/'+total)}</h2>
-      <div class="clg-grid">${cards.map(([id,ko,n])=>h`<a class="clg-card" href="#collections/${id}"><span class="clg-ic"><img class="col-em" src="${A(`img/col/${id}-ig.png`)}" alt="" aria-hidden="true"></span><span class="clg-nm">${ko}</span><span class="clg-ct">${ct(id,n)}</span></a>`)}</div>
+      <h2 class="clg-bar">${sp('아이템')} &nbsp;–&nbsp; ${sp(sumO?sumO.join('/'):total+'/'+total)}</h2>
+      <div class="clg-grid">${cards.map(([id,ko,n])=>h`<a class="clg-card" href="#collections/${id}"><span class="clg-ic"><img class="col-em" src="${A(`img/col/${id}-ig.png`)}" alt="" aria-hidden="true"></span><span class="clg-nm">${ko}</span><span class="clg-ct">${OC?h`<b>${OC[id][0].toLocaleString()}</b><i>&thinsp;/&thinsp;${OC[id][1].toLocaleString()}</i>`:ct(id,n)}</span></a>`)}</div>
     </section>
     <section class="clg-r">
       <h2 class="clg-bar">${sp('기록')}</h2>
       <div class="clg-recs">${recs.map(([href,ko,img])=>h`<a class="clg-rc" href="${href}" style="--rcbg:url('${A(img)}')"><span>${ko}</span></a>`)}</div>
-      <h2 class="clg-bar">${sp('배지')} &nbsp;–&nbsp; ${sp(String(BD.length))}</h2>
+      <h2 class="clg-bar">${sp('배지')} &nbsp;–&nbsp; ${sp(own?BD.filter(badgeDone).length+'/'+BD.length:String(BD.length))}</h2>
       <div class="clg-bdg"><button class="clg-pg" id="bdg-p" aria-label="이전 배지">◀</button><div class="clg-bg" id="bdg-g"></div><button class="clg-pg" id="bdg-n" aria-label="다음 배지">▶</button></div>
       <div class="clg-rdots" id="bdg-d"></div>
     </section>
@@ -2114,13 +2120,13 @@ async function collectionsD2(){
   document.body.append(tip);
   scope.addEventListener('abort',()=>tip.remove(),{once:true});
   const drawB=()=>{
-    $('#bdg-g').innerHTML=h`${BD.slice(bp*per,(bp+1)*per).map(b=>h`<a class="clg-bc" href="#collections/badge/${b.h}" data-b="${b.h}" aria-label="${b.n}"><img src="${A(b.a)}" alt="" loading="lazy"></a>`)}`;
+    $('#bdg-g').innerHTML=h`${BD.slice(bp*per,(bp+1)*per).map(b=>h`<a class="clg-bc${badgeDone(b)?'':' no-own'}" href="#collections/badge/${b.h}" data-b="${b.h}" aria-label="${b.n}"><img src="${A(b.a)}" alt="" loading="lazy"></a>`)}`;
     $('#bdg-d').innerHTML=h`${Array.from({length:tot},(_,i)=>h`<i class="${i==bp?'on':''}"></i>`)}`;
     $$('#bdg-g [data-b]').forEach(el=>{
       el.onmouseenter=()=>{
         if(!finePtr())return;
         const b=BD.find(x=>x.h==el.dataset.b);if(!b)return;
-        tip.innerHTML=h`<div class="clg-th"><b>${b.n}</b><small>배지</small></div><p>${b.d}</p><div class="clg-tb"><p>이 배지를 완료하려면 하나의 수호자 직업에 대한 모든 아이템을 발견해야 합니다.</p><h4>배지 구성</h4>${b.c.map(([cn,items])=>h`<div class="clg-trow"><img src="${A(`img/badge/cls-${CLS_EN[cn]||'hunter'}.png`)}" alt=""><span>${cn}</span><em>${items.length}개</em></div>`)}</div><div class="clg-tf">클릭하여 콘텐츠 보기</div>`;
+        tip.innerHTML=h`<div class="clg-th"><b>${b.n}</b><small>배지</small></div><p>${b.d}</p><div class="clg-tb"><p>이 배지를 완료하려면 하나의 수호자 직업에 대한 모든 아이템을 발견해야 합니다.</p><h4>배지 구성</h4>${b.c.map(([cn,items])=>h`<div class="clg-trow"><img src="${A(`img/badge/cls-${CLS_EN[cn]||'hunter'}.png`)}" alt=""><span>${cn}</span><em>${own?classDone(items).join(' / '):items.length+'개'}</em></div>`)}</div><div class="clg-tf">클릭하여 콘텐츠 보기</div>`;
         placeCollectionPreview(tip,el);
         tip.classList.add('on');
       };
@@ -2150,6 +2156,7 @@ async function badgeD2(hash){
   const at=location.hash,scope=pageScope.signal;
   main.innerHTML='<div class="wrap empty"><p>배지를 불러오고 있습니다.</p></div>';
   const [BD,W,AR,G,PK,extra]=await Promise.all([load('badges'),load('weapons'),load('armor'),load('gear'),load('perks').catch(()=>[]),extraItems()]);
+  const own=await ownIndex();
   if(location.hash!=at||scope.aborted)return;
   const b=BD.find(x=>x.h==hash);
   if(!b){main.innerHTML='<div class="wrap empty"><p>배지를 찾지 못했습니다.</p></div>';return}
@@ -2162,7 +2169,7 @@ async function badgeD2(hash){
       <a class="bdv-back" href="#collections">← 수집품</a>
       <img class="bdv-art" src="${A(b.a)}" alt="">
       <h1>${b.n}</h1><p>${b.d}</p>
-      <div class="bdv-prog"><small>배지 구성</small>${C.map(([cn,items])=>h`<div class="bdv-row"><img src="${A(`img/badge/cls-${CLS_EN[cn]||'hunter'}.png`)}" alt=""><span>${cn}</span><em>${items.length}개</em></div>`)}</div>
+      <div class="bdv-prog"><small>배지 구성</small>${C.map(([cn,items])=>h`<div class="bdv-row"><img src="${A(`img/badge/cls-${CLS_EN[cn]||'hunter'}.png`)}" alt=""><span>${cn}</span><em>${own?own.count(items.map(x=>x[2])).join(' / '):items.length+'개'}</em></div>`)}</div>
     </aside>
     <section class="bdv-r">
       <div class="bdv-cls">${C.map(([cn],i)=>h`<button data-ci="${i}" aria-pressed="${i==0}" title="${cn}" aria-label="${cn}"><img src="${A(`img/badge/cls-${CLS_EN[cn]||'hunter'}.png`)}" alt=""></button>`)}</div>
@@ -2170,7 +2177,7 @@ async function badgeD2(hash){
     </section>
   </div></div>`;
   const draw=()=>{
-    $('#bdv-g').innerHTML=h`${C[ci][1].map(([n,ic,hh,tier,wm])=>{const k=key(hh);return k?h`<button class="bdv-it" data-i="${k}"><span class="bdv-ic">${pic(ic)}${pic(wm,'wm')}</span><b>${n}</b></button>`:h`<div class="bdv-it" data-tn="${n}" data-tt="${tier||''}"><span class="bdv-ic">${pic(ic)}${pic(wm,'wm')}</span><b>${n}</b></div>`})}`;
+    $('#bdv-g').innerHTML=h`${C[ci][1].map(([n,ic,hh,tier,wm])=>{const k=key(hh),no=own?.has(hh)===false?' no-own':'';return k?h`<button class="bdv-it${no}" data-i="${k}"><span class="bdv-ic">${pic(ic)}${pic(wm,'wm')}</span><b>${n}</b></button>`:h`<div class="bdv-it${no}" data-tn="${n}" data-tt="${tier||''}"><span class="bdv-ic">${pic(ic)}${pic(wm,'wm')}</span><b>${n}</b></div>`})}`;
     $$('.bdv-cls button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.ci==ci));
   };
   $$('.bdv-cls button').forEach(x=>x.onclick=()=>{ci=+x.dataset.ci;draw()});
@@ -2192,8 +2199,8 @@ function igList(spec){
     const pages=Math.max(1,Math.ceil(all.length/per));if(st.p>=pages)st.p=pages-1;
     const cur=all.slice(st.p*per,(st.p+1)*per);
     const tile=x=>{const inner=h`<span class="igl-im"><img src="${x.img}" alt="" loading="lazy">${x.wm?h`<img class="igl-wm" src="${x.wm}" alt="">`:''}</span><span class="igl-nm">${x.n}</span>`;
-      return x.href?h`<a class="igl-t" href="${x.href}" ${x.cx?new Raw(`data-cx="${esc(x.cx)}"`):''}>${inner}</a>`:x.dc?h`<button class="igl-t" data-c="${x.dc}">${inner}</button>`:x.attr?h`<button class="igl-t" data-i="${x.attr}">${inner}</button>`:h`<div class="igl-t">${inner}</div>`};
-    const setRow=([n,its])=>h`<div class="igl-set">${its.slice(0,5).map(x=>x.attr?h`<button class="igl-sim" data-i="${x.attr}" aria-label="${x.n}"><img src="${x.img}" alt="" loading="lazy">${x.wm?h`<img class="igl-wm" src="${x.wm}" alt="">`:''}</button>`:h`<span class="igl-sim" title="${x.n}"><img src="${x.img}" alt="" loading="lazy">${x.wm?h`<img class="igl-wm" src="${x.wm}" alt="">`:''}</span>`)}<span class="igl-nm">${n}</span></div>`;
+      return x.href?h`<a class="igl-t" href="${x.href}" ${x.cx?new Raw(`data-cx="${esc(x.cx)}"`):''}>${inner}</a>`:x.dc?h`<button class="igl-t${x.no?' no-own':''}" data-c="${x.dc}">${inner}</button>`:x.attr?h`<button class="igl-t${x.no?' no-own':''}" data-i="${x.attr}">${inner}</button>`:h`<div class="igl-t${x.no?' no-own':''}">${inner}</div>`};
+    const setRow=([n,its])=>h`<div class="igl-set">${its.slice(0,5).map(x=>x.attr?h`<button class="igl-sim${x.no?' no-own':''}" data-i="${x.attr}" aria-label="${x.n}"><img src="${x.img}" alt="" loading="lazy">${x.wm?h`<img class="igl-wm" src="${x.wm}" alt="">`:''}</button>`:h`<span class="igl-sim${x.no?' no-own':''}" title="${x.n}"><img src="${x.img}" alt="" loading="lazy">${x.wm?h`<img class="igl-wm" src="${x.wm}" alt="">`:''}</span>`)}<span class="igl-nm">${n}</span></div>`;
     const empty=per-cur.length;
     main.innerHTML=h`<div class="igl"><div class="igl-in">
       <header class="igl-hd">${spec.ic?h`<img class="igl-hic" src="${spec.ic}" alt="">`:''}<div><h1>${spec.t}</h1><p>${T.l.length>1||spec.tabs.length>1?(spec.tabs.length>1?T.n:L.n):T.n}</p></div></header>
@@ -2287,10 +2294,11 @@ async function colPageD2(tab){
     load('colui'),load('weapons'),load('armor'),load('gear'),load('perks').catch(()=>[]),
     extraItems()
   ]);
+  const own=await ownIndex();
   if(location.hash!=at||scope.aborted)return;
   const {items:itemMap,keys}=collectionIndex(W,AR,G,extra);
   const ic=p=>p?A(B+(p[0]=='~'?'/common/destiny2_content/icons/'+p.slice(1):p)):'';
-  const it=([n,i,hh,wm])=>({n,img:ic(i),wm:ic(wm),dc:CODEX[n]?.c==='시즌 유물'?n:null,attr:keys.get(hh)||''});
+  const it=([n,i,hh,wm])=>({n,img:ic(i),wm:ic(wm),dc:CODEX[n]?.c==='시즌 유물'?n:null,attr:keys.get(hh)||'',no:own?.has(hh)===false});
   const R0=UI[tab];if(!R0)return;
   const TI={exotic:'exotic',weapons:'weapons',armor:'armor',equipment:'equipment',flair:'flair',artifacts:'artifacts'};
   igList({t:R0.t,ic:A(`img/col/${TI[tab]}-ig.png`),back:'#collections',key:'igl-'+tab,onDraw:()=>igTip(itemMap,PK),
@@ -2324,7 +2332,7 @@ function igBook(spec){
   const shelves=spec.shelf?h`<nav class="igb-shelves" aria-label="지식 모음">${loreShelves.map(([id,label,short,href])=>h`<a href="${href}" title="${label}" aria-label="${label}" aria-current="${id===spec.shelf?'page':'false'}">${short}</a>`)}</nav>`:'';
 
   const st={b:Math.max(0,Math.min(spec.books.length-1,spec.selB||0)),e:spec.selE||0,en:false,bk:null,tok:0};
-  const thumb=(x,i)=>h`<button class="igb-th ${i==st.b?'on':''}" data-n="${i}" title="${x.t}" aria-label="${x.t}">${x.img?h`<img src="${x.img}" alt="" loading="lazy" onerror="this.remove()">`:h`<span class="igb-thb">${x.t}</span>`}${x.num?h`<em>${x.num}</em>`:''}${x.corner?h`<i class="igb-cnr"></i>`:''}</button>`;
+  const thumb=(x,i)=>h`<button class="igb-th ${i==st.b?'on':''}${x.no?' no-own':''}" data-n="${i}" title="${x.t}" aria-label="${x.t}">${x.img?h`<img src="${x.img}" alt="" loading="lazy" onerror="this.remove()">`:h`<span class="igb-thb">${x.t}</span>`}${x.num?h`<em>${x.num}</em>`:''}${x.corner?h`<i class="igb-cnr"></i>`:''}</button>`;
   main.innerHTML=h`<div class="igb"><div class="igb-in">
     <header class="igb-hd"><img class="igb-hic" src="${spec.ic}" alt=""><div><h1>${spec.t}</h1><p id="igb-sub">${spec.sub}</p></div></header>
     <div class="igb-left">${shelves}${spec.tabs&&spec.tabs.length?h`<nav class="igb-tabs ${spec.tabs.every(x=>!x.ic&&!x.svg)?'tx':''}" aria-label="분류">${spec.tabs.map(x=>h`<a class="igb-tab ${x.on?'on':''}" href="${x.href}" title="${x.n}" aria-label="${x.n}" aria-current="${x.on?'page':'false'}">${x.ic?h`<img src="${x.ic}" alt="">`:x.svg?new Raw(x.svg):h`<span>${x.s||x.n}</span>`}</a>`)}</nav>`:''}
@@ -2344,7 +2352,7 @@ function igBook(spec){
     $('#igb-en')?.addEventListener('click',()=>{st.en=!st.en;showE(st.e)});
     $('#igb-cols').innerHTML=put(r.body);$('#igb-vp').scrollTop=0;
     const pg=$('#igb-pgs');
-    pg.classList.toggle('many',B.entries.length>10);pg.innerHTML=B.entries.length>1?put(B.entries.map((x,j)=>h`<button class="igb-pg ${j==st.e?'on':''}" data-p="${j}" title="${x.t}" aria-label="${j+1}. ${x.t}">${PAGE_ICO(j+1)}</button>`)):'';
+    pg.classList.toggle('many',B.entries.length>10);pg.innerHTML=B.entries.length>1?put(B.entries.map((x,j)=>h`<button class="igb-pg ${j==st.e?'on':''}${x.no?' no-own':''}" data-p="${j}" title="${x.t}" aria-label="${j+1}. ${x.t}">${PAGE_ICO(j+1)}</button>`)):'';
     const on=pg.querySelector('.on');if(on)pg.scrollLeft=Math.max(0,on.offsetLeft-pg.clientWidth/2+on.offsetWidth/2);
     spec.onSel?.(st.b,st.e);
     if(r.after)await r.after();
@@ -2379,17 +2387,17 @@ function igBook(spec){
 const IGB_IC=A('img/lore/lore.png');
 // 데스티니 2 지식: 왼쪽에 같은 분류의 책 전부
 async function loreBookD2(bi,ei){
-  const at=location.hash;const L=await load('books');if(location.hash!=at)return;
+  const at=location.hash;const L=await load('books'),own=await ownIndex();if(location.hash!=at)return;
   if(bi==null)bi=Math.max(0,L.findIndex(b=>b[1]===D2_CATS[0]));
   const b0=L[bi];if(!b0){location.hash='#lore';return}
   const cats=D2_CATS.filter(c=>L.some(x=>x[1]==c)),list=L.map((b,i)=>[b,i]).filter(([b])=>b[1]==b0[1]);
   const label=b=>b[6]?b[0]:b[0]+' · '+b[4][0];
   igBook({t:'지식',sub:b0[1],ic:IGB_IC,back:'#collections',shelf:'d2',unit:'책',
     tabs:cats.map(c=>({n:c,ic:A(LORE_CAT_IMG[c]||'img/lore/lore.png'),href:`#lore/${L.findIndex(x=>x[1]==c)}`,on:c==b0[1]})),
-    books:list.map(([b,i])=>({t:label(b),img:b[6]?A(`img/book/${i}.webp`):''})),selB:list.findIndex(([,i])=>i==bi),selE:+ei||0,
+    books:list.map(([b,i])=>({t:label(b),img:b[6]?A(`img/book/${i}.webp`):'',no:own?.book(i)===false})),selB:list.findIndex(([,i])=>i==bi),selE:+ei||0,
     open:async j=>{const [b,i]=list[j],E=await load('book-'+i);
       return {title:b[0],big:h`<div class="igb-book">${b[6]?cover(b,i):h`<i>${label(b)}</i>`}</div>`,
-        entries:E.map((e,k)=>({t:e[0],read:()=>({body:h`<div class="igb-txt">${e[1]}</div><div id="l-cx" class="igb-cx"></div>`,after:()=>loreCxPills(i,k)})}))}},
+        entries:E.map((e,k)=>({t:e[0],no:own?.read(i,k)===false,read:()=>({body:h`<div class="igb-txt">${e[1]}</div><div id="l-cx" class="igb-cx"></div>`,after:()=>loreCxPills(i,k)})}))}},
     onSel:(j,k)=>setHash(`#lore/${list[j][1]}/${k}`)});
 }
 // 데스티니 1 그리모어: 왼쪽에 같은 주제의 분류(페이지) 전부, 아래 쪽 문양 = 카드
@@ -2462,6 +2470,25 @@ function codexDetailD2(k){
 
 /* 지난번에 받은 번지 기록을 첫 화면부터 그린다. 최신 기록은 뒤에서 받아 달라졌을 때만 다시 그린다(loadGuardian). */
 const CAMP_ORDER=['redwar','coo','warmind','forsaken','shadowkeep','beyond','witchqueen','lightfall','finalshape','edge','renegades'];
+/* 번지 계정의 수집 기록. 로그인하지 않았거나 확인할 수 없는 것은 원래대로 보인다. */
+var ownRaw=(()=>{try{return guardianSaved()?JSON.parse(localStorage.getItem('bnOwn')||'null'):null}catch{return null}})(),ownMemo=null;
+function guardianSaved(){try{return !!JSON.parse(localStorage.getItem('bnGuardian')||'null')?.name&&/^https?:$/.test(location.protocol)}catch{return false}}
+async function ownIndex(){
+  if(!ownRaw)return null;
+  if(ownMemo?.raw===ownRaw)return ownMemo;
+  const raw=ownRaw,M=await load('own').catch(()=>null);if(!M)return null;
+  const S=k=>new Set(raw[k]?raw[k].split(' '):[]),got=S('got'),not=S('not'),hid=S('hid'),lore=S('lore');
+  const cols=item=>M.c[(+item).toString(36)]?.split(',')||[];
+  // true 소지 / false 미소지 / null 확인할 수 없음
+  const has=item=>{const c=cols(item);return c.some(x=>got.has(x))?true:c.some(x=>not.has(x)||hid.has(x))?false:null};
+  const count=items=>{let g=0,n=0;const done=new Set();
+    for(const i of items){const c=cols(i),k=c[0];if(!k||done.has(k))continue;done.add(k);if(c.some(x=>got.has(x))){g++;n++}else if(c.some(x=>not.has(x)))n++}
+    return [g,n]};
+  const read=(book,entry)=>{const r=M.l[book]?.[entry];return r?lore.has(r):null};
+  const books=M.l.map(l=>l.some(r=>lore.has(r)));
+  return ownMemo={raw,has,count,read,book:i=>books[i]??null};
+}
+const colItems=T=>(T?.tabs||[]).flatMap(t=>t.l.flatMap(l=>[...(l.i||[]),...(l.s||[]).flatMap(s=>s[1])])).map(x=>x[2]);
 var guardian=(()=>{try{const g=JSON.parse(localStorage.getItem('bnGuardian')||'null');return g?.name&&/^https?:$/.test(location.protocol)?g:null}catch{return null}})();
 route();
 /* 스크롤 중에는 한 프레임에 한 번만 위치를 읽는다. */
@@ -2527,14 +2554,17 @@ function renderAccount(msg){
 // 번지 응답이 몇 초 걸려서, 지난번 닉네임과 완료 기록을 이 기기에 두고 먼저 보여 준다
 function setGuardian(data){
   guardian=data;
+  ownRaw=data?.own||(data&&ownRaw)||null;
+  try{ownRaw?localStorage.setItem('bnOwn',JSON.stringify(ownRaw)):localStorage.removeItem('bnOwn')}catch{}
   try{data?localStorage.setItem('bnGuardian',JSON.stringify({name:data.name,campaigns:data.campaigns})):localStorage.removeItem('bnGuardian')}catch{}
 }
 const guardianKey=g=>g?JSON.stringify([g.name,CAMP_ORDER.map(id=>g.campaigns?.[id]===true)]):'';
+const ownKey=()=>ownRaw?[ownRaw.got,ownRaw.not,ownRaw.hid,ownRaw.lore].join('|'):'';
 // 읽던 위치를 지키면서 화면을 다시 그린다
-async function afterGuardian(msg){
+async function afterGuardian(msg,ownChanged=true){
   renderGd();
   const k=decodeURIComponent(location.hash.slice(1)).split('/')[0],open=setdlg?.open;
-  if(!k||k==='home'||k==='s'){
+  if(!k||k==='home'||k==='s'||(ownChanged&&(k==='collections'||k==='lore')&&!dlg?.open&&!sdlg?.open)){
     const y=scrollY,hash=location.hash;
     await route();
     if(location.hash===hash)scrollTo(0,y);
@@ -2546,7 +2576,7 @@ async function loadGuardian(again){
   if(!/^https?:$/.test(location.protocol)){renderAccount();return}
   const q=again?null:new URLSearchParams(location.search).get('login');
   if(q)history.replaceState(null,'',location.pathname+location.hash);
-  const before=guardianKey(guardian);
+  const before=guardianKey(guardian),ownBefore=ownKey();
   let msg='';
   if(q==='ok'){$('#gd-n').textContent='불러오는 중…';$('#gd-n').lang='ko';$('#gd-n').classList.add('is-name')}
   if(q==='ok'||again)renderAccount('번지 기록을 불러오는 중입니다…');
@@ -2561,7 +2591,8 @@ async function loadGuardian(again){
   }catch{msg='번지 기록을 불러오지 못했습니다. 잠시 후 새로고침하세요.'}
   const failed=q&&q!=='ok';
   if(failed)msg=LOGIN_MSG[q]||LOGIN_MSG.failed;
-  if(guardianKey(guardian)!==before)await afterGuardian(msg);
+  const ownChanged=ownKey()!==ownBefore;
+  if(guardianKey(guardian)!==before||ownChanged)await afterGuardian(msg,ownChanged);
   else{renderGd();renderAccount(msg)}
   if((failed||(q==='ok'&&!guardian))&&setdlg&&!setdlg.open)setdlg.showModal();
 }
@@ -2569,7 +2600,7 @@ renderAccount();
 loadGuardian();
 /* 화면이 한가해지면 다른 메뉴에서 쓸 데이터 파일을 미리 받아 둔다(받기만 하고 실행하지 않는다). */
 if(/^https?:$/.test(location.protocol)&&!navigator.connection?.saveData)addEventListener('load',()=>setTimeout(()=>{
-  for(const n of ['colui','badges','colnodes','perks','weapons','armor','gear','armor-extra','books','cxlore'])if(!cache[n]){
+  for(const n of [...(guardian?['own']:[]),'colui','badges','colnodes','perks','weapons','armor','gear','armor-extra','books','cxlore'])if(!cache[n]){
     const l=document.createElement('link');l.rel='prefetch';l.as='script';l.href=`data/${n}.js`;document.head.append(l);
   }
 },1200));

@@ -1,5 +1,6 @@
 // 보관소 번지 로그인: /auth/* 로그인·로그아웃, /api/guardian 닉네임과 캠페인 완료 기록
 // 정적 파일은 그대로 assets가 내보내고, 이 Worker는 /auth/*, /api/*에서만 먼저 돈다
+import {LORE} from './lore-records.mjs'
 const api='https://www.bungie.net/Platform/'
 const encoder=new TextEncoder()
 // 캠페인 완료 기준 (번지 매니페스트 확인)
@@ -111,6 +112,25 @@ export function campaignState(records,activities){
   }
   return out
 }
+// 수집품: 번지 수집품 상태 비트(1 = 아직 얻지 않음, 4 = 목록에 숨김). 한 캐릭터라도 얻었으면 소지한 것으로 본다
+// 지식: 지식 글을 여는 업적이 완료면 연 것으로 본다. 해시는 36진수로 줄여 보낸다
+const join=list=>list.sort((a,b)=>a-b).map(n=>n.toString(36)).join(' ')
+export function ownership(records){
+  const seen=new Map()
+  for(const s of [records.profileCollectibles?.data,...Object.values(records.characterCollectibles?.data||{})]){
+    for(const [h,c] of Object.entries(s?.collectibles||{})){
+      if(!Number.isInteger(c?.state))continue
+      const now=!(c.state&1)?2:c.state&4?0:1
+      if(!(seen.get(h)>=now))seen.set(h,now)
+    }
+  }
+  if(!seen.size)return null
+  const got=[],not=[],hid=[],lore=new Set()
+  for(const [h,v] of seen)(v===2?got:v===1?not:hid).push(Number(h))
+  for(const s of [records.profileRecords?.data,...Object.values(records.characterRecords?.data||{})])
+    for(const [h,r] of Object.entries(s?.records||{}))if(LORE.has(h)&&recordDone(r))lore.add(Number(h))
+  return {got:join(got),not:join(not),hid:join(hid),lore:join([...lore])}
+}
 async function guardian(req,url,env){
   let data=await unseal(env,url.origin,read(req,'guardian'))
   if(!data)return reply({signedIn:false},200,[clear])
@@ -139,7 +159,7 @@ async function guardian(req,url,env){
     const preferred=url.searchParams.get('platform')
     const current=profiles.find(m=>String(m.membershipType)===preferred)||profiles.find(m=>m.membershipId===user.primaryMembershipId)||profiles[0]
     const base='Destiny2/'+current.membershipType+'/Profile/'+current.membershipId+'/'
-    const records=await get(base+'?components=100,900')
+    const records=await get(base+'?components=100,800,900')
     const ids=(records.profile?.data?.characterIds||[]).filter(x=>/^\d+$/.test(x))
     let activities=new Map()
     try{
@@ -149,7 +169,7 @@ async function guardian(req,url,env){
         activities.set(a.activityHash,(activities.get(a.activityHash)||0)+n)
       }
     }catch(e){if(e.message==='expired')throw e;activities=null}
-    return reply({signedIn:true,name:current.bungieGlobalDisplayName||current.displayName||'수호자',platform:current.membershipType,platforms:profiles.map(m=>m.membershipType),campaigns:campaignState(records,activities)},200,cookies)
+    return reply({signedIn:true,name:current.bungieGlobalDisplayName||current.displayName||'수호자',platform:current.membershipType,platforms:profiles.map(m=>m.membershipType),campaigns:campaignState(records,activities),own:ownership(records)},200,cookies)
   }catch(e){
     if(e.message==='expired')return reply({error:'expired'},401,[clear])
     return reply({error:'bungie'},502,cookies)
