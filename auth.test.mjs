@@ -1,0 +1,40 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import worker,{campaignState,CAMPAIGNS} from './worker.js'
+const origin='https://vault.example.workers.dev'
+const env={BUNGIE_CLIENT_SECRET:crypto.randomUUID(),BUNGIE_API_KEY:crypto.randomUUID(),BUNGIE_CLIENT_ID:'12345'}
+const send=(path,cookie='',method='GET',from=origin)=>worker.fetch(new Request(origin+path,{headers:{Cookie:cookie,Origin:from},method}),env)
+test('campaign state from records and activities',()=>{
+ const r={profileRecords:{data:{records:{3003120420:{state:0},2016548461:{state:4}}}},characterRecords:{data:{a:{records:{3288157334:{state:1}}}}}}
+ const s=campaignState(r,new Map([[2276204547,2],[553537971,0]]))
+ assert.equal(s.forsaken,true);assert.equal(s.witchqueen,false);assert.equal(s.finalshape,true)
+ assert.equal(s.coo,true);assert.equal(s.redwar,false);assert.equal(s.lightfall,null)
+ assert.equal(campaignState(r,null).coo,null)
+ assert.equal(Object.keys(CAMPAIGNS).length,11)
+})
+test('login, refresh and guardian',async t=>{
+ const start=await send('/auth/login')
+ const loc=new URL(start.headers.get('location'));assert.equal(loc.searchParams.get('client_id'),'12345')
+ const state=loc.searchParams.get('state'),flow=start.headers.get('set-cookie').split(';')[0]
+ assert.match((await send('/auth/callback?state=bad&code=x',flow)).headers.get('location'),/invalid/)
+ let access='a1',grants=[]
+ t.mock.method(globalThis,'fetch',async(url,init)=>{
+  if(url.endsWith('/oauth/token/')){const b=new URLSearchParams(init.body);grants.push(b.get('grant_type'));if(b.get('grant_type')==='refresh_token')access='a2'
+   return Response.json({access_token:access,expires_in:grants.length===1?1:3600,refresh_token:'r1',refresh_expires_in:7776000})}
+  if(init.headers.Authorization!=='Bearer '+access)return new Response('',{status:401})
+  let R
+  if(url.includes('/User/'))R={destinyMemberships:[{membershipId:'42',membershipType:3,bungieGlobalDisplayName:'판옵'}]}
+  else if(url.includes('/Profile/'))R={profile:{data:{characterIds:['7','8']}},profileRecords:{data:{records:{3003120420:{state:0}}}}}
+  else R={activities:url.includes('/7/')?[{activityHash:2276204547,values:{activityCompletions:{basic:{value:1}}}}]:[]}
+  return Response.json({ErrorCode:1,Response:R})
+ })
+ const cb=await send('/auth/callback?code=x&state='+state,flow)
+ const ses=cb.headers.getSetCookie().find(x=>x.startsWith('__Host-guardian='))
+ assert.match(ses,/Max-Age=77759\d\d/)
+ const res=await send('/api/guardian',ses.split(';')[0]);const d=await res.json()
+ assert.equal(d.name,'판옵');assert.equal(d.campaigns.forsaken,true);assert.equal(d.campaigns.coo,true);assert.equal(d.campaigns.redwar,false)
+ assert.deepEqual(grants,['authorization_code','refresh_token'])
+ assert.ok(res.headers.getSetCookie().some(x=>x.startsWith('__Host-guardian=')))
+ assert.equal((await (await send('/api/guardian',ses.split(';')[0]+'x')).json()).signedIn,false)
+ assert.equal((await send('/auth/logout','','POST','https://evil.example')).status,403)
+})
