@@ -197,7 +197,7 @@ const heroFrame=()=>h`<section class="hero home-hero" id="home-hero"><img class=
 // 공식 키 아트가 따로 없는 시즌(무법자 시즌은 포세이큰과 함께 시작)은 대문에서 뺀다
 const HERO_NONE=new Set(['s4']);
 // 카드 그림(img/<id>.jpg)과 별도로 대문에 쓰는 키 아트
-const HERO_ART=new Set('s5 s8 s9 s10 s11 s12 s13 s14 s15 s18 s19 s22 s27 s28 anniv30 itl ep1 ep2 renegades mot'.split(' '));
+const HERO_ART=new Set('s5 s6 s7 s8 s9 s10 s11 s12 s13 s14 s15 s18 s19 s22 s27 s28 anniv30 itl ep1 ep2 renegades mot'.split(' '));
 function startHero(baseSlides,first){
   clearInterval(heroQTm);
   const host=$('#home-hero');

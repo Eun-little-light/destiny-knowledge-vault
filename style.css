@@ -2026,7 +2026,7 @@ main .home-hero + .wrap::before{
  .home-hero>.hslide,.home-hero>.hslide[data-cover]:not([data-cover=""]){mask-image:linear-gradient(#000 84%,transparent)}
  .home-hero::before{background:linear-gradient(0deg,var(--bg) 0%,#14161966 16%,transparent 44%),radial-gradient(60vw 34vw at 0 62%,#0b1014cc,#0b101480 45%,transparent)}
  .home-hero>.hslide[data-cover]:not([data-cover=""]):is([data-cover="warmind"],[data-cover="s6"],[data-cover="beyond"],[data-cover="s14"]){object-position:50% top}
- .home-hero>.hslide[data-cover]:not([data-cover=""]):is([data-cover="s5"],[data-cover="s7"],[data-cover="s9"],[data-cover="s10"]){object-position:50% 7%}
+ .home-hero>.hslide[data-cover]:not([data-cover=""]):is([data-cover="s5"],[data-cover="s7"],[data-cover="s8"],[data-cover="s9"],[data-cover="s10"]){object-position:50% 7%}
  .home-hero>.hslide[data-cover]:not([data-cover=""]):is([data-cover="d1"],[data-cover="roi"],[data-cover="mot"],[data-cover="ep1"],[data-cover="s23"]){object-position:50% 42%}
  .home-hero>.hslide[data-cover]:not([data-cover=""]):is([data-cover="redwar"],[data-cover="s17"],[data-cover="s20"],[data-cover="s21"],[data-cover="s22"],[data-cover="s27"],[data-cover="s28"],[data-cover="itl"]){object-position:50% 66%}
 }
