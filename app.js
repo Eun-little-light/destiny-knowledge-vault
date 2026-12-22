@@ -92,14 +92,13 @@ function watchPhotos(root){
 const img=(s,lazy=true)=>{const i=h`<img data-cover="${s.id}" ${lazy?lazySrc(`img/${s.id}.jpg`):h`src="${A('img/'+s.id+'.jpg')}"`} alt="" ${lazy?new Raw('loading="lazy"'):''}>`;return s.v?h`<span class="tall">${i}${i}</span>`:i};
 
 // 원본 비율로 사진 자리를 먼저 확보한다. 기본 비율은 16:9.
-const artSizes={"img/act/0.jpg":[504,500],"img/act/1.jpg":[504,500],"img/act/10.jpg":[504,500],"img/act/11.jpg":[504,500],"img/act/12.jpg":[900,506],"img/act/13.jpg":[504,500],"img/act/14.jpg":[504,500],"img/act/17.jpg":[1267,713],"img/act/2.jpg":[504,500],"img/act/3.jpg":[504,500],"img/act/4.jpg":[504,500],"img/act/5.jpg":[900,506],"img/act/6.jpg":[504,500],"img/act/7.jpg":[504,500],"img/act/8.jpg":[504,500],"img/act/9.jpg":[504,500],"img/act/conductors-keep.jpg":[1100,618],"img/act/dungeon.png":[256,256],"img/act/fallen-bunker.jpg":[1100,618],"img/act/fire-and-ice.jpg":[1100,618],"img/act/oblation-bloodline.jpg":[1100,618],"img/act/oblation-immolation.jpg":[1100,618],"img/act/oblation-soulfed.jpg":[1100,618],"img/act/oblation.jpg":[1100,618],"img/act/rushdown.jpg":[1100,618],"img/cut/b10.jpg":[1600,804],"img/cut/b102.jpg":[1416,798],"img/cut/b115.jpg":[1600,868],"img/cut/b118.jpg":[1424,793],"img/cut/b119.jpg":[1600,670],"img/cut/b123.jpg":[1412,794],"img/cut/b126.jpg":[1600,658],"img/cut/b13.jpg":[1600,657],"img/cut/b150.jpg":[1545,784],"img/cut/b153.jpg":[1597,798],"img/cut/b20.jpg":[1415,796],"img/cut/b27.jpg":[1600,916],"img/cut/b3.jpg":[1600,842],"img/cut/b67.jpg":[1410,793],"img/cut/b82.jpg":[1600,662],"img/cut/b9.jpg":[1600,662],"img/cut/b92.jpg":[1400,768],"img/cut/c12.jpg":[1600,780],"img/cut/c31.jpg":[1459,802],"img/cut/c57.jpg":[1600,819],"img/cut/c60.jpg":[1600,666],"img/cut/c66.jpg":[1600,666],"img/cut/c84.jpg":[1600,663],"img/cut/c90.jpg":[1600,662],"img/cut/c94.jpg":[1600,663],"img/cut/c96.jpg":[1438,766],"img/cut/c97.jpg":[1405,786],"img/cut/c98.jpg":[1540,945],"img/cut/r10.jpg":[1600,660],"img/cut/r14.jpg":[1461,822],"img/cut/r9.jpg":[1600,665],"img/cut/r90.jpg":[1600,671],"img/cut/r93.jpg":[1600,661]};
+const artSizes={"img/cut/c21.jpg":[1280,637],"img/chronicles/ex-wrath.jpg":[1920,977],"img/chronicles/boss-avalon-1.jpg":[2560,1188],"img/chronicles/boss-crown-1.jpg":[1920,891],"img/chronicles/boss-crown-2.jpg":[1920,891],"img/chronicles/boss-nightmares-2.jpg":[1920,891],"img/chronicles/boss-oblation-4.jpg":[2560,1188],"img/chronicles/boss-presage-1.jpg":[2560,1188],"img/chronicles/boss-starcrossed-1.jpg":[1920,891],"img/chronicles/boss-vow-1.jpg":[2560,1188],"img/chronicles/boss-wish-2.jpg":[1920,891],"img/act/0.jpg":[504,500],"img/act/1.jpg":[504,500],"img/act/10.jpg":[504,500],"img/act/11.jpg":[504,500],"img/act/12.jpg":[900,506],"img/act/13.jpg":[504,500],"img/act/14.jpg":[504,500],"img/act/17.jpg":[1267,713],"img/act/2.jpg":[504,500],"img/act/3.jpg":[504,500],"img/act/4.jpg":[504,500],"img/act/5.jpg":[900,506],"img/act/6.jpg":[504,500],"img/act/7.jpg":[504,500],"img/act/8.jpg":[504,500],"img/act/9.jpg":[504,500],"img/act/conductors-keep.jpg":[1100,618],"img/act/dungeon.png":[256,256],"img/act/fallen-bunker.jpg":[1100,618],"img/act/fire-and-ice.jpg":[1100,618],"img/act/oblation-bloodline.jpg":[1100,618],"img/act/oblation-immolation.jpg":[1100,618],"img/act/oblation-soulfed.jpg":[1100,618],"img/act/oblation.jpg":[1100,618],"img/act/rushdown.jpg":[1100,507],"img/cut/b10.jpg":[1600,804],"img/cut/b102.jpg":[1416,798],"img/cut/b115.jpg":[1600,868],"img/cut/b118.jpg":[1424,793],"img/cut/b119.jpg":[1600,670],"img/cut/b123.jpg":[1412,794],"img/cut/b126.jpg":[1600,658],"img/cut/b13.jpg":[1600,657],"img/cut/b150.jpg":[1545,784],"img/cut/b153.jpg":[1597,798],"img/cut/b20.jpg":[1415,796],"img/cut/b27.jpg":[1600,916],"img/cut/b3.jpg":[1600,842],"img/cut/b67.jpg":[1410,793],"img/cut/b82.jpg":[1600,662],"img/cut/b9.jpg":[1600,662],"img/cut/b92.jpg":[1400,768],"img/cut/c12.jpg":[1440,706],"img/cut/c31.jpg":[1459,802],"img/cut/c57.jpg":[1600,819],"img/cut/c60.jpg":[1600,666],"img/cut/c66.jpg":[1600,666],"img/cut/c84.jpg":[1600,663],"img/cut/c90.jpg":[1600,662],"img/cut/c94.jpg":[1600,663],"img/cut/c96.jpg":[1438,766],"img/cut/c97.jpg":[1405,786],"img/cut/c98.jpg":[1540,945],"img/cut/r10.jpg":[1600,660],"img/cut/r14.jpg":[1461,822],"img/cut/r9.jpg":[1600,665],"img/cut/r90.jpg":[1600,671],"img/cut/r93.jpg":[1600,661]};
 function photoSize(path){
   const [w,hgt]=artSizes[path]||[16,9];
   return h`width="${w}" height="${hgt}"`;
 }
 // Keep the same character framing in the article and expanded view.
 const encounterFrames={
-  'voice-orbit.jpg':[880,11,8,858,422],
   'portrait-cauor.png':[720,226,65,456,570],
   'portrait-thuun.jpg':[1679,644,0,951,770],
   'portrait-harrow.jpg':[561,0,0,561,330],
@@ -878,9 +877,11 @@ async function lore(id,n,subId){
   $('#fq').oninput=e=>{q=e.target.value.trim();drawList()};
   drawList(n!=null?+n:0);
 }
+// 무기·방어구·장비 목록에 없는 수집품(장식, 문양, 안료, 개조 부품 등)의 공식 설명
+const extraItems=async()=>Object.assign({},...await Promise.all([load('armor-extra'),load('col-extra')]));
 async function inspect(key){
   const kind=key[0],w=kind=='w',extra=kind=='o',g=kind=='g'||extra,id=+key.slice(1);
-  const [L,P]=await Promise.all([load(extra?'armor-extra':w?'weapons':g?'gear':'armor'),g?[]:load('perks')]);
+  const [L,P]=await Promise.all([extra?extraItems():load(w?'weapons':g?'gear':'armor'),g?[]:load('perks')]);
   const b=extra?L[id]:L.find(x=>x.h==id);
   if(!b)return;
   const pk=i=>h`<button class="pk" data-p="${i}" aria-label="${P[i][0]}" title="${P[i][0]}">${pic(P[i][3])}</button>`;
@@ -1580,7 +1581,9 @@ function updates(){
           <li>이름표가 번지 닉네임으로 바뀌어, 설정에서 직접 적던 ‘수호자 이름’ 칸은 없앴습니다.</li>
           <li>계정 기록에서 완료한 데스티니 2 캠페인은 카드와 첫머리의 제목 옆에 ✓ 표시가 붙습니다.</li>
           <li>첫 화면 첫 장면에는 마지막으로 끝낸 캠페인의 대사가 흐릅니다. 대사 위에 있던 문구는 걷어 냈습니다.</li>
-          <li>첫 화면 그림의 높이를 줄여 스크롤하지 않아도 한눈에 들어옵니다.</li>
+          <li>첫 화면과 사건 기록 대문의 그림 높이를 줄였습니다.</li>
+          <li>정보 창이 뜨지 않던 문양, 안료, 장식, 개조 부품과 일부 무기 등 수집품 3,492개에 공식 설명과 얻는 곳을 채웠습니다. 선택하면 상세 정보도 열립니다.</li>
+          <li>영상에서 가져온 장면 사진 아래쪽에 남아 있던 자막과 검은 띠를 잘라 냈습니다.</li>
           <li>다시 방문하면 지난번 닉네임과 완료 표시가 먼저 뜨고, 번지 기록은 뒤이어 새로 불러옵니다.</li>
           <li>로그인은 번지 인증 기한(최대 90일) 동안 유지됩니다. 자세한 기준은 <a href="#guide">이용 안내</a>에 적었습니다.</li>
         </ul>
@@ -2138,7 +2141,7 @@ function collectionIndex(weapons,armor,gear,extra){
 async function badgeD2(hash){
   const at=location.hash,scope=pageScope.signal;
   main.innerHTML='<div class="wrap empty"><p>배지를 불러오고 있습니다.</p></div>';
-  const [BD,W,AR,G,PK,extra]=await Promise.all([load('badges'),load('weapons'),load('armor'),load('gear'),load('perks').catch(()=>[]),load('armor-extra')]);
+  const [BD,W,AR,G,PK,extra]=await Promise.all([load('badges'),load('weapons'),load('armor'),load('gear'),load('perks').catch(()=>[]),extraItems()]);
   if(location.hash!=at||scope.aborted)return;
   const b=BD.find(x=>x.h==hash);
   if(!b){main.innerHTML='<div class="wrap empty"><p>배지를 찾지 못했습니다.</p></div>';return}
@@ -2274,7 +2277,7 @@ async function colPageD2(tab){
   main.innerHTML='<div class="wrap empty"><p>수집품 데이터를 불러오고 있습니다.</p></div>';
   const [UI,W,AR,G,PK,extra]=await Promise.all([
     load('colui'),load('weapons'),load('armor'),load('gear'),load('perks').catch(()=>[]),
-    tab==='armor'||tab==='exotic'?load('armor-extra'):{}
+    extraItems()
   ]);
   if(location.hash!=at||scope.aborted)return;
   const {items:itemMap,keys}=collectionIndex(W,AR,G,extra);
@@ -2493,7 +2496,7 @@ renderGd();
 var guardian=null;
 const CAMP_ORDER=['redwar','coo','warmind','forsaken','shadowkeep','beyond','witchqueen','lightfall','finalshape','edge','renegades'];
 function campDone(id){return guardian?.campaigns?.[id]===true}
-const campMark=id=>campDone(id)?h`<span class="camp-done" role="img" aria-label="캠페인 완료" title="캠페인 완료">✓</span>`:'';
+function campMark(id){return campDone(id)?h`<span class="camp-done" role="img" aria-label="캠페인 완료" title="캠페인 완료">✓</span>`:''}
 function progressPool(){
   const done=CAMP_ORDER.filter(campDone),last=done[done.length-1],st=STORY.find(x=>x.id===last);
   if(!last)return [['고스트','수호자… 수호자? 눈을 뜨세요, 수호자!']];

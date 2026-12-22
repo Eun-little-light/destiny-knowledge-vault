@@ -2063,3 +2063,9 @@ main .home-orbit{
  .home-hero::before{background:linear-gradient(0deg,var(--bg) 0%,#14161966 16%,transparent 44%),radial-gradient(60vw 34vw at 0 62%,#0b1014cc,#0b101480 45%,transparent)}
  .home-hero>.hslide[data-cover="warmind"]{object-position:50% top}
 }
+.insp>.shot[src*="/destiny2_content/icons/"]{aspect-ratio:474/96;object-fit:contain}
+/* 사건 기록 대문은 첫 화면보다 낮게 */
+@media(min-width:861px){
+ .home-hero:has(+.wrap>.vault-head){--hero-h:min(34vw,max(24vw,56svh))}
+}
+@media(min-width:981px){.read .case-hero{min-height:min(50svh,460px)}}
