@@ -1,4 +1,4 @@
-// 보관소 번지 로그인: /auth/* 로그인·로그아웃, /api/guardian 닉네임과 캠페인 완료 기록
+// 보관소 번지 로그인: /auth/* 로그인·로그아웃, /api/guardian 닉네임·캠페인 완료·연 지식, /api/collection 수집품 소지 기록
 // 정적 파일은 그대로 assets가 내보내고, 이 Worker는 /auth/*, /api/*에서만 먼저 돈다
 import {LORE} from './lore-records.mjs'
 const api='https://www.bungie.net/Platform/'
@@ -125,13 +125,17 @@ export function ownership(records){
     }
   }
   if(!seen.size)return null
-  const got=[],not=[],hid=[],lore=new Set()
+  const got=[],not=[],hid=[]
   for(const [h,v] of seen)(v===2?got:v===1?not:hid).push(Number(h))
+  return {got:join(got),not:join(not),hid:join(hid)}
+}
+export function openedLore(records){
+  const lore=new Set()
   for(const s of [records.profileRecords?.data,...Object.values(records.characterRecords?.data||{})])
     for(const [h,r] of Object.entries(s?.records||{}))if(LORE.has(h)&&recordDone(r))lore.add(Number(h))
-  return {got:join(got),not:join(not),hid:join(hid),lore:join([...lore])}
+  return join([...lore])
 }
-async function guardian(req,url,env){
+async function guardian(req,url,env,collection=false){
   let data=await unseal(env,url.origin,read(req,'guardian'))
   if(!data)return reply({signedIn:false},200,[clear])
   const cookies=[]
@@ -153,13 +157,20 @@ async function guardian(req,url,env){
     return result.Response
   }
   try{
+    // 기록과 수집품을 한 번에 받으면 응답이 너무 커져서 나눠 받는다. 계정 번호는 /api/guardian이 알려 준 것
+    if(collection){
+      const [,type,id]=/^(\d{1,3})\.(\d{1,20})$/.exec(url.searchParams.get('m')||'')||[]
+      if(!id)return reply({error:'noProfile'},400,cookies)
+      const own=ownership(await get('Destiny2/'+type+'/Profile/'+id+'/?components=800'))
+      return reply({signedIn:true,own},200,cookies)
+    }
     const user=await get('User/GetMembershipsForCurrentUser/')
     const profiles=(user.destinyMemberships||[]).filter(m=>/^\d+$/.test(m.membershipId)&&Number.isInteger(m.membershipType)&&(!m.crossSaveOverride||m.crossSaveOverride===m.membershipType))
     if(!profiles.length)return reply({error:'noProfile'},404,cookies)
     const preferred=url.searchParams.get('platform')
     const current=profiles.find(m=>String(m.membershipType)===preferred)||profiles.find(m=>m.membershipId===user.primaryMembershipId)||profiles[0]
     const base='Destiny2/'+current.membershipType+'/Profile/'+current.membershipId+'/'
-    const records=await get(base+'?components=100,800,900')
+    const records=await get(base+'?components=100,900')
     const ids=(records.profile?.data?.characterIds||[]).filter(x=>/^\d+$/.test(x))
     let activities=new Map()
     try{
@@ -169,7 +180,7 @@ async function guardian(req,url,env){
         activities.set(a.activityHash,(activities.get(a.activityHash)||0)+n)
       }
     }catch(e){if(e.message==='expired')throw e;activities=null}
-    return reply({signedIn:true,name:current.bungieGlobalDisplayName||current.displayName||'수호자',platform:current.membershipType,platforms:profiles.map(m=>m.membershipType),campaigns:campaignState(records,activities),own:ownership(records)},200,cookies)
+    return reply({signedIn:true,name:current.bungieGlobalDisplayName||current.displayName||'수호자',platform:current.membershipType,platforms:profiles.map(m=>m.membershipType),campaigns:campaignState(records,activities),member:current.membershipType+'.'+current.membershipId,lore:openedLore(records)},200,cookies)
   }catch(e){
     if(e.message==='expired')return reply({error:'expired'},401,[clear])
     return reply({error:'bungie'},502,cookies)
@@ -194,6 +205,7 @@ export default {
     }
     if(path==='/auth/callback')return callback(req,url,env)
     if(path==='/api/guardian')return guardian(req,url,env)
+    if(path==='/api/collection')return guardian(req,url,env,true)
     return reply({},404)
   }
 }

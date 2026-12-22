@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import worker,{campaignState,ownership,CAMPAIGNS} from './worker.js'
+import {LORE} from './lore-records.mjs'
+import worker,{campaignState,ownership,openedLore,CAMPAIGNS} from './worker.js'
 const origin='https://vault.example.workers.dev'
 const env={BUNGIE_CLIENT_SECRET:crypto.randomUUID(),BUNGIE_API_KEY:crypto.randomUUID(),BUNGIE_CLIENT_ID:'12345'}
 const send=(path,cookie='',method='GET',from=origin)=>worker.fetch(new Request(origin+path,{headers:{Cookie:cookie,Origin:from},method}),env)
@@ -14,9 +15,10 @@ test('campaign state from records and activities',()=>{
 })
 test('ownership from collectibles and lore records',()=>{
  const o=ownership({profileCollectibles:{data:{collectibles:{36:{state:0},37:{state:1},38:{state:5},39:{state:1}}}},
-  characterCollectibles:{data:{a:{collectibles:{39:{state:16},40:{state:1}}},b:{collectibles:{39:{state:1}}}}},
-  profileRecords:{data:{records:{'1':{state:0}}}}})
- assert.deepEqual([o.got,o.not,o.hid,o.lore],['10 13','11 14','12',''])
+  characterCollectibles:{data:{a:{collectibles:{39:{state:16},40:{state:1}}},b:{collectibles:{39:{state:1}}}}}})
+ assert.deepEqual([o.got,o.not,o.hid],['10 13','11 14','12'])
+ const [a,b]=[...LORE]
+ assert.equal(openedLore({profileRecords:{data:{records:{1:{state:0},[a]:{state:0},[b]:{state:4}}}}}),Number(a).toString(36))
  assert.equal(ownership({}),null)
 })
 test('login, refresh and guardian',async t=>{
@@ -41,6 +43,9 @@ test('login, refresh and guardian',async t=>{
  const res=await send('/api/guardian',ses.split(';')[0]);const d=await res.json()
  assert.equal(d.name,'판옵');assert.equal(d.campaigns.forsaken,true);assert.equal(d.campaigns.coo,true);assert.equal(d.campaigns.redwar,false)
  assert.deepEqual(grants,['authorization_code','refresh_token'])
+ assert.equal(d.member,'3.42')
+ assert.equal((await send('/api/collection?m=x',res.headers.getSetCookie()[0].split(';')[0])).status,400)
+ assert.equal((await (await send('/api/collection?m=3.42',res.headers.getSetCookie()[0].split(';')[0])).json()).own,null)
  assert.ok(res.headers.getSetCookie().some(x=>x.startsWith('__Host-guardian=')))
  assert.equal((await (await send('/api/guardian',ses.split(';')[0]+'x')).json()).signedIn,false)
  assert.equal((await send('/auth/logout','','POST','https://evil.example')).status,403)

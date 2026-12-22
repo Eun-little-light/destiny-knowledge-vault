@@ -2552,10 +2552,10 @@ function renderAccount(msg){
   if(note)note.textContent=msg||'';
 }
 // 번지 응답이 몇 초 걸려서, 지난번 닉네임과 완료 기록을 이 기기에 두고 먼저 보여 준다
+function setOwn(own){ownRaw=own;try{own?localStorage.setItem('bnOwn',JSON.stringify(own)):localStorage.removeItem('bnOwn')}catch{}}
 function setGuardian(data){
   guardian=data;
-  ownRaw=data?.own||(data&&ownRaw)||null;
-  try{ownRaw?localStorage.setItem('bnOwn',JSON.stringify(ownRaw)):localStorage.removeItem('bnOwn')}catch{}
+  if(!data)setOwn(null);
   try{data?localStorage.setItem('bnGuardian',JSON.stringify({name:data.name,campaigns:data.campaigns})):localStorage.removeItem('bnGuardian')}catch{}
 }
 const guardianKey=g=>g?JSON.stringify([g.name,CAMP_ORDER.map(id=>g.campaigns?.[id]===true)]):'';
@@ -2572,11 +2572,29 @@ async function afterGuardian(msg,ownChanged=true){
   }
   renderAccount(msg);
 }
+async function redrawOwn(){
+  const hash=location.hash,k=hash.slice(1).split('/')[0],y=scrollY;
+  if((k==='collections'||k==='lore')&&!document.querySelector('dialog[open]')){await route();if(location.hash===hash)scrollTo(0,y)}
+}
+// 수집품 소지 기록. 닉네임과 완료 표시를 먼저 띄운 다음 뒤에서 받는다
+async function loadOwn(data){
+  if(!data?.member)return false;
+  for(let n=0;n<3;n++){
+    if(n)await new Promise(r=>setTimeout(r,2500*n));
+    try{
+      const res=await fetch('/api/collection?m='+data.member,{cache:'no-store'}),d=await res.json();
+      if(guardian!==data)return false;
+      if(d.own){const before=ownKey();setOwn({...d.own,lore:data.lore||''});if(ownKey()!==before)await redrawOwn();return true}
+      if(res.status===401||d.signedIn===false)return false;
+    }catch{}
+  }
+  return false;
+}
 async function loadGuardian(again){
   if(!/^https?:$/.test(location.protocol)){renderAccount();return}
   const q=again?null:new URLSearchParams(location.search).get('login');
   if(q)history.replaceState(null,'',location.pathname+location.hash);
-  const before=guardianKey(guardian),ownBefore=ownKey();
+  const before=guardianKey(guardian);
   let msg='';
   if(q==='ok'){$('#gd-n').textContent='불러오는 중…';$('#gd-n').lang='ko';$('#gd-n').classList.add('is-name')}
   if(q==='ok'||again)renderAccount('번지 기록을 불러오는 중입니다…');
@@ -2591,10 +2609,10 @@ async function loadGuardian(again){
   }catch{msg='번지 기록을 불러오지 못했습니다. 잠시 후 새로고침하세요.'}
   const failed=q&&q!=='ok';
   if(failed)msg=LOGIN_MSG[q]||LOGIN_MSG.failed;
-  const ownChanged=ownKey()!==ownBefore;
-  if(guardianKey(guardian)!==before||ownChanged)await afterGuardian(msg,ownChanged);
+  if(guardianKey(guardian)!==before)await afterGuardian(msg,!guardian);
   else{renderGd();renderAccount(msg)}
   if((failed||(q==='ok'&&!guardian))&&setdlg&&!setdlg.open)setdlg.showModal();
+  loadOwn(guardian);
 }
 renderAccount();
 loadGuardian();
