@@ -1454,10 +1454,8 @@ function guide(){
     <div><h3>지식과 백과를 오가며</h3>
     <p>지식을 읽다가 낯선 이름이 보이면 본문 아래의 <b>백과</b> 표시를 누르세요. 그 글에 나오는 인물과 세력, 장소의 기록이 열립니다.</p>
     <p>반대로 백과에서 한 인물을 열면 <b>나오는 지식</b>이 책별로 정리되어 있습니다. 대변자가 붉은 전쟁 말고 어느 기록에 또 나오는지 궁금하다면 거기서 바로 그 글로 건너가세요.</p></div></section>
-    <section><h2>나만의 금고</h2><div><h3>수호자 이름</h3>
-    <p>오른쪽 위 톱니바퀴의 <b>수호자 이름</b> 칸에 이름을 적으세요. 게임 속 이름표처럼 왼쪽 위 DKV 자리에 여러분의 이름이 걸립니다. 칸을 비우면 다시 DKV로 돌아갑니다. 이름은 이 기기에만 저장됩니다.</p></div>
-    <div><h3>번지 로그인</h3>
-    <p>톱니바퀴의 <b>번지 로그인</b>을 누르고 번지 계정으로 로그인하세요. 로그인하는 동안에는 왼쪽 위에 번지 닉네임이 걸립니다. 로그아웃하거나 번지 인증 기한(최대 90일)이 끝날 때까지 로그인이 유지됩니다.</p>
+    <section><h2>나만의 금고</h2><div><h3>번지 로그인</h3>
+    <p>톱니바퀴의 <b>번지 로그인</b>을 누르고 번지 계정으로 로그인하세요. 로그인하는 동안에는 왼쪽 위 DKV 자리에 번지 닉네임이 걸리고, 로그아웃하면 다시 DKV로 돌아갑니다. 로그아웃하거나 번지 인증 기한(최대 90일)이 끝날 때까지 로그인이 유지됩니다.</p>
     <p>계정 기록에서 완료한 데스티니 2 캠페인에는 <b>✓ 캠페인 완료</b> 표시가 붙고, 첫 화면 첫 장면의 대사가 마지막으로 끝낸 캠페인의 대사로 바뀝니다. 붉은 전쟁, 오시리스의 저주, 전쟁지능, 섀도우킵은 지금 남아 있는 캐릭터의 마지막 임무 완료 기록으로, 나머지는 번지 업적 기록으로 확인합니다. 데스티니 1 캠페인과 시즌은 표시되지 않습니다. 금고는 번지 기록을 읽기만 하고 바꾸지 않습니다.</p></div></section>
   </div>`;
 }
@@ -1580,6 +1578,7 @@ function updates(){
       <div><h3>수호자, 돌아오셨군요</h3>
         <ul>
           <li>설정에서 번지 계정으로 로그인할 수 있습니다. 로그인하면 왼쪽 위에 번지 닉네임이 걸립니다.</li>
+          <li>이름표가 번지 닉네임으로 바뀌어, 설정에서 직접 적던 ‘수호자 이름’ 칸은 없앴습니다.</li>
           <li>계정 기록에서 완료한 데스티니 2 캠페인 카드와 캠페인 첫머리에 ‘✓ 캠페인 완료’ 표시가 붙습니다.</li>
           <li>첫 화면 첫 장면에 진행한 캠페인 수가 표시되고, 마지막으로 끝낸 캠페인의 대사가 흐릅니다.</li>
           <li>로그인은 번지 인증 기한(최대 90일) 동안 유지됩니다. 자세한 기준은 <a href="#guide">이용 안내</a>에 적었습니다.</li>
@@ -2485,12 +2484,9 @@ route();
   top.addEventListener('focusin',()=>set(false));
   resetHeader=hidden=>{acc=0;last=scrollY;set(hidden)};
 })();
-/* 수호자 이름: 설정에서 정한 이름을 상단에 표시 */
-function gdName(){return (store.get('gdName')||'').trim()}
-function renderGd(){const n=guardian?.name||gdName(),b=$('#gd-n');if(!b)return;b.textContent=n||'DKV';b.lang=n?'ko':'en';b.classList.toggle('is-name',!!n);n?b.removeAttribute('aria-label'):b.setAttribute('aria-label','DKV · Destiny Knowledge Vault')}
-(()=>{const inp=$('#gd-name');if(!inp)return;inp.value=gdName();
-  inp.addEventListener('input',()=>{store.set('gdName',inp.value.trim());renderGd()});
-  renderGd();})();
+/* 이름표: 번지 로그인 중이면 닉네임, 아니면 DKV */
+function renderGd(){const n=guardian?.name||'',b=$('#gd-n');if(!b)return;b.textContent=n||'DKV';b.lang=n?'ko':'en';b.classList.toggle('is-name',!!n);n?b.removeAttribute('aria-label'):b.setAttribute('aria-label','DKV · Destiny Knowledge Vault')}
+renderGd();
 
 /* 번지 로그인: 닉네임을 왼쪽 위에, 계정 기록으로 캠페인 완료 표시, 진행도에 따라 첫 화면 대사 */
 var guardian=null;
