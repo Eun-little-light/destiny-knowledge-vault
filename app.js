@@ -154,13 +154,12 @@ const D1_IDS=new Set(['d1','tdb','how','ttk','roi']);
 const isD1Story=s=>D1_IDS.has(s.id)||D1_IDS.has(s.p);
 const eraTag=d1=>h`<span class="era-b ${d1?'d1':'d2'}">${d1?'데스티니 1':'데스티니 2'}</span>`;
 const HERO_QUOTES={
-  hero_intro:[['대변자','빛은 모든 곳에 존재한다. 모든 것 안에도. 막을 수도 있고 가두려 해볼 수도 있겠지. 하지만 빛은 늘 길을 찾아낸다. 그리고 여행자는 자신을 보호할 것이다.','데스티니']],
   d1:[['고스트','수호자… 수호자? 눈을 뜨세요, 수호자!'],['엑소 스트레인저','왜 설명할 시간이 없는지 설명할 시간도 없어.']],
   tdb:[["에리스 몬","우린 복수를 하러 달에 갔습니다. 하지만 복수가 먼저 우릴 찾아왔죠. 오릭스의 아들, 크로타. 그런 적은 처음이었습니다. 결국 저만 남았습니다."]],
   how:[["바릭스","놈들이 널 죽이려 들 거다. 너도 놈들을 죽여라."]],
   ttk:[["오릭스","마침내, 복수를 이루리라!"],["케이드-6","다른 수호자들도 착륙할 수 있게 물질 전송 장치 설치하는 거 잊지 마. 누구나 은신 기술에다 군체 냄새가 풀풀 나는 우주선까지 갖고 있는 건 아니잖아. 행운을 빌어, 수호자."]],
   roi:[["살라딘 경","이 검은 자네 것일세, 젊은 늑대여. 자네로부터 새 세대가 시작되네. 이제 강철 군주의 자리에 오르게."],["살라딘 경","놈들이 감지망을 공격하고 있네. SIVA가 어디 있는지 아는 게 분명해! 수호자, 당장 발사 기지로 가게! 세픽스를 놓치면 몰락자만이 문제가 아닐 걸세!"]],
-  redwar:[["가울","용감한 것이 아니다. 그저 죽음의 공포를 잊었을 뿐. 내가 다시 가르쳐 주마."],["대변자","헌신은 용기를 고취하고 용기는 희생을 불러온다. 희생은 죽음으로 이어진다. 그러니 어디 한번 죽어 봐라."]],
+  redwar:[["가울","용감한 것이 아니다. 그저 죽음의 공포를 잊었을 뿐. 내가 다시 가르쳐 주마."],["대변자","헌신은 용기를 고취하고 용기는 희생을 불러온다. 희생은 죽음으로 이어진다. 그러니 어디 한번 죽어 봐라."],['대변자','빛은 모든 곳에 존재한다. 모든 것 안에도. 막을 수도 있고 가두려 해볼 수도 있겠지. 하지만 빛은 늘 길을 찾아낸다. 그리고 여행자는 자신을 보호할 것이다.']],
   coo:[["오시리스","판옵테스! 덤벼라! 내가 최대한 막을 테니, 놈의 방어를 뚫어!"]],
   warmind:[["라스푸틴","나는 오늘을 기점으로 내 방식대로 인류를 지킨다. 나 라스푸틴은 감지하는 모든 것을 지킨다... 나와 대등한 존재는 없다."],["솔","너는 심연의 끝으로 떨어지리라."]],
   forsaken:[['케이드-6','누나는 잘 있지?'],['수호자','그럴 일 없습니다. 울드렌 소프는 제 겁니다.'],['울드렌 소프','재밌군. 빛과 어둠의 경계가 이리도 흐릿할 줄이야. 너흰 어느 쪽에 서 있는지 아나?']],
@@ -187,8 +186,7 @@ const HERO_QUOTES={
 };
 let heroTm=null,heroQTm=null,heroCtrl=null;
 function heroPool(sl){
-  if(sl.intro&&guardian){const p=progressPool();if(p)return p}
-  const list=HERO_QUOTES[sl.id]||Array.from((STORY.find(s=>s.id===sl.id)?.x||'').matchAll(/^> ([^|\n]+)\|(.+)$/gm),m=>[m[1],m[2]]);
+  const list=HERO_QUOTES[sl.id]||Array.from((STORY.find(s=>s.id===sl.id)?.x||'').matchAll(/^> ([^|\n]+)\|(.+)$/gm),m=>[m[1],m[2].replace(/^\[[^\]]*\]\s*/,'')]);
   return (list&&list.length)?list:[['',sl.t]];
 }
 const heroFrame=()=>h`<section class="hero home-hero" id="home-hero"><img class="hslide" decoding="async" alt=""><img class="hslide" decoding="async" alt="">
@@ -196,7 +194,11 @@ const heroFrame=()=>h`<section class="hero home-hero" id="home-hero"><img class=
       <div class="hero-cap" id="h-cap"></div>
     </div>
   </section>`;
-function startHero(baseSlides){
+// 공식 키 아트가 따로 없는 시즌(무법자 시즌은 포세이큰과 함께 시작)은 대문에서 뺀다
+const HERO_NONE=new Set(['s4']);
+// 카드 그림(img/<id>.jpg)과 별도로 대문에 쓰는 키 아트
+const HERO_ART=new Set('s5 s8 s9 s10 s11 s12 s13 s14 s15 s18 s19 s22 s27 s28 anniv30 itl ep1 ep2 renegades mot'.split(' '));
+function startHero(baseSlides,first){
   clearInterval(heroQTm);
   const host=$('#home-hero');
   const visible=()=>!document.hidden&&host.isConnected&&host.getBoundingClientRect().bottom>0;
@@ -251,19 +253,14 @@ function startHero(baseSlides){
       go(0);run();
     }
   };
-  go(0);run();
+  go(first?Math.max(0,slides.findIndex(s=>s.id===first)):0);run();
 }
 function home(){
   clearInterval(heroTm);clearInterval(heroQTm);
   const vis=STORY.filter(seen),last=STORY.find(s=>s.id==store.get('last')&&seen(s));
   const sagas=[...new Set(vis.map(s=>s.g))];
-  // 출시 순서대로 확장팩·시즌 대표 키아트 + 주요 컷신 키아트까지 풍부하게 구성
-  const baseSlides=[{id:'hero_intro',src:'img/hero_intro.jpg',t:'데스티니 지식 컨텐츠 금고',d1:false,intro:1}];
-  vis.forEach(s=>{
-    baseSlides.push({id:s.id,src:`img/${s.id}.jpg`,t:s.t,d1:isD1Story(s)});
-    const cuts=(PICS[s.id]||[]).slice(0,2);
-    cuts.forEach(([,f])=>baseSlides.push({id:s.id,src:`img/cut/${f}.jpg`,t:s.t,d1:isD1Story(s)}));
-  });
+  // 출시 순서대로 확장팩·시즌의 키 아트를 한 장씩
+  const baseSlides=vis.filter(s=>!HERO_NONE.has(s.id)).map(s=>({id:s.id,src:`img/${HERO_ART.has(s.id)?'hero/':''}${s.id}.jpg`,t:s.t,d1:isD1Story(s)}));
   main.innerHTML=h`${heroFrame()}
   <div class="wrap">
     ${STORY.length?h`<div class="home-bar"><a class="hb-main" href="#s/${(last||STORY[0]).id}"><small>${last?'이어 읽기':'여정 시작하기'}</small><b>${last?last.t:STORY[0].t} →</b></a><a class="hb-sub" href="#veteran">베테랑 기록 열기 →</a></div>`:''}
@@ -272,7 +269,7 @@ function home(){
       return h`<article class="bt-card${campDone(e.id)?' is-done':''}" data-sid="${e.id}"><a class="bt-bg" href="#s/${e.id}">${img(e)}</a><div class="bt-in"><div class="bt-top"><img class="bt-ico" src="${A(tlIco(e.id))}" alt="" onerror="this.remove()">${eraTag(isD1Story(e))}</div><div class="bt-btm"><a class="bt-ttl" href="#s/${e.id}"><small lang="en">${e.en} · ${e.d.slice(0,4)}</small><h3>${e.t}${campMark(e.id)}</h3><p>${e.s}</p></a>${sea.length?h`<div class="bt-seas">${sea.map(s=>h`<a href="#s/${s.id}" data-sid="${s.id}">${s.t.replace(/^(시즌: |에피소드: )/,'')}</a>`)}</div>`:''}</div></div></article>`;
     })}</div>`)}
   </div>`;
-  startHero(baseSlides);
+  startHero(baseSlides,progressFirst());
   // 메인 캠페인 카드·시즌 호버 팝업 미리보기
   const bySid=new Map(vis.map(s=>[s.id,s]));
   let ctip=$('#cp-tip');
@@ -1461,7 +1458,7 @@ function guide(){
     <p>반대로 백과에서 한 인물을 열면 <b>나오는 지식</b>이 책별로 정리되어 있습니다. 대변자가 붉은 전쟁 말고 어느 기록에 또 나오는지 궁금하다면 거기서 바로 그 글로 건너가세요.</p></div></section>
     <section><h2>나만의 금고</h2><div><h3>번지 로그인</h3>
     <p>톱니바퀴의 <b>번지 로그인</b>을 누르고 번지 계정으로 로그인하세요. 로그인하는 동안에는 왼쪽 위 DKV 자리에 번지 닉네임이 걸리고, 로그아웃하면 다시 DKV로 돌아갑니다. 로그아웃하거나 번지 인증 기한(최대 90일)이 끝날 때까지 로그인이 유지됩니다.</p>
-    <p>계정 기록에서 완료한 데스티니 2 캠페인에는 제목 옆에 <b>✓</b> 표시가 붙고, 첫 화면 첫 장면의 대사가 마지막으로 끝낸 캠페인의 대사로 바뀝니다. 붉은 전쟁, 오시리스의 저주, 전쟁지능, 섀도우킵은 지금 남아 있는 캐릭터의 마지막 임무 완료 기록으로, 나머지는 번지 업적 기록으로 확인합니다. 데스티니 1 캠페인과 시즌은 표시되지 않습니다. 금고는 번지 기록을 읽기만 하고 바꾸지 않습니다.</p>
+    <p>계정 기록에서 완료한 데스티니 2 캠페인에는 제목 옆에 <b>✓</b> 표시가 붙고, 첫 화면 대문이 마지막으로 끝낸 캠페인의 키 아트와 대사부터 시작합니다. 붉은 전쟁, 오시리스의 저주, 전쟁지능, 섀도우킵은 지금 남아 있는 캐릭터의 마지막 임무 완료 기록으로, 나머지는 번지 업적 기록으로 확인합니다. 데스티니 1 캠페인과 시즌은 표시되지 않습니다. 금고는 번지 기록을 읽기만 하고 바꾸지 않습니다.</p>
     <p>로그인하는 동안 <a href="#collections">수집품</a>은 계정 기록을 따릅니다. 카드와 배지의 숫자는 소지한 수와 전체 수이고, 소지하지 않은 경이, 무기, 방어구, 시즌 유물, 장비, 문양은 흐리게 보입니다. 배지는 한 직업의 아이템을 모두 모으면 밝아집니다. 데스티니 2 지식도 아직 열지 못한 책과 글의 표시가 흐려지지만, 글은 그대로 읽을 수 있습니다. 데스티니 1 그리모어, 하위직업, 만신전, 한정판 로어북과 백과는 번지 수집 기록에 없어 원래대로 보입니다. 로그아웃하면 모두 밝게 돌아갑니다.</p></div></section>
   </div>`;
 }
@@ -1586,7 +1583,8 @@ function updates(){
           <li>설정에서 번지 계정으로 로그인할 수 있습니다. 로그인하면 왼쪽 위에 번지 닉네임이 걸립니다.</li>
           <li>이름표가 번지 닉네임으로 바뀌어, 설정에서 직접 적던 ‘수호자 이름’ 칸은 없앴습니다.</li>
           <li>계정 기록에서 완료한 데스티니 2 캠페인은 카드와 첫머리의 제목 옆에 ✓ 표시가 붙습니다.</li>
-          <li>첫 화면 첫 장면에는 마지막으로 끝낸 캠페인의 대사가 흐릅니다. 대사 위에 있던 문구는 걷어 냈습니다.</li>
+          <li>첫 화면 대문은 확장팩과 시즌의 키 아트만 한 장씩 돌고, 대사도 그 이야기에 나온 것만 흐릅니다. 로그인하면 마지막으로 끝낸 캠페인의 키 아트부터 시작합니다.</li>
+          <li>대문 대사 위에 있던 문구는 걷어 냈습니다.</li>
           <li>첫 화면과 사건 기록 대문의 그림 높이를 화면 너비에 맞춰 다시 잡았습니다.</li>
           <li>캠페인 대문의 긴 소개를 연표와 같은 한 줄 문구로 바꿨습니다. 긴 소개는 첫 화면 카드에 그대로 있습니다.</li>
           <li>화면 곳곳에 나뉘어 있던 여행자와 궤도 문양을 걷어 내고, 배경에 크게 하나만 두었습니다.</li>
@@ -2531,14 +2529,12 @@ route();
 function renderGd(){const n=guardian?.name||'',b=$('#gd-n');if(!b)return;b.textContent=n||'DKV';b.lang=n?'ko':'en';b.classList.toggle('is-name',!!n);n?b.removeAttribute('aria-label'):b.setAttribute('aria-label','DKV · Destiny Knowledge Vault')}
 renderGd();
 
-/* 번지 로그인: 닉네임을 왼쪽 위에, 계정 기록으로 캠페인 완료 표시, 진행도에 따라 첫 화면 대사 */
+/* 번지 로그인: 닉네임을 왼쪽 위에, 계정 기록으로 캠페인 완료 표시, 진행도에 따라 첫 화면 첫 키 아트 */
 function campDone(id){return guardian?.campaigns?.[id]===true}
 function campMark(id){return campDone(id)?h`<span class="camp-done" role="img" aria-label="캠페인 완료" title="캠페인 완료">✓</span>`:''}
-function progressPool(){
-  const done=CAMP_ORDER.filter(campDone),last=done[done.length-1],st=STORY.find(x=>x.id===last);
-  if(!last)return [['고스트','수호자… 수호자? 눈을 뜨세요, 수호자!']];
-  const list=HERO_QUOTES[last]||Array.from((st?.x||'').matchAll(/^> ([^|\n]+)\|(.+)$/gm),m=>[m[1],m[2]]);
-  return list.length?list:null;
+// 로그인 중이면 마지막으로 끝낸 캠페인의 키 아트부터 보여 준다
+function progressFirst(){
+  return guardian?CAMP_ORDER.filter(campDone).pop():undefined;
 }
 const LOGIN_MSG={setup:'번지 로그인은 아직 준비 중입니다. 조금만 기다려 주세요.',cancel:'번지 로그인을 취소했습니다.',invalid:'로그인 요청이 만료됐습니다. 다시 시도하세요.',client:'번지 앱 설정을 확인해야 합니다.',grant:'인증 코드가 만료됐습니다. 다시 로그인하세요.',upstream:'번지 서버가 응답하지 않습니다. 잠시 후 다시 시도하세요.',redirect:'번지 인증을 완료하지 못했습니다. 다시 로그인하세요.',failed:'번지 인증을 완료하지 못했습니다. 다시 로그인하세요.',service:'번지 서버에 연결하지 못했습니다.',response:'번지 응답을 읽지 못했습니다.',session:'로그인 정보를 저장하지 못했습니다.'};
 function renderAccount(msg){
