@@ -2047,12 +2047,19 @@ main .home-orbit{
 }
 
 /* 번지 로그인 */
-.camp-done{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;font-size:11.5px;font-weight:700;letter-spacing:.02em;color:#10141a;background:#e8d9a0;border:1px solid #f4e6b0}
-.bt-btm .camp-done{margin-bottom:8px}
-.hero .camp-done{margin:10px 0 2px}
+.camp-done{display:inline-grid;place-items:center;width:1.25em;height:1.25em;margin-left:.45em;font-size:.78em;font-weight:800;line-height:1;vertical-align:.08em;color:#10141a;background:#e8d9a0;text-shadow:none}
 .bt-card.is-done{border-color:#e8d9a066}
 .bn-acct{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .bn-acct .bn-name{font-weight:700;color:#fff;margin-right:4px}
 .bn-acct .bn-in{display:inline-block;padding:7px 14px;border:1px solid #ffffff40;background:#e8e6e3;color:#1a1d22;font-size:13px;font-weight:700;text-decoration:none}
 .bn-acct .bn-in:hover{background:#fff}
 .bn-note{color:#e8d9a0!important}
+
+/* 첫 화면 대문: 넓은 화면에서는 한 화면 안에 들어오도록 높이를 줄인다. */
+@media(min-width:861px){
+ .home-hero{--hero-h:min(45vw,max(36vw,100svh - 97px));height:var(--hero-h);min-height:0}
+ .home-hero>.hslide,.home-hero>.hslide[data-cover]:not([data-cover=""]){top:0;height:100%;aspect-ratio:auto;object-fit:cover;object-position:50% 22%}
+ .home-hero>.hslide,.home-hero>.hslide[data-cover]:not([data-cover=""]){mask-image:linear-gradient(#000 84%,transparent)}
+ .home-hero::before{background:linear-gradient(0deg,var(--bg) 0%,#14161966 16%,transparent 44%),radial-gradient(60vw 34vw at 0 62%,#0b1014cc,#0b101480 45%,transparent)}
+ .home-hero>.hslide[data-cover="warmind"]{object-position:50% top}
+}

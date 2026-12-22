@@ -217,8 +217,7 @@ function startHero(baseSlides){
       cap.innerHTML=h`<a href="#cases/${r.slug}"><div class="hc-top"><small>CHRONICLES · ${r.type}</small></div><p class="case-name">${caseName(r)}</p><span>${r.flavor}</span></a>`;
       return;
     }
-    const head=h`<div class="hc-top"><small>${q[2]||sl.t}</small></div>`;
-    cap.innerHTML=q[0]?h`<div>${head}<p>“${q[1]}”</p>${q[0]?h`<span>— ${q[0]}</span>`:''}</div>`:h`<div><p>${sl.t}</p></div>`;
+    cap.innerHTML=q[0]?h`<div><p>“${q[1]}”</p>${q[0]?h`<span>— ${q[0]}</span>`:''}</div>`:h`<div><p>${sl.t}</p></div>`;
   };
   const frames=$$('#home-hero .hslide');
   let front=frames[0].classList.contains('on')?0:1;
@@ -266,7 +265,7 @@ function home(){
     ${STORY.length?h`<div class="home-bar"><a class="hb-main" href="#s/${(last||STORY[0]).id}"><small>${last?'이어 읽기':'여정 시작하기'}</small><b>${last?last.t:STORY[0].t} →</b></a><a class="hb-sub" href="#veteran">베테랑 기록 열기 →</a></div>`:''}
     ${sagas.map(g=>h`<div class="saga"><h2>${g}</h2>${SAGA_DESC[g]?h`<p>${SAGA_DESC[g]}</p>`:''}</div><div class="bt-grid">${vis.filter(s=>s.g==g&&!s.p).map(e=>{
       const sea=vis.filter(s=>s.p==e.id);
-      return h`<article class="bt-card${campDone(e.id)?' is-done':''}" data-sid="${e.id}"><a class="bt-bg" href="#s/${e.id}">${img(e)}</a><div class="bt-in"><div class="bt-top"><img class="bt-ico" src="${A(tlIco(e.id))}" alt="" onerror="this.remove()">${eraTag(isD1Story(e))}</div><div class="bt-btm">${campDone(e.id)?h`<span class="camp-done" title="번지 계정 기록: 캠페인 완료">✓ 캠페인 완료</span>`:''}<a class="bt-ttl" href="#s/${e.id}"><small lang="en">${e.en} · ${e.d.slice(0,4)}</small><h3>${e.t}</h3><p>${e.s}</p></a>${sea.length?h`<div class="bt-seas">${sea.map(s=>h`<a href="#s/${s.id}" data-sid="${s.id}">${s.t.replace(/^(시즌: |에피소드: )/,'')}</a>`)}</div>`:''}</div></div></article>`;
+      return h`<article class="bt-card${campDone(e.id)?' is-done':''}" data-sid="${e.id}"><a class="bt-bg" href="#s/${e.id}">${img(e)}</a><div class="bt-in"><div class="bt-top"><img class="bt-ico" src="${A(tlIco(e.id))}" alt="" onerror="this.remove()">${eraTag(isD1Story(e))}</div><div class="bt-btm"><a class="bt-ttl" href="#s/${e.id}"><small lang="en">${e.en} · ${e.d.slice(0,4)}</small><h3>${e.t}${campMark(e.id)}</h3><p>${e.s}</p></a>${sea.length?h`<div class="bt-seas">${sea.map(s=>h`<a href="#s/${s.id}" data-sid="${s.id}">${s.t.replace(/^(시즌: |에피소드: )/,'')}</a>`)}</div>`:''}</div></div></article>`;
     })}</div>`)}
   </div>`;
   startHero(baseSlides);
@@ -309,7 +308,7 @@ async function read(id){
   const at=location.hash,all=[...ACT1,...await load('acts').catch(()=>[])];
   if(location.hash!=at)return;
   const vis=STORY.filter(seen),i=vis.indexOf(s),near=all.filter(a=>a.s==s.id||!a.d1==s.d>'2017.09'&&(NEAR[s.id]?.includes(a.n)||s.x.includes(`'${a.n}'`)||s.x.includes(`\n## ${a.n}\n`)));
-  main.innerHTML=h`<div class="read"><section class="hero" data-chapter="${s.id}">${img(s,false)}<div class="wrap">${s.p?h`<span class="en" lang="en">${s.en}</span><h1>${s.t}</h1>`:h`<h1 class="ent" lang="en">${s.en}</h1><span class="kt">${s.t}</span>`}${campDone(s.id)?h`<span class="camp-done" title="번지 계정 기록: 캠페인 완료">✓ 캠페인 완료</span>`:''}<p>${s.s}</p></div></section>
+  main.innerHTML=h`<div class="read"><section class="hero" data-chapter="${s.id}">${img(s,false)}<div class="wrap">${s.p?h`<span class="en" lang="en">${s.en}</span><h1>${s.t}</h1>`:h`<h1 class="ent" lang="en">${s.en}</h1><span class="kt">${s.t}${campMark(s.id)}</span>`}<p>${s.s}</p></div></section>
   <div class="wrap cols"><nav class="rail" aria-label="장 목록">${vis.map(x=>h`<a href="#s/${x.id}" class="${x.p?'sub':''}" ${x==s?new Raw('aria-current="page"'):''}>${chapterSymbol(x)}${x.t}</a>`)}</nav>
   <div><article>${rich(s.x,PICS[s.id],STORY_FIGURES[s.id])}${chapterCases(s)}${near.length?h`<section class="near"><h2>이 장에 나오는 활동</h2><div class="agrid">${near.map(act)}</div></section>`:''}${(s.n||[]).map(([k,t,b,l,u])=>h`<aside class="note"><h3>${t}${tag(k)}</h3>${rich(b)}<small>${l?h`근거: ${u?ext(l,u):l}`:''}</small></aside>`)}</article>
   <p class="src">출시 ${s.d} · 줄거리 확인 ${ext('위키백과',s.u||'https://en.wikipedia.org/wiki/Destiny_2')}${s.i?h` · 그림 ${s.i}`:''}${['s5','s8','s17','s18','s20','s6','anniv30','itl','ep3','s27','renegades','s28'].includes(s.id)?' · 대사 출처 국내 플레이 영상 한국어 자막':s.x.includes('\n> ')?' · 대사는 뜻을 살려 옮겼으며 게임 자막과 표현이 다를 수 있습니다':''}</p>
@@ -1456,7 +1455,7 @@ function guide(){
     <p>반대로 백과에서 한 인물을 열면 <b>나오는 지식</b>이 책별로 정리되어 있습니다. 대변자가 붉은 전쟁 말고 어느 기록에 또 나오는지 궁금하다면 거기서 바로 그 글로 건너가세요.</p></div></section>
     <section><h2>나만의 금고</h2><div><h3>번지 로그인</h3>
     <p>톱니바퀴의 <b>번지 로그인</b>을 누르고 번지 계정으로 로그인하세요. 로그인하는 동안에는 왼쪽 위 DKV 자리에 번지 닉네임이 걸리고, 로그아웃하면 다시 DKV로 돌아갑니다. 로그아웃하거나 번지 인증 기한(최대 90일)이 끝날 때까지 로그인이 유지됩니다.</p>
-    <p>계정 기록에서 완료한 데스티니 2 캠페인에는 <b>✓ 캠페인 완료</b> 표시가 붙고, 첫 화면 첫 장면의 대사가 마지막으로 끝낸 캠페인의 대사로 바뀝니다. 붉은 전쟁, 오시리스의 저주, 전쟁지능, 섀도우킵은 지금 남아 있는 캐릭터의 마지막 임무 완료 기록으로, 나머지는 번지 업적 기록으로 확인합니다. 데스티니 1 캠페인과 시즌은 표시되지 않습니다. 금고는 번지 기록을 읽기만 하고 바꾸지 않습니다.</p></div></section>
+    <p>계정 기록에서 완료한 데스티니 2 캠페인에는 제목 옆에 <b>✓</b> 표시가 붙고, 첫 화면 첫 장면의 대사가 마지막으로 끝낸 캠페인의 대사로 바뀝니다. 붉은 전쟁, 오시리스의 저주, 전쟁지능, 섀도우킵은 지금 남아 있는 캐릭터의 마지막 임무 완료 기록으로, 나머지는 번지 업적 기록으로 확인합니다. 데스티니 1 캠페인과 시즌은 표시되지 않습니다. 금고는 번지 기록을 읽기만 하고 바꾸지 않습니다.</p></div></section>
   </div>`;
 }
 function updates(){
@@ -1579,8 +1578,10 @@ function updates(){
         <ul>
           <li>설정에서 번지 계정으로 로그인할 수 있습니다. 로그인하면 왼쪽 위에 번지 닉네임이 걸립니다.</li>
           <li>이름표가 번지 닉네임으로 바뀌어, 설정에서 직접 적던 ‘수호자 이름’ 칸은 없앴습니다.</li>
-          <li>계정 기록에서 완료한 데스티니 2 캠페인 카드와 캠페인 첫머리에 ‘✓ 캠페인 완료’ 표시가 붙습니다.</li>
-          <li>첫 화면 첫 장면에 진행한 캠페인 수가 표시되고, 마지막으로 끝낸 캠페인의 대사가 흐릅니다.</li>
+          <li>계정 기록에서 완료한 데스티니 2 캠페인은 카드와 첫머리의 제목 옆에 ✓ 표시가 붙습니다.</li>
+          <li>첫 화면 첫 장면에는 마지막으로 끝낸 캠페인의 대사가 흐릅니다. 대사 위에 있던 문구는 걷어 냈습니다.</li>
+          <li>첫 화면 그림의 높이를 줄여 스크롤하지 않아도 한눈에 들어옵니다.</li>
+          <li>다시 방문하면 지난번 닉네임과 완료 표시가 먼저 뜨고, 번지 기록은 뒤이어 새로 불러옵니다.</li>
           <li>로그인은 번지 인증 기한(최대 90일) 동안 유지됩니다. 자세한 기준은 <a href="#guide">이용 안내</a>에 적었습니다.</li>
         </ul>
       </div>
@@ -2492,12 +2493,12 @@ renderGd();
 var guardian=null;
 const CAMP_ORDER=['redwar','coo','warmind','forsaken','shadowkeep','beyond','witchqueen','lightfall','finalshape','edge','renegades'];
 function campDone(id){return guardian?.campaigns?.[id]===true}
+const campMark=id=>campDone(id)?h`<span class="camp-done" role="img" aria-label="캠페인 완료" title="캠페인 완료">✓</span>`:'';
 function progressPool(){
   const done=CAMP_ORDER.filter(campDone),last=done[done.length-1],st=STORY.find(x=>x.id===last);
-  const head=guardian.name+' · 캠페인 '+done.length+' / '+CAMP_ORDER.length+' 완료';
-  if(!last)return [['고스트','수호자… 수호자? 눈을 뜨세요, 수호자!',head]];
+  if(!last)return [['고스트','수호자… 수호자? 눈을 뜨세요, 수호자!']];
   const list=HERO_QUOTES[last]||Array.from((st?.x||'').matchAll(/^> ([^|\n]+)\|(.+)$/gm),m=>[m[1],m[2]]);
-  return list.length?list.map(q=>[q[0],q[1],head+' · 최근: '+(st?.t||'')]):null;
+  return list.length?list:null;
 }
 const LOGIN_MSG={setup:'번지 로그인은 아직 준비 중입니다. 조금만 기다려 주세요.',cancel:'번지 로그인을 취소했습니다.',invalid:'로그인 요청이 만료됐습니다. 다시 시도하세요.',client:'번지 앱 설정을 확인해야 합니다.',grant:'인증 코드가 만료됐습니다. 다시 로그인하세요.',upstream:'번지 서버가 응답하지 않습니다. 잠시 후 다시 시도하세요.',redirect:'번지 인증을 완료하지 못했습니다. 다시 로그인하세요.',failed:'번지 인증을 완료하지 못했습니다. 다시 로그인하세요.',service:'번지 서버에 연결하지 못했습니다.',response:'번지 응답을 읽지 못했습니다.',session:'로그인 정보를 저장하지 못했습니다.'};
 function renderAccount(msg){
@@ -2507,27 +2508,50 @@ function renderAccount(msg){
   if(guardian){
     box.innerHTML=h`<span class="bn-name">${guardian.name}</span><button type="button" id="bn-ref">새로고침</button><button type="button" id="bn-out">로그아웃</button>`;
     $('#bn-ref').onclick=()=>loadGuardian(true);
-    $('#bn-out').onclick=async()=>{try{await fetch('/auth/logout',{method:'POST'})}catch{}guardian=null;afterGuardian('로그아웃했습니다.')};
+    $('#bn-out').onclick=async()=>{try{await fetch('/auth/logout',{method:'POST'})}catch{}setGuardian(null);await afterGuardian('로그아웃했습니다.')};
   }else box.innerHTML=online?h`<a class="bn-in" href="/auth/login">번지 로그인</a>`:h`<small>웹 주소로 열었을 때만 쓸 수 있습니다</small>`;
   if(note)note.textContent=msg||'';
 }
-function afterGuardian(msg){
-  renderGd();renderAccount(msg);
-  const k=decodeURIComponent(location.hash.slice(1)).split('/')[0];
-  if(!k||k==='home'||k==='s')route();
+// 번지 응답이 몇 초 걸려서, 지난번 닉네임과 완료 기록을 이 기기에 두고 먼저 보여 준다
+function setGuardian(data){
+  guardian=data;
+  try{data?localStorage.setItem('bnGuardian',JSON.stringify({name:data.name,campaigns:data.campaigns})):localStorage.removeItem('bnGuardian')}catch{}
+}
+const guardianKey=g=>g?JSON.stringify([g.name,CAMP_ORDER.map(id=>g.campaigns?.[id]===true)]):'';
+// 읽던 위치를 지키면서 화면을 다시 그린다
+async function afterGuardian(msg){
+  renderGd();
+  const k=decodeURIComponent(location.hash.slice(1)).split('/')[0],open=setdlg?.open;
+  if(!k||k==='home'||k==='s'){
+    const y=scrollY,hash=location.hash;
+    await route();
+    if(location.hash===hash)scrollTo(0,y);
+    if(open&&setdlg&&!setdlg.open)setdlg.showModal();
+  }
+  renderAccount(msg);
 }
 async function loadGuardian(again){
   if(!/^https?:$/.test(location.protocol)){renderAccount();return}
+  const q=again?null:new URLSearchParams(location.search).get('login');
+  if(q)history.replaceState(null,'',location.pathname+location.hash);
+  const before=guardianKey(guardian);
   let msg='';
+  if(q==='ok'){$('#gd-n').textContent='불러오는 중…';$('#gd-n').lang='ko';$('#gd-n').classList.add('is-name')}
+  if(q==='ok'||again)renderAccount('번지 기록을 불러오는 중입니다…');
   try{
     const res=await fetch('/api/guardian',{cache:'no-store'});
     const data=await res.json().catch(()=>({}));
-    if(data.signedIn){guardian=data;if(again)msg='번지 기록을 다시 불러왔습니다.'}
-    else{guardian=null;if(data.error==='expired')msg='로그인이 만료됐습니다. 다시 로그인하세요.';else if(data.error==='setup')msg='번지 로그인 준비 중입니다.';else if(data.error)msg='번지 기록을 불러오지 못했습니다. 잠시 후 새로고침하세요.'}
-  }catch{guardian=null}
-  const q=new URLSearchParams(location.search).get('login');
-  if(q){msg=LOGIN_MSG[q]||LOGIN_MSG.failed;history.replaceState(null,'',location.pathname+location.hash)}
-  if(guardian||again)afterGuardian(msg);else renderAccount(msg);
-  if(q&&setdlg&&!setdlg.open)setdlg.showModal();
+    if(data.signedIn){setGuardian(data);if(again)msg='번지 기록을 다시 불러왔습니다.'}
+    else if(data.error==='expired'){setGuardian(null);msg='로그인이 만료됐습니다. 다시 로그인하세요.'}
+    else if(data.error==='setup'){setGuardian(null);msg='번지 로그인 준비 중입니다.'}
+    else if(data.error)msg='번지 기록을 불러오지 못했습니다. 잠시 후 새로고침하세요.';
+    else{setGuardian(null);if(q==='ok')msg='로그인하지 못했습니다. 다시 로그인하세요.'}
+  }catch{msg='번지 기록을 불러오지 못했습니다. 잠시 후 새로고침하세요.'}
+  const failed=q&&q!=='ok';
+  if(failed)msg=LOGIN_MSG[q]||LOGIN_MSG.failed;
+  if(guardianKey(guardian)!==before)await afterGuardian(msg);
+  else{renderGd();renderAccount(msg)}
+  if((failed||(q==='ok'&&!guardian))&&setdlg&&!setdlg.open)setdlg.showModal();
 }
+try{const g=JSON.parse(localStorage.getItem('bnGuardian')||'null');if(g?.name&&/^https?:$/.test(location.protocol)){guardian=g;afterGuardian()}}catch{}
 loadGuardian();

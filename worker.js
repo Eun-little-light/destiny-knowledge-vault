@@ -93,7 +93,7 @@ async function callback(req,url,env){
     const data=response.ok&&session(result)
     if(!data)return fail('failed')
     stage='session'
-    return reply('/#home',303,[clearState,await seal(env,url.origin,data)])
+    return reply('/?login=ok#home',303,[clearState,await seal(env,url.origin,data)])
   }catch{return fail(stage)}
 }
 const recordDone=e=>Number.isInteger(e?.state)&&(!!(e.state&1)||!(e.state&(4|8|16|32)))
