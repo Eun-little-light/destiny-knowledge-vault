@@ -1457,7 +1457,7 @@ function guide(){
     <p>지식을 읽다가 낯선 이름이 보이면 본문 아래의 <b>백과</b> 표시를 누르세요. 그 글에 나오는 인물과 세력, 장소의 기록이 열립니다.</p>
     <p>반대로 백과에서 한 인물을 열면 <b>나오는 지식</b>이 책별로 정리되어 있습니다. 대변자가 붉은 전쟁 말고 어느 기록에 또 나오는지 궁금하다면 거기서 바로 그 글로 건너가세요.</p></div></section>
     <section><h2>나만의 금고</h2><div><h3>번지 로그인</h3>
-    <p>톱니바퀴의 <b>번지 로그인</b>을 누르고 번지 계정으로 로그인하세요. 로그인하는 동안에는 왼쪽 위 DKV 자리에 번지 닉네임이 걸리고, 로그아웃하면 다시 DKV로 돌아갑니다. 문양은 가장 최근에 플레이한 캐릭터가 장착한 것이 걸립니다. 다른 문양을 차례로 보고 싶으면 톱니바퀴의 <b>상단 문양 순환</b>을 켜세요. 로그아웃하거나 번지 인증 기한(최대 90일)이 끝날 때까지 로그인이 유지됩니다.</p>
+    <p>톱니바퀴의 <b>번지 로그인</b>을 누르고 번지 계정으로 로그인하세요. 로그인하는 동안에는 왼쪽 위 DKV 자리에 번지 닉네임이 걸리고, 로그아웃하면 다시 DKV로 돌아갑니다. 문양은 가장 최근에 플레이한 캐릭터가 장착한 것부터 걸리고, 이어서 다른 문양으로 순환합니다. 장착한 문양만 걸어 두고 싶으면 톱니바퀴의 <b>상단 문양 순환</b>을 끄고 새로고침하세요. 로그아웃하거나 번지 인증 기한(최대 90일)이 끝날 때까지 로그인이 유지됩니다.</p>
     <p>계정 기록에서 완료한 데스티니 2 캠페인에는 제목 옆에 <b>✓</b> 표시가 붙고, 첫 화면 대문이 마지막으로 끝낸 캠페인의 키 아트와 대사부터 시작합니다. 붉은 전쟁, 오시리스의 저주, 전쟁지능, 섀도우킵은 지금 남아 있는 캐릭터의 마지막 임무 완료 기록으로, 나머지는 번지 업적 기록으로 확인합니다. 데스티니 1 캠페인과 시즌은 표시되지 않습니다. 금고는 번지 기록을 읽기만 하고 바꾸지 않습니다.</p>
     <p>로그인하는 동안 <a href="#collections">수집품</a>은 계정 기록을 따릅니다. 카드와 배지의 숫자는 소지한 수와 전체 수이고, 소지하지 않은 경이, 무기, 방어구, 시즌 유물, 장비, 문양은 흐리게 보입니다. 배지는 한 직업의 아이템을 모두 모으면 밝아집니다. 데스티니 2 지식도 아직 열지 못한 책과 글의 표시가 흐려지지만, 글은 그대로 읽을 수 있습니다. 데스티니 1 그리모어, 하위직업, 만신전, 한정판 로어북과 백과는 번지 수집 기록에 없어 원래대로 보입니다. 로그아웃하면 모두 밝게 돌아갑니다.</p></div></section>
   </div>`;
@@ -1582,7 +1582,7 @@ function updates(){
         <ul>
           <li>설정에서 번지 계정으로 로그인할 수 있습니다. 로그인하면 왼쪽 위에 번지 닉네임이 걸립니다.</li>
           <li>이름표가 번지 닉네임으로 바뀌어, 설정에서 직접 적던 ‘수호자 이름’ 칸은 없앴습니다.</li>
-          <li>상단 이름표를 게임 속 메뉴의 비율로 키웠습니다. 문양은 테두리 없이 크게 놓이고, 로그인하면 게임에서 장착한 문양과 배경이 걸립니다.</li>
+          <li>상단 이름표를 게임 속 메뉴의 비율로 키웠습니다. 문양은 테두리 없이 크게 놓이고, 로그인하면 게임에서 장착한 문양과 배경부터 걸리고 다른 문양으로 순환합니다.</li>
           <li>계정 기록에서 완료한 데스티니 2 캠페인은 카드와 첫머리의 제목 옆에 ✓ 표시가 붙습니다.</li>
           <li>첫 화면 대문은 확장팩과 시즌의 키 아트만 한 장씩 돌고, 대사도 그 이야기에 나온 것만 흐릅니다. 로그인하면 마지막으로 끝낸 캠페인의 키 아트부터 시작합니다.</li>
           <li>대문 대사 위에 있던 문구는 걷어 냈습니다.</li>
@@ -1953,14 +1953,13 @@ $('#top-find')?.addEventListener('click',ask);
     if(crEl)crEl.innerHTML=crest?`<img src="${A(B+crest)}" alt="" onerror="this.remove()">`:'';
     if(nmEl)nmEl.textContent=name;
   };
-  // 로그인하면 게임에서 장착한 문양을 인게임 이름표처럼 걸어 둔다. 순환은 직접 켰을 때만 한다
+  // 로그인하면 게임에서 장착한 문양을 먼저 걸고, 자동 순환은 설정대로 이어 간다
   embMine=e=>{
     if((e?.[1]||'')===(mine?.[1]||''))return;
     mine=e||null;
     if(mine)paint(mine);
     else if(order.length)show(idx);
-    auto=mine?store.get('embAutoMe')=='1':store.get('embAuto')!='0';
-    syncBtn();start();
+    start();
   };
   const list=await load('emblems').catch(()=>[]);
   if(!list.length)return;
@@ -1972,7 +1971,7 @@ $('#top-find')?.addEventListener('click',ask);
     paint(order[idx]);
   }
   function start(){clearInterval(tm);if(auto&&order.length)tm=setInterval(()=>!document.hidden&&!document.body.classList.contains('hdr-off')&&show(idx+1),10000)}
-  $('#emb-tog')?.addEventListener('click',()=>{auto=!auto;store.set(mine?'embAutoMe':'embAuto',auto?'1':'0');if(mine&&!auto)paint(mine);syncBtn();start()});
+  $('#emb-tog')?.addEventListener('click',()=>{auto=!auto;store.set('embAuto',auto?'1':'0');syncBtn();start()});
   $('#emb-next')?.addEventListener('click',()=>{show(idx+1);start()});
   el.onmouseenter=()=>clearInterval(tm);
   el.onmouseleave=start;
