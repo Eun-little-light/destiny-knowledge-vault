@@ -2681,11 +2681,10 @@ async function loadOwn(data){
   for(let n=0;n<3;n++){
     if(n)await new Promise(r=>setTimeout(r,2500*n));
     try{
-      const res=await fetch('/api/collection?m='+data.member,{cache:'no-store'}),d=await res.json();
+      const own=await (await import('./account.js')).loadOwnership(data.member);
       if(guardian!==data)return false;
-      if(d.own){const before=ownKey();setOwn({...d.own,lore:data.lore||''});if(ownKey()!==before)await redrawOwn();return true}
-      if(res.status===401||d.signedIn===false)return false;
-    }catch{}
+      if(own){const before=ownKey();setOwn({...own,lore:data.lore||''});if(ownKey()!==before)await redrawOwn();return true}
+    }catch(e){if(e.message==='expired')return false}
   }
   return false;
 }
@@ -2698,8 +2697,9 @@ async function loadGuardian(again){
   if(q==='ok'){$('#gd-n').textContent='불러오는 중…';$('#gd-n').lang='ko';$('#gd-n').classList.add('is-name')}
   if(q==='ok'||again)renderAccount('번지 기록을 불러오는 중입니다…');
   try{
-    const res=await fetch('/api/guardian',{cache:'no-store'});
-    const data=await res.json().catch(()=>({}));
+    const res=await fetch('/api/me',{cache:'no-store'});
+    let data=await res.json().catch(()=>({}));
+    if(data.signedIn)data=await import('./account.js').then(x=>x.loadAccount(data)).catch(e=>({error:e.message==='expired'?'expired':'bungie'}));
     if(data.signedIn){setGuardian(data);if(again)msg='번지 기록을 다시 불러왔습니다.'}
     else if(data.error==='expired'){setGuardian(null);msg='로그인이 만료됐습니다. 다시 로그인하세요.'}
     else if(data.error==='setup'){setGuardian(null);msg='번지 로그인 준비 중입니다.'}

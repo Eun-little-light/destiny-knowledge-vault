@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {LORE} from './lore-records.mjs'
-import worker,{campaignState,ownership,openedLore,CAMPAIGNS} from './worker.js'
+import {LORE} from './lore-records.js'
+import worker from './worker.js'
+import {campaignState,ownership,openedLore,CAMPAIGNS,loadAccount,loadOwnership} from './account.js'
 const origin='https://vault.example.workers.dev'
 const env={BUNGIE_CLIENT_SECRET:crypto.randomUUID(),BUNGIE_API_KEY:crypto.randomUUID(),BUNGIE_CLIENT_ID:'12345'}
 const send=(path,cookie='',method='GET',from=origin)=>worker.fetch(new Request(origin+path,{headers:{Cookie:cookie,Origin:from},method}),env)
@@ -41,20 +42,27 @@ test('login, refresh and guardian',async t=>{
  const cb=await send('/auth/callback?code=x&state='+state,flow)
  const ses=cb.headers.getSetCookie().find(x=>x.startsWith('__Host-guardian='))
  assert.match(ses,/Max-Age=77759\d\d/)
- const res=await send('/api/guardian',ses.split(';')[0]);const d=await res.json()
- assert.equal(d.name,'판옵');assert.equal(d.campaigns.forsaken,true);assert.equal(d.campaigns.coo,true);assert.equal(d.campaigns.redwar,false)
+ const res=await send('/api/me',ses.split(';')[0]);const me=await res.json()
+ assert.equal(me.name,'판옵');assert.equal(me.member,'3.42');assert.equal(me.campaigns,undefined)
  assert.deepEqual(grants,['authorization_code','refresh_token'])
- assert.equal(d.member,'3.42')
- assert.deepEqual(d.emblem,['문양','/common/a.jpg','/common/b.png','rgb(1,2,3)'])
- assert.equal((await send('/api/collection?m=x',res.headers.getSetCookie()[0].split(';')[0])).status,400)
- assert.equal((await (await send('/api/collection?m=3.42',res.headers.getSetCookie()[0].split(';')[0])).json()).own,null)
  assert.ok(res.headers.getSetCookie().some(x=>x.startsWith('__Host-guardian=')))
- assert.equal((await (await send('/api/guardian',ses.split(';')[0]+'x')).json()).signedIn,false)
+ // 브라우저 쪽 정리: 같은 출처 주소는 Worker로, 나머지는 번지 모의 응답으로 보낸다
+ const jar=res.headers.getSetCookie()[0].split(';')[0],bungie=globalThis.fetch,asked=[]
+ globalThis.fetch=(u,o)=>String(u).startsWith('/')?(asked.push(u.split('?')[0]),send(u,jar)):bungie(u,o)
+ let d,own;try{d=await loadAccount(me);own=await loadOwnership(me.member)}finally{globalThis.fetch=bungie}
+ assert.equal(d.name,'판옵');assert.equal(d.campaigns.forsaken,true);assert.equal(d.campaigns.coo,true);assert.equal(d.campaigns.redwar,false)
+ assert.deepEqual(d.emblem,['문양','/common/a.jpg','/common/b.png','rgb(1,2,3)'])
+ assert.equal(own,null)
+ assert.deepEqual(asked.sort(),['/api/activities','/api/activities','/api/collection','/api/emblem','/api/records'])
+ for(const bad of ['/api/collection?m=x','/api/records','/api/activities?m=3.42&c=7/..','/api/emblem?h=1/2'])assert.equal((await send(bad,jar)).status,400,bad)
+ assert.equal((await send('/api/records?m=3.42','')).status,200)
+ assert.equal((await (await send('/api/records?m=3.42','')).json()).signedIn,false)
+ assert.equal((await (await send('/api/me',ses.split(';')[0]+'x')).json()).signedIn,false)
  assert.equal((await send('/auth/logout','','POST','https://evil.example')).status,403)
 })
 test('missing settings send login back to the site',async()=>{
  const bare=path=>worker.fetch(new Request(origin+path),{})
  const login=await bare('/auth/login')
  assert.equal(login.status,303);assert.equal(login.headers.get('location'),'/?login=setup#home')
- assert.equal((await bare('/api/guardian')).status,503)
+ assert.equal((await bare('/api/me')).status,503)
 })
