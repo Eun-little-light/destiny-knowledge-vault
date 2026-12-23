@@ -135,6 +135,11 @@ export function openedLore(records){
     for(const [h,r] of Object.entries(s?.records||{}))if(LORE.has(h)&&recordDone(r))lore.add(Number(h))
   return join([...lore])
 }
+// [이름, 배너, 문양, 배경색]: data/emblems.js와 같은 순서
+export function emblemOf(item){
+  const path=p=>/^\/[\w/.-]+$/.test(p||'')?p:'',banner=path(item?.secondarySpecial),c=item?.backgroundColor||{}
+  return banner?[item.displayProperties?.name||'',banner,path(item.secondaryOverlay),`rgb(${[c.red,c.green,c.blue].map(n=>Number(n)||0)})`]:null
+}
 async function guardian(req,url,env,collection=false){
   let data=await unseal(env,url.origin,read(req,'guardian'))
   if(!data)return reply({signedIn:false},200,[clear])
@@ -170,8 +175,11 @@ async function guardian(req,url,env,collection=false){
     const preferred=url.searchParams.get('platform')
     const current=profiles.find(m=>String(m.membershipType)===preferred)||profiles.find(m=>m.membershipId===user.primaryMembershipId)||profiles[0]
     const base='Destiny2/'+current.membershipType+'/Profile/'+current.membershipId+'/'
-    const records=await get(base+'?components=100,900')
+    const records=await get(base+'?components=100,200,900')
     const ids=(records.profile?.data?.characterIds||[]).filter(x=>/^\d+$/.test(x))
+    // 가장 최근에 플레이한 캐릭터가 장착한 문양. 못 받아도 로그인은 그대로 진행한다
+    const recent=Object.values(records.characters?.data||{}).sort((a,b)=>String(b.dateLastPlayed).localeCompare(String(a.dateLastPlayed)))[0]
+    const emblemJob=/^\d+$/.test(recent?.emblemHash)?get('Destiny2/Manifest/DestinyInventoryItemDefinition/'+recent.emblemHash+'/?lc=ko').then(emblemOf).catch(()=>null):null
     let activities=new Map()
     try{
       const lists=await Promise.all(ids.map(c=>get('Destiny2/'+current.membershipType+'/Account/'+current.membershipId+'/Character/'+c+'/Stats/AggregateActivityStats/')))
@@ -180,7 +188,7 @@ async function guardian(req,url,env,collection=false){
         activities.set(a.activityHash,(activities.get(a.activityHash)||0)+n)
       }
     }catch(e){if(e.message==='expired')throw e;activities=null}
-    return reply({signedIn:true,name:current.bungieGlobalDisplayName||current.displayName||'수호자',platform:current.membershipType,platforms:profiles.map(m=>m.membershipType),campaigns:campaignState(records,activities),member:current.membershipType+'.'+current.membershipId,lore:openedLore(records)},200,cookies)
+    return reply({signedIn:true,name:current.bungieGlobalDisplayName||current.displayName||'수호자',platform:current.membershipType,platforms:profiles.map(m=>m.membershipType),campaigns:campaignState(records,activities),member:current.membershipType+'.'+current.membershipId,lore:openedLore(records),emblem:await emblemJob},200,cookies)
   }catch(e){
     if(e.message==='expired')return reply({error:'expired'},401,[clear])
     return reply({error:'bungie'},502,cookies)

@@ -32,8 +32,9 @@ test('login, refresh and guardian',async t=>{
    return Response.json({access_token:access,expires_in:grants.length===1?1:3600,refresh_token:'r1',refresh_expires_in:7776000})}
   if(init.headers.Authorization!=='Bearer '+access)return new Response('',{status:401})
   let R
-  if(url.includes('/User/'))R={destinyMemberships:[{membershipId:'42',membershipType:3,bungieGlobalDisplayName:'판옵'}]}
-  else if(url.includes('/Profile/'))R={profile:{data:{characterIds:['7','8']}},profileRecords:{data:{records:{3003120420:{state:0}}}}}
+  if(url.includes('/DestinyInventoryItemDefinition/'))R=url.includes('/22/')?{displayProperties:{name:'문양'},secondarySpecial:'/common/a.jpg',secondaryOverlay:'/common/b.png',backgroundColor:{red:1,green:2,blue:3}}:{}
+  else if(url.includes('/User/'))R={destinyMemberships:[{membershipId:'42',membershipType:3,bungieGlobalDisplayName:'판옵'}]}
+  else if(url.includes('/Profile/'))R={profile:{data:{characterIds:['7','8']}},characters:{data:{7:{dateLastPlayed:'2026-12-01T00:00:00Z',emblemHash:11},8:{dateLastPlayed:'2026-12-20T00:00:00Z',emblemHash:22}}},profileRecords:{data:{records:{3003120420:{state:0}}}}}
   else R={activities:url.includes('/7/')?[{activityHash:2276204547,values:{activityCompletions:{basic:{value:1}}}}]:[]}
   return Response.json({ErrorCode:1,Response:R})
  })
@@ -44,6 +45,7 @@ test('login, refresh and guardian',async t=>{
  assert.equal(d.name,'판옵');assert.equal(d.campaigns.forsaken,true);assert.equal(d.campaigns.coo,true);assert.equal(d.campaigns.redwar,false)
  assert.deepEqual(grants,['authorization_code','refresh_token'])
  assert.equal(d.member,'3.42')
+ assert.deepEqual(d.emblem,['문양','/common/a.jpg','/common/b.png','rgb(1,2,3)'])
  assert.equal((await send('/api/collection?m=x',res.headers.getSetCookie()[0].split(';')[0])).status,400)
  assert.equal((await (await send('/api/collection?m=3.42',res.headers.getSetCookie()[0].split(';')[0])).json()).own,null)
  assert.ok(res.headers.getSetCookie().some(x=>x.startsWith('__Host-guardian=')))
