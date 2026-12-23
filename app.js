@@ -2124,7 +2124,7 @@ function chronoD2(){
         const r=el.getBoundingClientRect(),f=fr.getBoundingClientRect(),pw=pop.offsetWidth||380,ph=pop.offsetHeight||300;
         const rx=r.right-f.left+16,lx=r.left-f.left-pw-16;
         const x=rx+pw<=f.width-8?rx:Math.max(8,lx);
-        const y=Math.max(8,Math.min(r.top-f.top+r.height/2-ph/2,f.height-ph-8));
+        const y=Math.max(8,Math.min(r.top-f.top+r.height/2-ph/2,f.height-ph-8-($('#foot')?.offsetHeight||0)));
         pop.style.left=x+'px';pop.style.top=y+'px';pop.style.bottom='';
         pop.classList.add('on');
       });
