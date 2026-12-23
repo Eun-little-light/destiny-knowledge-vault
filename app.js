@@ -1449,7 +1449,7 @@ function guide(){
     <p><a href="#acts">활동</a>에서 함께 싸운 전장을, <a href="#chrono">연표</a>에서 사건의 순서를 확인하세요. <a href="#veteran">베테랑</a>에는 오랜 여정의 회상과 베테랑 수호자에게만 들리는 대사가 남아 있습니다.</p>
     <p><a href="#lore">지식</a>에서 지식 기록을 읽고, <a href="#codex">백과</a>에서 낯선 이름을 찾아보세요. <a href="#collections">수집품</a>에서는 아이템을 선택해 상세 정보를 볼 수 있습니다.</p></div>
     <div><h3>빛과 어둠의 대서사시</h3>
-    <p><a href="#chrono">연표</a>는 게임 속 화면처럼 확장팩과 시즌을 시간 순서로 펼쳐 놓았습니다. 양옆의 화살표나 아래 막대, 방향키 <kbd>←</kbd> <kbd>→</kbd>로 쪽을 넘기세요. 확장팩이나 시즌 문양에 마우스를 올리면 설명 창이 열리고, 선택하면 그 이야기가 열립니다.</p></div>
+    <p><a href="#chrono">연표</a>는 게임 속 화면처럼 확장팩과 시즌을 시간 순서로 펼쳐 놓았습니다. 양옆의 화살표나 아래 막대, 방향키 <kbd>←</kbd> <kbd>→</kbd>로 쪽을 넘기세요. 휴대폰과 세로로 든 태블릿에서는 같은 연표를 좌우로 밀어서 봅니다. 확장팩이나 시즌 문양에 마우스를 올리면 설명 창이 열리고, 선택하면 그 이야기가 열립니다.</p></div>
     <div><h3>수집품 둘러보기</h3>
     <p><a href="#collections">수집품</a> 왼쪽의 아이템 카드(경이, 무기, 방어구, 시즌 유물, 장비, 문양)를 선택하면 게임 속 수집품 화면이 열립니다. 위쪽 문양 버튼으로 큰 분류를, 왼쪽 목록으로 세부 분류를 고르고, 오른쪽 화살표로 쪽을 넘기세요. 이 화면에서는 <kbd>W</kbd> <kbd>S</kbd>로 왼쪽 분류를 위아래로, <kbd>A</kbd> <kbd>D</kbd>로 쪽을 넘깁니다. 아이템에 마우스를 올리면 미리보기 창이 열립니다. 방어구는 세트별로 묶여 있습니다. 아이템을 선택하면 상세 정보가 열리고, <kbd>Esc</kbd>나 오른쪽 아래의 닫기를 누르면 수집품으로 돌아갑니다.</p>
     <p>지식과 백과도 같은 화면으로 열립니다. 지식은 위쪽 버튼으로 데스티니 2 지식, 데스티니 1 그리모어, 하위직업, 만신전, 한정판 로어북을 고르고, 백과는 시대를 고른 뒤 왼쪽에서 진영을 고르세요.</p>
@@ -1582,6 +1582,7 @@ function updates(){
       <h2 id="patch-control">인게임 조작 · <time datetime="2026-12-23">2026.12.23</time></h2>
       <div>
         <ul>
+          <li>휴대폰과 세로로 든 태블릿의 연표를 PC와 같은 모습으로 바꿨습니다. 세로로 쌓지 않고, 좌우로 밀어 처음부터 끝까지 이어서 볼 수 있습니다.</li>
           <li>모든 화면에서 <kbd>Esc</kbd>를 누르면 뒤로 돌아갑니다. 첫 화면에서는 설정이 열립니다.</li>
           <li>게임처럼 화면 아래에 조작 키를 표시합니다. 화면마다 쓸 수 있는 키가 바뀌고, 누르면 그대로 작동합니다. 목록과 지식, 연표에 따로 있던 키 표시는 이 자리로 모았습니다.</li>
           <li>칸을 고르면 게임 속 흰 겹테두리가 둘리고, 누르는 순간 밝아집니다. 정보 창은 살짝 미끄러지며 떠오릅니다.</li>
@@ -2075,7 +2076,42 @@ function chronoD2(){
   const total=pages.length,visit=currentVisit,cur=STORY.filter(s=>!s.p&&seen(s)).at(-1)?.id;
   let pg=Math.min(visit.tlgPage??total-1,total-1);
   const canMove=step=>pg+step>=0&&pg+step<total;
-  const move=step=>{if(!canMove(step)||!step)return;pg+=step;visit.tlgPage=pg;draw()};
+  // 폰과 세로로 든 태블릿: PC와 같은 쪽을 옆으로 이어 붙이고 좌우로 밀어서 본다
+  const slideMq=matchMedia('(max-width:860px),(pointer:coarse) and (orientation:portrait),(pointer:coarse) and (max-height:500px)');
+  const move=step=>{if(!canMove(step)||!step)return;if(slideMq.matches)return slideTo(pg+step,true);pg+=step;visit.tlgPage=pg;draw()};
+  const bgOf=P=>P.n.find(n=>n[1]!='dlc')?.[0]||P.n[0][0];
+  function slideTo(i,smooth){
+    const tr=$('#tlg .tlg-slide'),p=tr?.children[i];if(!p)return;
+    tr.scrollTo({left:p.offsetLeft,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});
+  }
+  function drawSlide(){
+    main.innerHTML=h`<div class="tlg slide" id="tlg" style="--tlbg:url('${A(`img/${bgOf(pages[pg])}.jpg`)}')">
+      <div class="tlg-frame">
+        <h1 class="tlg-hd">${tlgSpace(pages[pg].g)}</h1>
+        <div class="tlg-slide" tabindex="0" aria-label="연표. 좌우로 밀어서 봅니다">${pages.map((P,i)=>h`<div class="tlg-page">
+          ${i?h`<button class="tlg-arr l" data-pg="${i-1}" aria-label="이전 페이지">◀</button>`:''}
+          <div class="tlg-track"><i class="tlg-axis"></i>${P.n.map(node)}</div>
+          ${i<total-1?h`<button class="tlg-arr r" data-pg="${i+1}" aria-label="다음 페이지">▶</button>`:''}
+        </div>`)}</div>
+        <div class="tlg-dots">${pages.map((_,i)=>h`<button data-pg="${i}" aria-current="${i==pg}" aria-label="${i+1}페이지"></button>`)}</div>
+      </div></div>`;
+    const tr=$('#tlg .tlg-slide');
+    $$('#tlg button[data-pg]').forEach(b=>b.onclick=()=>slideTo(+b.dataset.pg,true));
+    if(visit.tlgAt!=null)tr.scrollLeft=visit.tlgAt*tr.scrollWidth;else slideTo(pg);
+    // 상단 바 높이나 화면 방향이 바뀌어 쪽 너비가 달라지면 보던 자리를 다시 맞춘다
+    let wide=tr.scrollWidth;
+    new ResizeObserver(()=>{wide=tr.scrollWidth;tr.scrollLeft=(visit.tlgAt??pg/total)*wide}).observe(tr.firstElementChild);
+    tr.addEventListener('scroll',()=>{
+      if(tr.scrollWidth!==wide)return;
+      visit.tlgAt=tr.scrollLeft/tr.scrollWidth;
+      const mid=tr.scrollLeft+tr.clientWidth/2,i=Math.min(total-1,Math.floor(mid/(tr.scrollWidth/total)));
+      if(i==pg)return;
+      pg=visit.tlgPage=i;
+      $('#tlg .tlg-hd').textContent=tlgSpace(pages[i].g);
+      $('#tlg').style.setProperty('--tlbg',`url('${A(`img/${bgOf(pages[i])}.jpg`)}')`);
+      $$('#tlg .tlg-dots button').forEach((b,n)=>b.setAttribute('aria-current',n==i));
+    },{passive:true});
+  }
   const ico=id=>A(tlIco(id));
   const seas=id=>STORY.filter(s=>s.p==id&&seen(s)&&!TLG_DLC[s.id]);
   const glyph=s=>TLG_SEA.has(s.id)?h`<img src="${A(`img/tl/sea/${s.id}.png`)}" alt="">`:h`<i class="tlg-gdot"></i>`;
@@ -2097,7 +2133,9 @@ function chronoD2(){
       </div></div>`;
   };
   const draw=()=>{
-    const P=pages[pg],bg=P.n.find(n=>n[1]!='dlc')?.[0]||P.n[0][0];
+    if(slideMq.matches)return drawSlide();
+    visit.tlgAt=null;
+    const P=pages[pg],bg=bgOf(P);
     main.innerHTML=h`<div class="tlg" id="tlg" style="--tlbg:url('${A(`img/${bg}.jpg`)}')">
       <div class="tlg-frame">
         <h1 class="tlg-hd">${tlgSpace(P.g)}</h1>
@@ -2131,7 +2169,8 @@ function chronoD2(){
       el.addEventListener('mouseleave',hide);
     });
   };
-  timelineInput(main,pageScope.signal,canMove,move);
+  timelineInput(main,pageScope.signal,step=>!slideMq.matches&&canMove(step),move);
+  slideMq.addEventListener('change',()=>{if($('#tlg')){visit.tlgAt=null;draw()}},{signal:pageScope.signal});
   // 화면의 ‹ › 표시대로 방향키로도 쪽을 넘김
   addEventListener('keydown',e=>{if(!$('#tlg')||e.ctrlKey||e.metaKey||e.altKey||e.target.matches?.('input,select,textarea')||document.querySelector('dialog[open]'))return;
     const d=e.key=='ArrowRight'?1:e.key=='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();move(d)},{signal:pageScope.signal});

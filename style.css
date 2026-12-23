@@ -1454,26 +1454,6 @@ img[data-lazy]:where(:not([width])){aspect-ratio:auto 16/9}
 .tlg-dots{position:absolute;left:0;right:0;top:calc(var(--u)*1336);display:flex;justify-content:center;gap:calc(var(--u)*9)}
 .tlg-dots button{width:calc(var(--u)*66);height:calc(var(--u)*5);border:0;background:#ffffff38;cursor:pointer;padding:0}
 .tlg-dots button[aria-current=true]{background:#f1f3f5}
-@media(max-width:860px){
-  .tlg{height:auto;--u:.5px}
-  .tlg{display:flex;min-height:0}.tlg-frame{position:relative;width:auto;height:auto;margin:10px;flex:1;padding:18px 0}.tlg-frame::before{inset:0;border-width:1px;border-radius:12px}
-  .tlg-hd{position:static;font-size:17px;margin-bottom:12px}
-  .tlg-stage{position:static;padding:0 12px}
-  .tlg-arr{position:static;transform:none;height:40px;width:48%;display:inline-block;margin:6px 1%;font-size:14px;border-width:1px}
-  .tlg-arr:disabled{opacity:.25}
-  .tlg-track{position:static;display:flex;flex-direction:column;gap:18px}
-  .tlg-axis,.tlg-stem,.tlg-pt,.tlg-sh,.tlg-ptn{display:none}
-  .tlg-n{position:static}
-  .tlg-box{position:static;width:auto;gap:14px}
-  .tlg-hx{width:92px;height:105px}.tlg-hx1{width:84px;height:96px}.tlg-hx2{width:76px;height:87px}.tlg-hx2 img{width:42px;height:42px}
-  .tlg-tt{font-size:19px;letter-spacing:.2em}.tlg-tx p{font-size:14px}.tlg-cur{font-size:12px}
-  .tlg-sea a{width:34px;height:34px}.tlg-sea img{width:28px;height:28px}.tlg-dash{width:10px;margin:0 3px}
-  .tlg-orb,.tlg-dia{position:relative;left:auto;top:auto;display:inline-grid;vertical-align:middle;width:84px;height:84px}
-  .tlg-orb img{width:44px;height:44px}.tlg-dia span{width:52px;height:52px}.tlg-dia img{width:34px;height:34px}
-  .tlg-orbl,.tlg-dial{position:static;display:inline-block;margin-left:14px;vertical-align:middle;font-size:16px}
-  .tlg-orbl em{font-size:12px}
-  .tlg-dots{position:static;margin-top:14px}.tlg-dots button{width:40px;height:4px}
-}
 
 /* ===== 인게임 수집품 (2026-12-20, 인게임 2557px 화면 1:1 비율) ===== */
 .clg{--u:max(min(calc(100vw / 2557),calc((100vh - var(--header-height,96px)) / 1250)),.42px);background:linear-gradient(180deg,#8f8790 0,#6d6771 55%,#5d5862);min-height:calc(100vh - var(--header-height,96px));padding:calc(var(--u)*72) 0 calc(var(--u)*100)}
@@ -1611,9 +1591,6 @@ button.bdv-it{cursor:pointer}button.bdv-it:hover{border-color:#fff;background:#6
 .tlg-end .tlg-nd{margin-left:auto;text-align:right}
 @media(min-width:861px){
   .tlg-n{left:calc(var(--u)*25.59*var(--xn))}
-}
-@media(max-width:860px){
-  .tlg-nd{width:auto;font-size:13px;margin-top:4px}
 }
 .tlg-dial .tlg-nd{width:calc(var(--u)*340)}
 @media(min-width:861px){.tlg-n{left:var(--x)}}
@@ -2091,3 +2068,15 @@ body.hdr-off #top{transform:translateY(calc(-100% - 26px))}
  :is(.it-tip,.clg-tip,.cp-tip,.tlg-pop):not(.on){translate:-12px 8px}
  :is(.clg-card,.clg-rc,.clg-bc,.igl-t:not(.e),.igl-tab,.igl-li:not(.e),.igl-sim,.igb-th,.igb-tab,.bt-card,.btn,button.bdv-it,.tlg-hx,.tlg-arr):active{filter:brightness(1.35)}
 }
+
+/* ===== 연표: 폰·세로 태블릿은 PC와 같은 쪽을 이어 붙여 좌우로 밀어 본다 (2026-12-23) ===== */
+.tlg.slide{--th:calc(100vh - var(--header-height,96px));--th:calc(100svh - var(--header-height,96px));--u:max(calc(var(--th) / 1439),.42px);height:calc(var(--u)*1439);min-height:0;touch-action:auto;display:block}
+.tlg.slide .tlg-frame{width:100%;height:100%}
+.tlg.slide .tlg-frame::before{inset:8px;border-width:1px;border-radius:14px;z-index:2}
+.tlg.slide .tlg-hd{z-index:2;pointer-events:none;top:calc(var(--u)*64);font-size:max(15px,calc(var(--u)*36));letter-spacing:.32em}
+.tlg-slide{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;outline:0}
+.tlg-slide::-webkit-scrollbar{display:none}
+.tlg-page{position:relative;flex:none;width:calc(var(--u)*2559);height:100%}
+.tlg.slide .tlg-dots{top:auto;bottom:calc(var(--u)*90);z-index:2;pointer-events:none}
+.tlg.slide .tlg-dots button{pointer-events:auto;position:relative;height:3px;width:max(28px,calc(var(--u)*66))}
+.tlg.slide .tlg-dots button::before{content:"";position:absolute;inset:-14px 0}
