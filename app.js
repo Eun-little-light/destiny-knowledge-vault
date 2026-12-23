@@ -266,7 +266,7 @@ function home(){
     ${STORY.length?h`<div class="home-bar"><a class="hb-main" href="#s/${(last||STORY[0]).id}"><small>${last?'이어 읽기':'여정 시작하기'}</small><b>${last?last.t:STORY[0].t} →</b></a><a class="hb-sub" href="#veteran">베테랑 기록 열기 →</a></div>`:''}
     ${sagas.map(g=>h`<div class="saga"><h2>${g}</h2>${SAGA_DESC[g]?h`<p>${SAGA_DESC[g]}</p>`:''}</div><div class="bt-grid">${vis.filter(s=>s.g==g&&!s.p).map(e=>{
       const sea=vis.filter(s=>s.p==e.id);
-      return h`<article class="bt-card${campDone(e.id)?' is-done':''}" data-sid="${e.id}"><a class="bt-bg" href="#s/${e.id}">${img(e)}</a><div class="bt-in"><div class="bt-top"><img class="bt-ico" src="${A(tlIco(e.id))}" alt="" onerror="this.remove()">${eraTag(isD1Story(e))}</div><div class="bt-btm"><a class="bt-ttl" href="#s/${e.id}"><small lang="en">${e.en} · ${e.d.slice(0,4)}</small><h3>${e.t}${campMark(e.id)}</h3><p>${TLG_TAG[e.id]||e.s}</p></a>${sea.length?h`<div class="bt-seas">${sea.map(s=>h`<a href="#s/${s.id}" data-sid="${s.id}">${s.t.replace(/^(시즌: |에피소드: )/,'')}</a>`)}</div>`:''}</div></div></article>`;
+      return h`<article class="bt-card${campDone(e.id)?' is-done':''}" data-sid="${e.id}"><a class="bt-bg" href="#s/${e.id}">${img(e)}</a><div class="bt-in"><div class="bt-top"><img class="bt-ico" src="${A(tlIco(e.id))}" alt="" data-gone>${eraTag(isD1Story(e))}</div><div class="bt-btm"><a class="bt-ttl" href="#s/${e.id}"><small lang="en">${e.en} · ${e.d.slice(0,4)}</small><h3>${e.t}${campMark(e.id)}</h3><p>${TLG_TAG[e.id]||e.s}</p></a>${sea.length?h`<div class="bt-seas">${sea.map(s=>h`<a href="#s/${s.id}" data-sid="${s.id}">${s.t.replace(/^(시즌: |에피소드: )/,'')}</a>`)}</div>`:''}</div></div></article>`;
     })}</div>`)}
   </div>`;
   startHero(baseSlides,progressFirst());
@@ -534,7 +534,7 @@ function findGrimTerms(text,terms){
   }
   return out;
 }
-const gcover=(img,ko,en)=>img?h`<span class="gcov"><img src="${A(B+img)}" alt="" loading="lazy" onerror="this.remove()"><i aria-hidden="true"><span>${ko}</span><small lang="en">${en}</small></i></span>`:h`<i aria-hidden="true">${ko}</i>`;
+const gcover=(img,ko,en)=>img?h`<span class="gcov"><img src="${A(B+img)}" alt="" loading="lazy" data-gone><i aria-hidden="true"><span>${ko}</span><small lang="en">${en}</small></i></span>`:h`<i aria-hidden="true">${ko}</i>`;
 const LORE_CAT_IMG={'선봉대':'img/lore/vanguard.png','빛':'img/lore/light.png','황혼과 새벽':'img/lore/dusk.png','어둠':'img/lore/darkness.png','의식':'img/lore/ritual.png'};
 let loreCxRev=null;
 async function loreCxPills(bi,ei){
@@ -580,7 +580,7 @@ async function lore(id,n,subId){
       const ch=b.chs[selCh];
       $$('#ce-list button').forEach(el=>el.ariaCurrent=+el.dataset.ci==selBook?'true':'false');
       $('#l-mid').innerHTML=h`<div class="btl-mh">${b.t}</div>
-      <div class="sub-art ce-art"><img src="${A(b.img)}" alt="${b.t}" loading="lazy" onerror="this.remove()"><span class="pan-wk">${b.exp} · ${b.yr}</span></div>
+      <div class="sub-art ce-art"><img src="${A(b.img)}" alt="${b.t}" loading="lazy" data-gone><span class="pan-wk">${b.exp} · ${b.yr}</span></div>
       <div class="btl-cnt">${selCh+1} / ${b.chs.length}</div>
       <div class="btl-nums" id="l-nums">${b.chs.map((x,j)=>h`<button data-ch="${j}" aria-current="${j==selCh}" title="${x.t}">${j+1}</button>`)}</div>`;
       $('#l-read').innerHTML=h`<div class="btl-rh sub-rh"><span>${ch.t}</span><span class="sub-tag" lang="en">${b.en}</span></div>
@@ -624,7 +624,7 @@ async function lore(id,n,subId){
       const b=P[selIdx];
       $$('#pan-list button').forEach(el=>el.ariaCurrent=+el.dataset.pi==selIdx?'true':'false');
       $('#l-mid').innerHTML=h`<div class="btl-mh">${b.n}</div>
-      <div class="sub-art pan-art"><img src="${A(B+b.img)}" alt="${b.n}" loading="lazy" onerror="this.remove()"><span class="pan-wk">${b.wk}</span></div>
+      <div class="sub-art pan-art"><img src="${A(B+b.img)}" alt="${b.n}" loading="lazy" data-gone><span class="pan-wk">${b.wk}</span></div>
       <div class="pan-meta"><div><small>영문 표기</small><b lang="en">${b.en}</b></div><div><small>출전 레이드</small><b>${b.raid}</b></div><div><small>공식 출처</small><b>${b.src}</b></div></div>
       <div class="btl-cnt">${selIdx+1} / ${P.length}</div>
       <div class="btl-nums" id="l-nums">${P.map((x,j)=>h`<button data-pi="${j}" aria-current="${j==selIdx}" title="${x.n}">${j+1}</button>`)}</div>`;
@@ -708,7 +708,7 @@ async function lore(id,n,subId){
       const pos=list.findIndex(([,i])=>i==selIdx);
       $$('#sub-list button').forEach(b=>b.ariaCurrent=+b.dataset.si==selIdx?'true':'false');
       $('#l-mid').innerHTML=h`<div class="btl-mh">${s.n}</div>
-      <div class="sub-art" style="--el:${col}">${s.s?h`<img src="${A(B+s.s)}" alt="${s.n}" loading="lazy" onerror="this.remove()">`:''}${s.i?h`<img class="sub-ico" src="${A(B+s.i)}" alt="" aria-hidden="true">`:''}</div>
+      <div class="sub-art" style="--el:${col}">${s.s?h`<img src="${A(B+s.s)}" alt="${s.n}" loading="lazy" data-gone>`:''}${s.i?h`<img class="sub-ico" src="${A(B+s.i)}" alt="" aria-hidden="true">`:''}</div>
       ${s.f?h`<p class="sub-flav">${flav(s.f)}</p>`:''}
       <div class="btl-cnt">${pos+1} / ${list.length}</div>
       <div class="btl-nums" id="l-nums">${list.map(([x,i],j)=>h`<button data-si="${i}" aria-current="${i==selIdx}" title="${x.n}">${j+1}</button>`)}</div>`;
@@ -776,7 +776,7 @@ async function lore(id,n,subId){
       const koHtml=h`<div class="btl-txt">${ik?h`<blockquote class="gquote"><p>${ik}</p>${ak?h`<cite>— ${ak}</cite>`:''}</blockquote>`:''}${xk||xe}</div>`;
       const enHtml=h`<details class="gorig"><summary>영어 원문 보기 <span lang="en">${en}</span></summary><div class="lt gtxt" lang="en">${ie?h`<blockquote class="gquote">${renderGrimText(ie,'en',terms)}${ae?h`<cite>— ${ae}</cite>`:''}</blockquote>`:''}${renderGrimText(xe,'en',terms)}</div></details>`;
       $('#l-mid').innerHTML=h`<div class="btl-mh">${p[1]}</div>
-      <div class="btl-big">${im?h`<img src="${A(B+im)}" alt="${ko}" onerror="this.remove()">`:gcover(p[3],p[1],p[2])}</div>
+      <div class="btl-big">${im?h`<img src="${A(B+im)}" alt="${ko}" data-gone>`:gcover(p[3],p[1],p[2])}</div>
       <div class="btl-cnt">${curIdx+1} / ${curCards.length}</div>
       <div class="btl-nums" id="l-nums">${curCards.map((c,j)=>h`<button data-ln="${j}" aria-current="${j==curIdx}" title="${c[1]}">${j+1}</button>`)}</div>`;
       $('#l-read').innerHTML=h`<div class="btl-rh"><span>${ko}</span><img src="${A('img/lore/lore.png')}" alt="" aria-hidden="true"></div>
@@ -1060,7 +1060,7 @@ function chrono(){
               return h`<div class="d2tl-node ${up?'up':'dn'}">
                 <div class="d2tl-stem" aria-hidden="true"><i></i></div>
                 <div class="d2tl-box">
-                  <div class="d2tl-wrap"><a class="d2tl-art" href="#s/${item.e.id}" data-bg="${item.e.id}" title="${item.e.t}"><img src="${A(tlIco(item.e.id))}" alt="${item.e.t}" onerror="this.src='${A(`img/${item.e.id}.jpg`)}'"></a>${popCard(item.e)}</div>
+                  <div class="d2tl-wrap"><a class="d2tl-art" href="#s/${item.e.id}" data-bg="${item.e.id}" title="${item.e.t}"><img src="${A(tlIco(item.e.id))}" alt="${item.e.t}" data-alt="${A(`img/${item.e.id}.jpg`)}"></a>${popCard(item.e)}</div>
                   <div class="d2tl-meta">
                     <div class="d2tl-badges">${isCur?h`<span class="d2tl-tag">최신 기록</span>`:h`<span class="d2tl-yr">${item.e.d.slice(0,4)}</span>`}${eraTag(isD1Story(item.e))}</div>
                     <a class="d2tl-name" href="#s/${item.e.id}" data-bg="${item.e.id}"><b lang="en">${item.e.en}</b><span>${item.e.t}</span></a>
@@ -1590,6 +1590,8 @@ function updates(){
           <li>화면에 들어갈 때와 돌아갈 때의 움직임을 구분했습니다. 수집품과 목록, 지식, 연표는 커서를 움직이는 반대쪽으로 화면이 조금씩 밀립니다.</li>
           <li>마우스 커서를 게임 메뉴의 흰 화살표로 바꿨습니다. 설정의 ‘커서’에서 끌 수 있습니다.</li>
           <li>휴대폰에서 글을 내려 읽을 때 상단의 상태 표시줄 뒤로 본문이 비치던 문제를 수정했습니다.</li>
+          <li>아이폰 사파리에서 상단 메뉴가 숨으면 화면 맨 위가 흐려지던 문제를 수정했습니다.</li>
+          <li>다른 사이트가 이 화면을 끼워 넣거나 허용하지 않은 스크립트를 실행하지 못하도록 막았습니다.</li>
         </ul>
       </div>
     </section>
@@ -2003,7 +2005,7 @@ $('#top-find')?.addEventListener('click',ask);
   const paint=([name,banner,crest,bg])=>{
     el.style.setProperty('--ebg',bg);
     bgEl.style.backgroundImage=`url('${A(B+banner)}')`;
-    if(crEl)crEl.innerHTML=crest?`<img src="${A(B+crest)}" alt="" onerror="this.remove()">`:'';
+    if(crEl)crEl.innerHTML=crest?`<img src="${A(B+crest)}" alt="" data-gone>`:'';
     if(nmEl)nmEl.textContent=name;
   };
   // 로그인하면 게임에서 장착한 문양을 먼저 걸고, 자동 순환은 설정대로 이어 간다
@@ -2430,7 +2432,7 @@ function igBook(spec){
   const shelves=spec.shelf?h`<nav class="igb-shelves" aria-label="지식 모음">${loreShelves.map(([id,label,short,href])=>h`<a href="${href}" title="${label}" aria-label="${label}" aria-current="${id===spec.shelf?'page':'false'}">${short}</a>`)}</nav>`:'';
 
   const st={b:Math.max(0,Math.min(spec.books.length-1,spec.selB||0)),e:spec.selE||0,en:false,bk:null,tok:0};
-  const thumb=(x,i)=>h`<button class="igb-th ${i==st.b?'on':''}${x.no?' no-own':''}" data-n="${i}" title="${x.t}" aria-label="${x.t}">${x.img?h`<img src="${x.img}" alt="" loading="lazy" onerror="this.remove()">`:h`<span class="igb-thb">${x.t}</span>`}${x.num?h`<em>${x.num}</em>`:''}${x.corner?h`<i class="igb-cnr"></i>`:''}</button>`;
+  const thumb=(x,i)=>h`<button class="igb-th ${i==st.b?'on':''}${x.no?' no-own':''}" data-n="${i}" title="${x.t}" aria-label="${x.t}">${x.img?h`<img src="${x.img}" alt="" loading="lazy" data-gone>`:h`<span class="igb-thb">${x.t}</span>`}${x.num?h`<em>${x.num}</em>`:''}${x.corner?h`<i class="igb-cnr"></i>`:''}</button>`;
   main.innerHTML=h`<div class="igb" data-unit="${spec.unit||'책'}"><div class="igb-in">
     <header class="igb-hd"><img class="igb-hic" src="${spec.ic}" alt=""><div><h1>${spec.t}</h1><p id="igb-sub">${spec.sub}</p></div></header>
     <div class="igb-left">${shelves}${spec.tabs&&spec.tabs.length?h`<nav class="igb-tabs ${spec.tabs.every(x=>!x.ic&&!x.svg)?'tx':''}" aria-label="분류">${spec.tabs.map(x=>h`<a class="igb-tab ${x.on?'on':''}" href="${x.href}" title="${x.n}" aria-label="${x.n}" aria-current="${x.on?'page':'false'}">${x.ic?h`<img src="${x.ic}" alt="">`:x.svg?new Raw(x.svg):h`<span>${x.s||x.n}</span>`}</a>`)}</nav>`:''}
@@ -2507,7 +2509,7 @@ async function grimBookD2(pi,ci){
     open:async j=>{const [p,pi2]=list[j],C=await load('grim-'+pi2);let cur=0;
       return {title:p[1],get big(){return ''},
         entries:C.map((c,k)=>({t:c[1],read:en=>{const [cid,ko,enT,im,ik,ak,xk,ie,ae,xe]=c;const found=findGrimTerms(`${ie}\n${xe}`,terms);
-          const cv=$('#igb-cv');if(cv)cv.innerHTML=put(h`<div class="igb-card">${im?h`<img src="${A(B+im)}" alt="${ko}" onerror="this.remove()">`:gcover(p[3],p[1],p[2])}</div>`);
+          const cv=$('#igb-cv');if(cv)cv.innerHTML=put(h`<div class="igb-card">${im?h`<img src="${A(B+im)}" alt="${ko}" data-gone>`:gcover(p[3],p[1],p[2])}</div>`);
           const pills=found.length?h`<div class="gterms igb-terms" aria-label="등장 고유명사"><small>고유명사</small>${found.slice(0,16).map(([e,kk,cx])=>cx&&CODEX[cx]?h`<button class="gpill term" data-c="${cx}">${kk} <span lang="en">${e}</span></button>`:h`<span class="gpill">${kk} <span lang="en">${e}</span></span>`)}</div>`:'';
           return {tog:!!xe,body:en?h`<p class="igb-ent" lang="en">${enT}</p><div class="igb-txt gtxt" lang="en">${ie?h`<blockquote class="gquote">${renderGrimText(ie,'en',terms)}${ae?h`<cite>— ${ae}</cite>`:''}</blockquote>`:''}${renderGrimText(xe,'en',terms)}</div>`
             :h`<p class="igb-ent" lang="en">${enT}</p><div class="igb-txt">${ik?h`<blockquote class="gquote"><p>${ik}</p>${ak?h`<cite>— ${ak}</cite>`:''}</blockquote>`:''}${xk||xe}</div>${pills}`}}}))}},
@@ -2520,7 +2522,7 @@ async function subBookD2(si){
   igBook({t:'하위직업 지식',sub:cls[s0.c],ic:IGB_IC,back:'#collections',shelf:'sub',unit:'하위직업',
     tabs:cls.map((n,c)=>({n,s:n,href:`#lore/sub/${S.findIndex(x=>x.c==c)}`,on:c==s0.c})),
     books:list.map(([x])=>({t:x.n,img:A(B+x.i)})),selB:Math.max(0,list.findIndex(([,i])=>i==+si)),
-    open:async j=>{const s=list[j][0];return {title:`${s.ck} · ${s.e}`,big:h`<div class="igb-card igb-ico"><img src="${A(B+s.i)}" alt="" onerror="this.remove()"></div>`,
+    open:async j=>{const s=list[j][0];return {title:`${s.ck} · ${s.e}`,big:h`<div class="igb-card igb-ico"><img src="${A(B+s.i)}" alt="" data-gone></div>`,
       entries:[{t:s.n,read:()=>({body:h`<p class="igb-sec">하위직업 3.0</p><div class="igb-txt">${s.l3}</div>`})},...(s.lo?[{t:`${s.n} · 개편 전`,read:()=>({body:h`<p class="igb-sec">개편 전 (구 버전)</p>${s.los?h`<p class="sub-oldsub">${flav(s.los)}</p>`:''}<div class="igb-txt">${s.lo}</div>`})}]:[])]}},
     onSel:j=>setHash(`#lore/sub/${list[j][1]}`)});
 }
@@ -2529,7 +2531,7 @@ async function panBookD2(n){
   const at=location.hash;const P=await load('pantheon');if(location.hash!=at)return;
   igBook({t:'만신전',sub:'선봉대 표적 보고서',ic:IGB_IC,back:'#collections',shelf:'pantheon',unit:'보스',tabs:[],
     books:P.map(x=>({t:x.n,img:A(B+x.img)})),selB:+n||0,
-    open:async j=>{const b=P[j];return {title:b.raid,big:h`<div class="igb-card"><img src="${A(B+b.img)}" alt="${b.n}" onerror="this.remove()"></div>`,
+    open:async j=>{const b=P[j];return {title:b.raid,big:h`<div class="igb-card"><img src="${A(B+b.img)}" alt="${b.n}" data-gone></div>`,
       entries:[{t:b.n,read:()=>({body:h`<p class="igb-ent" lang="en">${b.en} · ${b.wk}</p><p class="igb-sec">분류</p><div class="igb-txt">${b.cls}</div><p class="igb-sec">위험 요소</p><ul class="igb-ul">${b.haz.map(x=>h`<li>${x}</li>`)}</ul><p class="igb-sec">정보</p><div class="igb-txt">${b.intel}</div><p class="igb-sec">참고</p><ul class="igb-ul">${b.note.map(x=>h`<li>${x}</li>`)}</ul><p class="igb-ent">공식 출처 · ${b.src}</p>`})}]}},
     onSel:j=>setHash(`#lore/pantheon/${j}`)});
 }
@@ -2538,7 +2540,7 @@ async function ceBookD2(n,ch){
   const at=location.hash;const C=await load('collectors');if(location.hash!=at)return;
   igBook({t:'한정판 로어북',sub:'',ic:IGB_IC,back:'#collections',shelf:'ce',unit:'로어북',tabs:[],subOf:j=>`${C[j].exp} · ${C[j].yr}`,
     books:C.map(x=>({t:x.t,img:A(x.img)})),selB:C[+n]?+n:0,selE:+ch||0,
-    open:async j=>{const b=C[j];return {title:b.t,big:h`<div class="igb-book"><img src="${A(b.img)}" alt="${b.t}" onerror="this.remove()"></div>`,
+    open:async j=>{const b=C[j];return {title:b.t,big:h`<div class="igb-book"><img src="${A(b.img)}" alt="${b.t}" data-gone></div>`,
       entries:b.chs.map(x=>({t:x.t,read:en=>({tog:!!x.en,body:en?h`<p class="igb-ent" lang="en">${x.te||b.en}</p><div class="igb-txt" lang="en">${x.en}</div>`:h`<div class="igb-txt">${x.x}</div>`})}))}},
     onSel:(j,k)=>setHash(`#lore/ce/${j}/${k}`)});
 }
