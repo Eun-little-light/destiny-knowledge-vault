@@ -12,7 +12,10 @@ test('campaign state from records and activities',()=>{
  assert.equal(s.forsaken,true);assert.equal(s.witchqueen,false);assert.equal(s.finalshape,true)
  assert.equal(s.coo,true);assert.equal(s.redwar,false);assert.equal(s.lightfall,null)
  assert.equal(campaignState(r,null).coo,null)
- assert.equal(Object.keys(CAMPAIGNS).length,11)
+ assert.equal(Object.keys(CAMPAIGNS).length,16)
+ assert.equal(s.d1,null)
+ const o=campaignState(r,null,new Map([[1403880578,1],[3568014988,2],[157980450,0]]))
+ assert.deepEqual([o.d1,o.tdb,o.how,o.ttk,o.roi],[true,false,false,true,false])
 })
 test('ownership from collectibles and lore records',()=>{
  const o=ownership({profileCollectibles:{data:{collectibles:{36:{state:0},37:{state:1},38:{state:5},39:{state:1}}}},
@@ -34,7 +37,11 @@ test('login, refresh and guardian',async t=>{
   if(init.headers.Authorization!=='Bearer '+access)return new Response('',{status:401})
   let R
   if(url.includes('/DestinyInventoryItemDefinition/'))R=url.includes('/22/')?{displayProperties:{name:'문양'},secondarySpecial:'/common/a.jpg',secondaryOverlay:'/common/b.png',backgroundColor:{red:1,green:2,blue:3}}:{}
-  else if(url.includes('/User/'))R={destinyMemberships:[{membershipId:'42',membershipType:3,bungieGlobalDisplayName:'판옵'}]}
+  else if(url.includes('/User/'))R={destinyMemberships:[{membershipId:'42',membershipType:3,crossSaveOverride:3,bungieGlobalDisplayName:'판옵'},{membershipId:'51',membershipType:1,crossSaveOverride:3},{membershipId:'52',membershipType:2,crossSaveOverride:3}]}
+  else if(url.includes('/d1/')){
+   if(url.includes('/1/51/'))return Response.json({ErrorCode:1670,Message:'legacy platform'})
+   R=url.includes('/Stats/Account/')?{characters:[{characterId:'9',deleted:false},{characterId:'10',deleted:true}]}:{data:{activities:url.includes('/10/')?[{activityHash:3263216023,values:{activityCompletions:{basic:{value:1}}}}]:[]}}
+  }
   else if(url.includes('/Profile/'))R={profile:{data:{characterIds:['7','8']}},characters:{data:{7:{dateLastPlayed:'2026-12-01T00:00:00Z',emblemHash:11},8:{dateLastPlayed:'2026-12-20T00:00:00Z',emblemHash:22}}},profileRecords:{data:{records:{3003120420:{state:0}}}}}
   else R={activities:url.includes('/7/')?[{activityHash:2276204547,values:{activityCompletions:{basic:{value:1}}}}]:[]}
   return Response.json({ErrorCode:1,Response:R})
@@ -43,7 +50,7 @@ test('login, refresh and guardian',async t=>{
  const ses=cb.headers.getSetCookie().find(x=>x.startsWith('__Host-guardian='))
  assert.match(ses,/Max-Age=77759\d\d/)
  const res=await send('/api/me',ses.split(';')[0]);const me=await res.json()
- assert.equal(me.name,'판옵');assert.equal(me.member,'3.42');assert.equal(me.campaigns,undefined)
+ assert.equal(me.name,'판옵');assert.equal(me.member,'3.42');assert.deepEqual(me.d1,['1.51','2.52']);assert.equal(me.campaigns,undefined)
  assert.deepEqual(grants,['authorization_code','refresh_token'])
  assert.ok(res.headers.getSetCookie().some(x=>x.startsWith('__Host-guardian=')))
  // 브라우저 쪽 정리: 같은 출처 주소는 Worker로, 나머지는 번지 모의 응답으로 보낸다
@@ -51,10 +58,11 @@ test('login, refresh and guardian',async t=>{
  globalThis.fetch=(u,o)=>String(u).startsWith('/')?(asked.push(u.split('?')[0]),send(u,jar)):bungie(u,o)
  let d,own;try{d=await loadAccount(me);own=await loadOwnership(me.member)}finally{globalThis.fetch=bungie}
  assert.equal(d.name,'판옵');assert.equal(d.campaigns.forsaken,true);assert.equal(d.campaigns.coo,true);assert.equal(d.campaigns.redwar,false)
+ assert.equal(d.campaigns.ttk,true);assert.equal(d.campaigns.roi,false)
  assert.deepEqual(d.emblem,['문양','/common/a.jpg','/common/b.png','rgb(1,2,3)'])
  assert.equal(own,null)
- assert.deepEqual(asked.sort(),['/api/activities','/api/activities','/api/collection','/api/emblem','/api/records'])
- for(const bad of ['/api/collection?m=x','/api/records','/api/activities?m=3.42&c=7/..','/api/emblem?h=1/2'])assert.equal((await send(bad,jar)).status,400,bad)
+ assert.deepEqual(asked.sort(),['/api/activities','/api/activities','/api/collection','/api/d1-activities','/api/d1-activities','/api/d1-stats','/api/d1-stats','/api/emblem','/api/records'])
+ for(const bad of ['/api/collection?m=x','/api/records','/api/activities?m=3.42&c=7/..','/api/emblem?h=1/2','/api/d1-stats?m=2','/api/d1-activities?m=2.52'])assert.equal((await send(bad,jar)).status,400,bad)
  assert.equal((await send('/api/records?m=3.42','')).status,200)
  assert.equal((await (await send('/api/records?m=3.42','')).json()).signedIn,false)
  assert.equal((await (await send('/api/me',ses.split(';')[0]+'x')).json()).signedIn,false)

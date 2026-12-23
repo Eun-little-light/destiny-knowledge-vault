@@ -102,7 +102,6 @@ const ASK={
   '/api/collection':(m)=>m&&'Destiny2/'+m[1]+'/Profile/'+m[2]+'/?components=800',
   '/api/d1-stats':(m)=>m&&'Destiny/Stats/Account/'+m[1]+'/'+m[2]+'/',
   '/api/d1-activities':(m,q)=>m&&number(q.get('c'))&&'Destiny/Stats/AggregateActivityStats/'+m[1]+'/'+m[2]+'/'+q.get('c')+'/',
-  '/api/d1-grimoire':(m)=>m&&'Destiny/Vanguard/Grimoire/'+m[1]+'/'+m[2]+'/',
   '/api/emblem':(m,q)=>number(q.get('h'))&&'Destiny2/Manifest/DestinyInventoryItemDefinition/'+q.get('h')+'/?lc=ko'
 }
 async function guardian(req,url,env){
