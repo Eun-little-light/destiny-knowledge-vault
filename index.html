@@ -43,6 +43,7 @@ if(/^https?:$/.test(location.protocol))try{for(const n of (JSON.parse(localStora
 <div id="bar" aria-hidden="true"></div>
 <main id="main" tabindex="-1"></main>
 <p class="legal">Destiny, Destiny 2 및 관련된 모든 이름, 이미지, 게임 데이터와 지식 텍스트의 저작권과 상표권은 Bungie, Inc.에 있습니다. 이 사이트는 Bungie와 관계없는 개인 팬 기록 보관소이며, 개인적인 용도로만 사용합니다.<br><span lang="en">© Bungie, Inc. All rights reserved. Destiny is a registered trademark of Bungie, Inc.</span></p>
+<div id="foot" role="toolbar" aria-label="조작 키"></div>
 <dialog id="dlg" aria-label="상세 정보"></dialog>
 <dialog id="sdlg" aria-label="검색"><input id="q" type="search" placeholder="이야기, 인물, 활동, 지식, 장비" aria-label="검색어" autocomplete="off"><div id="res" aria-live="polite"></div></dialog>
 <dialog id="setdlg" aria-label="사용자 설정">
@@ -73,7 +74,11 @@ if(/^https?:$/.test(location.protocol))try{for(const n of (JSON.parse(localStora
       <div><b>메인 키 아트</b><small id="hk-cnt">출시 순서대로 키 아트를 순환합니다</small></div>
       <div class="emb-set"><button id="hk-prev" aria-label="이전 키 아트">‹ 이전</button><button id="hk-next" aria-label="다음 키 아트">다음 ›</button><button id="hk-ord">순서: 출시순</button><button id="hk-tog">자동 순환 켜짐</button></div>
     </div>
-    <p class="set-hint"><kbd>/</kbd> 전체 검색 · <kbd>ESC</kbd> 창 닫기</p>
+    <div class="set-row">
+      <div><b>커서</b><small>마우스 커서를 게임 메뉴의 흰 화살표로 바꿉니다</small></div>
+      <div class="emb-set"><button id="cur-tog">인게임 커서 켜짐</button></div>
+    </div>
+    <p class="set-hint"><kbd>/</kbd> 전체 검색 · <kbd>Esc</kbd> 닫기, 뒤로 가기</p>
   </div>
 </dialog>
 <script>const DATA={},STORY=[],CODEX={},CHRONO=[],ACT1=[];let VET={panels:[],lines:[]},PICS={},NEAR={};</script>

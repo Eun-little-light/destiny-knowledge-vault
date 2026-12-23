@@ -1454,8 +1454,6 @@ img[data-lazy]:where(:not([width])){aspect-ratio:auto 16/9}
 .tlg-dots{position:absolute;left:0;right:0;top:calc(var(--u)*1336);display:flex;justify-content:center;gap:calc(var(--u)*9)}
 .tlg-dots button{width:calc(var(--u)*66);height:calc(var(--u)*5);border:0;background:#ffffff38;cursor:pointer;padding:0}
 .tlg-dots button[aria-current=true]{background:#f1f3f5}
-.tlg-keys{position:absolute;right:calc(var(--u)*68);top:calc(var(--u)*1358);color:#dfe3e7;font-size:calc(var(--u)*28);line-height:1}
-.tlg-keys kbd{display:inline-grid;place-items:center;width:calc(var(--u)*28);height:calc(var(--u)*30);border:calc(var(--u)*2) solid #dfe3e7aa;border-radius:calc(var(--u)*5);margin-right:calc(var(--u)*8);font:inherit;font-size:calc(var(--u)*20)}
 @media(max-width:860px){
   .tlg{height:auto;--u:.5px}
   .tlg{display:flex;min-height:0}.tlg-frame{position:relative;width:auto;height:auto;margin:10px;flex:1;padding:18px 0}.tlg-frame::before{inset:0;border-width:1px;border-radius:12px}
@@ -1475,7 +1473,6 @@ img[data-lazy]:where(:not([width])){aspect-ratio:auto 16/9}
   .tlg-orbl,.tlg-dial{position:static;display:inline-block;margin-left:14px;vertical-align:middle;font-size:16px}
   .tlg-orbl em{font-size:12px}
   .tlg-dots{position:static;margin-top:14px}.tlg-dots button{width:40px;height:4px}
-  .tlg-keys{display:none}
 }
 
 /* ===== 인게임 수집품 (2026-12-20, 인게임 2557px 화면 1:1 비율) ===== */
@@ -1603,7 +1600,6 @@ button.bdv-it{cursor:pointer}button.bdv-it:hover{border-color:#fff;background:#6
   .tlg-frame{width:100%;height:100%}
   .tlg-stage{top:calc((100% - var(--u)*1439) / 2);bottom:auto;height:calc(var(--u)*1439)}
   .tlg-dots{top:auto;bottom:calc(var(--u)*98)}
-  .tlg-keys{top:auto;bottom:calc(var(--u)*51)}
 }
 .clg-ic .col-em{transform:scale(1.14)}
 .clg-nm{font-weight:400}.clg-ct{font-weight:400}.clg-ct b{font-weight:500}
@@ -1672,8 +1668,6 @@ button.bdv-it{cursor:pointer}button.bdv-it:hover{border-color:#fff;background:#6
 .igl-pg:disabled{color:transparent;cursor:default;background:#ffffff0a}
 .igl-dots{display:flex;justify-content:center;gap:calc(var(--u)*7);margin-top:calc(var(--u)*20)}
 .igl-dots i{width:calc(var(--u)*40);height:calc(var(--u)*4);background:#ffffff40}.igl-dots i.on{background:#f1f1f3}
-.igl-esc{position:absolute;right:calc(var(--u)*90);bottom:calc(var(--u)*-60);color:#eceef1;text-decoration:none;font-size:calc(var(--u)*30)}
-.igl-esc kbd{font:inherit;font-size:calc(var(--u)*16);border:2px solid #eceef1aa;border-radius:calc(var(--u)*6);padding:0 calc(var(--u)*4);margin-right:calc(var(--u)*6);vertical-align:middle}
 @media(max-width:860px){
   .igl{--u:.42px}
   .igl-in{width:auto;height:auto;display:block;padding:18px 12px 70px}
@@ -1688,7 +1682,6 @@ button.bdv-it{cursor:pointer}button.bdv-it:hover{border-color:#fff;background:#6
   .igl-im,.igl-sim{width:56px;height:56px}.igl-sim{margin-right:4px}.igl-nm{font-size:15px;padding:18px 10px 0 14px}
   .igl-set{flex-wrap:wrap}
   .igl-pg{position:static;height:40px;width:48%;display:inline-block;margin:10px 1% 0;font-size:14px}
-  .igl-esc{right:14px;bottom:20px;font-size:14px}.igl-esc kbd{font-size:10px}
 }
 .igl-tab span{padding:0 calc(var(--u)*10);font-size:calc(var(--u)*24);line-height:1.25;letter-spacing:.04em;color:#cfd0d4}
 .igl-tab.on span{color:#fff}
@@ -1703,10 +1696,6 @@ button.bdv-it{cursor:pointer}button.bdv-it:hover{border-color:#fff;background:#6
   .igl-main{display:flex;flex-direction:column}.igl-pg.l{order:2}.igl-pg.r{order:3}.igl-grid{order:1}.igl-dots{order:4}
 }
 .tlg-pop{pointer-events:none}
-.tlg-keys kbd{cursor:pointer}
-.igl-keys{position:absolute;right:calc(var(--u)*260);bottom:calc(var(--u)*-60);display:flex;gap:calc(var(--u)*36);font-size:calc(var(--u)*30);color:#eceef1}
-.igl-keys kbd{font:inherit;font-size:calc(var(--u)*18);display:inline-grid;place-items:center;min-width:calc(var(--u)*30);height:calc(var(--u)*32);border:2px solid #eceef1aa;border-radius:calc(var(--u)*6);margin-right:calc(var(--u)*6);vertical-align:middle}
-@media(max-width:860px){.igl-keys{display:none}}
 .it-bdg-prev{display:grid;place-items:center;padding:10px 0}.it-bdg-prev img{width:96px;height:96px;object-fit:cover;border:1px solid #ffffff30}
 
 /* ===== 인게임 지식·백과 상세 (2026-12-21, 기준 스크린샷 2000×1052 → 1k = 1px) ===== */
@@ -1771,8 +1760,6 @@ button.bdv-it{cursor:pointer}button.bdv-it:hover{border-color:#fff;background:#6
 .igb-cols .src{font-size:.8em;color:#bfc1c7}
 .igb-cols a{color:#9fd3ff}
 .igb-end{display:inline-block;width:1px;height:1px;vertical-align:top}
-.igb-keys{position:absolute;left:calc(var(--k)*70);bottom:calc(var(--k)*40)}
-.igb-esc{position:absolute;right:calc(var(--k)*70);bottom:calc(var(--k)*40)}
 @media(max-width:860px){
   .igb{--k:.5px;overflow:visible}
   .igb-in{width:auto;height:auto;padding:16px 12px 60px;display:flex;flex-direction:column;gap:14px}
@@ -1788,9 +1775,9 @@ button.bdv-it{cursor:pointer}button.bdv-it:hover{border-color:#fff;background:#6
   .igb-vp{width:auto;height:auto;overflow:visible;margin-top:12px}
   .igb-cols{font-size:16px;line-height:1.85;transform:none!important;column-width:auto!important}
   .igb-cols .gterms,.igb-cols .gterms *,.igb-cols .cxl-list,.igb-cols .cxl-list *{font-size:13px}
-  .igb-pgs{display:none}.igb-keys{display:none}.igb-esc{position:static;align-self:flex-start}
+  .igb-pgs{display:none}
 }
-.igb{--u:calc(var(--k)*1.28)}.igb-keys{right:auto}
+.igb{--u:calc(var(--k)*1.28)}
 .igb-left{position:absolute;left:calc(var(--k)*60);top:calc(var(--k)*182);bottom:calc(var(--k)*110);width:calc(var(--k)*540);display:flex;flex-direction:column}
 .igb-left .igb-tabs{position:static;margin-left:calc(var(--k)*8);flex-wrap:nowrap;flex:none}
 .igb-left .igb-tab{flex:0 1 calc(var(--k)*100);min-width:0}
@@ -1809,8 +1796,6 @@ button.bdv-it{cursor:pointer}button.bdv-it:hover{border-color:#fff;background:#6
   .igb-rh{right:calc(var(--k)*40)}
   .igb-vp{width:calc(100% - var(--k)*80);top:calc(var(--k)*90);height:calc(var(--k)*600)}
   .igb-pgs{width:calc(100% - var(--k)*80);top:calc(var(--k)*700)}
-  .igb-keys{left:calc(var(--k)*70 + var(--E)*.06)}
-  .igb-esc{right:calc(var(--k)*40)}
   .igb{background:linear-gradient(90deg,rgba(255,255,255,.06) 0,rgba(255,255,255,.06) calc(var(--k)*640 + var(--E)*.1),transparent calc(var(--k)*640 + var(--E)*.1)),radial-gradient(ellipse 70% 60% at 25% 0,#8c8287 0,transparent 70%),linear-gradient(180deg,#6f6870 0,#56545b 45%,#3f4249 100%)}
 }
 /* 왼쪽 = 책 전부, 아래 쪽 문양 = 책 속 글 (2026-12-21) */
@@ -2057,4 +2042,50 @@ body.hdr-off #top{transform:translateY(calc(-100% - 26px))}
   .emb-id .emb-wm b{font-size:32px}
   .emb-id .emb-wm b.is-name{font-size:32px;max-width:calc(100vw - 110px)}
   .emb-id .emb-wm small{font-size:14px}
+}
+
+/* ===== 인게임 조작 (2026-12-23): 아래 키 표기, 선택 겹테두리, 화면 전환, 커서 ===== */
+:root{--foot:clamp(38px,3.2vw,82px)}
+#foot{position:fixed;inset:auto 0 0 0;z-index:29;width:100%;max-width:none;height:calc(var(--foot) + env(safe-area-inset-bottom,0px));margin:0;border:0;box-sizing:border-box;
+ padding:0 max(18px,3.5vw) env(safe-area-inset-bottom,0px);display:flex;align-items:center;justify-content:flex-end;gap:clamp(16px,1.5vw,38px);
+ background:#0c0e12a8;color:#eceef1;font-family:"Noto Sans KR","Source Han Sans KR","Apple SD Gothic Neo",var(--kr);font-size:clamp(14px,1.1vw,28px);line-height:1;pointer-events:none;transition:translate .2s,opacity .2s}
+#foot :is(span,button){display:inline-flex;align-items:center;gap:.35em;pointer-events:auto;color:inherit;font:inherit;white-space:nowrap}
+#foot button{padding:.45em 0}
+#foot kbd{display:grid;place-items:center;box-sizing:border-box;min-width:1.35em;height:1.25em;padding:0 .3em;border:max(1.5px,.07em) solid #eceef1c8;border-radius:.24em;background:#1a1c21;color:#eceef1;font-family:inherit;font-size:.86em;font-weight:500;line-height:1}
+#foot .esc kbd{font-size:.68em;height:1.6em;min-width:2.2em}
+#foot button:is(:hover,:focus-visible) kbd{background:#eceef133;border-color:#fff}
+#foot button:is(:active,.pressed) kbd{background:#f1f2f4;color:#16181c}
+#foot button:focus-visible{outline:1px solid #fff;outline-offset:3px}
+#foot[popover]{background:linear-gradient(transparent,#0c0e12d9)}
+#bar,body.hdr-off #bar{bottom:calc(var(--foot) + env(safe-area-inset-bottom,0px))}
+.legal{padding-bottom:calc(var(--foot) + 30px)}
+.igl{--u:max(min(calc(100vw / 2559),calc((100vh - var(--header-height,96px) - var(--foot)) / 1300)),.36px)}
+@media(max-width:860px){
+ .igl{--u:.42px}
+ #foot{--foot:44px;background:linear-gradient(transparent,#0c0e12d0);font-size:15px}
+ #foot span,#foot button:not(.esc){display:none}
+ #foot .esc{min-height:44px;padding:0 4px}
+ body.hdr-off #foot:not([popover]){translate:0 100%;opacity:0}
+ #bar,body.hdr-off #bar{bottom:env(safe-area-inset-bottom,0px)}
+}
+@media print{#foot{display:none}}
+
+@media(hover:hover) and (pointer:fine){
+ html.game-cur,html.game-cur :is(a,button,summary,label,select,[data-i],[data-c],.cut-open,.cut-view button){cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M4 3 28 15.5 16.2 18 10.5 28.5Z' fill='%23000' opacity='.45' transform='translate(1.5 2)'/%3E%3Cpath d='M4 3 28 15.5 16.2 18 10.5 28.5Z' fill='%23f4f5f6' stroke='%2323262b' stroke-width='1'/%3E%3C/svg%3E") 4 3,auto}
+ /* 고른 칸: 흰 테두리와 바깥 가는 선이 겹친 인게임 테두리 */
+ :is(a.igl-t,.clg-rc,.clg-pg,.igl-pg:not(:disabled),.tlg-arr:not(:disabled),.igb-shelves a,.igb-tab,.btn,.pn a,.ac,.bt-it,main .cards button,.sub-row,dialog .set-row button):is(:hover,:focus-visible){outline:1px solid #fffd;outline-offset:2px}
+ /* 넘치면 잘리는 목록 칸은 안쪽에 겹친다 */
+ .igl-li:not(.e):is(:hover,:focus-visible),.igl-tab:is(:hover,:focus-visible){border-color:#fff;outline:1px solid #fffb;outline-offset:-6px}
+ .igl-li:not(.e):not(.on):hover{background:#4a4950cc}
+ .igl-tab:not(.on):hover{background:#ffffff24}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes gameOpen{from{opacity:0;scale:.985}to{opacity:1;scale:1}}
+ @keyframes gameClose{from{opacity:0;scale:1.015}to{opacity:1;scale:1}}
+ /* 들어갈 때는 안쪽에서, 돌아갈 때는 바깥쪽에서 */
+ #main.view-in{animation:gameOpen .16s var(--vault-ease);transform-origin:50% 45vh}
+ #main.view-in.view-back{animation-name:gameClose}
+ :is(.it-tip,.clg-tip,.cp-tip,.tlg-pop){transition:opacity .13s,translate .16s var(--vault-ease)}
+ :is(.it-tip,.clg-tip,.cp-tip,.tlg-pop):not(.on){translate:-12px 8px}
+ :is(.clg-card,.clg-rc,.clg-bc,.igl-t:not(.e),.igl-tab,.igl-li:not(.e),.igl-sim,.igb-th,.igb-tab,.bt-card,.btn,button.bdv-it,.tlg-hx,.tlg-arr):active{filter:brightness(1.35)}
 }

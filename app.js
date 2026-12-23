@@ -1440,7 +1440,9 @@ function guide(){
     <p>설정에서 캠페인 공개 범위와 글자 크기, 줄 간격을 조절할 수 있습니다. 지식과 백과에는 이후의 사건도 기록되어 있으니 주의하세요.</p></div></section>
     <section><h2>조작 방법</h2><div><h3>탭과 페이지 이동</h3>
     <p><kbd>A</kbd> 이전 탭　<kbd>D</kbd> 다음 탭　상단 메뉴 양옆의 A, D 표시를 직접 눌러도 됩니다. 메뉴는 스토리, 수집품, 연표, 베테랑, 이용 안내, 업데이트 순서이며, 마지막 탭에서 한 번 더 이동하면 첫 탭으로 돌아옵니다.</p>
-    <p><kbd>←</kbd> <kbd>→</kbd> 캠페인에서는 앞뒤 장으로, 지식과 그리모어에서는 번호가 매겨진 앞뒤 페이지로 이동합니다.</p></div>
+    <p><kbd>←</kbd> <kbd>→</kbd> 캠페인에서는 앞뒤 장으로, 지식과 그리모어에서는 번호가 매겨진 앞뒤 페이지로 이동합니다.</p>
+    <p><kbd>Esc</kbd> 어느 화면에서든 방금 있던 화면으로 돌아갑니다. 앞뒤 장이나 다른 책으로 옮겨 다닌 뒤에도 한 번에 그 전 화면으로 나갑니다. 열린 창이 있으면 창부터 닫히고, 첫 화면에서는 게임처럼 설정이 열립니다.</p>
+    <p>화면 오른쪽 아래에는 지금 화면에서 쓸 수 있는 키가 표시됩니다. 표시를 직접 눌러도 됩니다. 폰에서는 <kbd>Esc</kbd> 닫기만 보이며, 글을 내려 읽는 동안에는 숨었다가 위로 올리면 다시 나타납니다.</p></div>
     <div><h3>기록 찾기</h3><p><kbd>/</kbd> 또는 상단의 검색 버튼을 누른 뒤 이름을 입력하세요. <kbd>Esc</kbd>를 누르면 열린 창이 닫힙니다. 검색어를 입력하는 동안에는 A와 D로 탭이 바뀌지 않습니다.</p></div></section>
     <section><h2>금고 둘러보기</h2><div><h3>수호자의 발자취</h3>
     <p>지식, 백과, 사건 기록, 활동은 <a href="#collections">수집품</a> 오른쪽의 <b>기록</b>에서 엽니다. <a href="#cases">사건 기록</a>에서 한 사건의 전말을 읽으세요. 임무 이름이나 인물, 무기로 검색할 수 있습니다. 기록 끝에는 관련 캠페인과 그 사건에서 이어지는 이야기가 있습니다.</p>
@@ -1576,6 +1578,18 @@ function updates(){
       <h1>보관소 업데이트</h1>
       <p>수호자 여러분, 이번에는 궤도로 돌아가기 전에 화력팀이 남긴 이야기를 조금 더 들여다보겠습니다.</p>
     </div>
+    <section aria-labelledby="patch-control">
+      <h2 id="patch-control">인게임 조작 · <time datetime="2026-12-23">2026.12.23</time></h2>
+      <div>
+        <ul>
+          <li>모든 화면에서 <kbd>Esc</kbd>를 누르면 뒤로 돌아갑니다. 첫 화면에서는 설정이 열립니다.</li>
+          <li>게임처럼 화면 아래에 조작 키를 표시합니다. 화면마다 쓸 수 있는 키가 바뀌고, 누르면 그대로 작동합니다. 목록과 지식, 연표에 따로 있던 키 표시는 이 자리로 모았습니다.</li>
+          <li>칸을 고르면 게임 속 흰 겹테두리가 둘리고, 누르는 순간 밝아집니다. 정보 창은 살짝 미끄러지며 떠오릅니다.</li>
+          <li>화면에 들어갈 때와 돌아갈 때의 움직임을 구분했습니다. 수집품과 목록, 지식, 연표는 커서를 움직이는 반대쪽으로 화면이 조금씩 밀립니다.</li>
+          <li>마우스 커서를 게임 메뉴의 흰 화살표로 바꿨습니다. 설정의 ‘커서’에서 끌 수 있습니다.</li>
+        </ul>
+      </div>
+    </section>
     <section aria-labelledby="patch-bungie">
       <h2 id="patch-bungie">번지 로그인 · <time datetime="2026-12-23">2026.12.23</time></h2>
       <div><h3>수호자, 돌아오셨군요</h3>
@@ -1747,6 +1761,35 @@ const R={home,cases,guide,updates,collections,weapons:()=>collections('weapons')
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 const visits=new Map();
 let currentVisit=null,visitNumber=0,resetHeader=()=>{};
+/* Esc로 뒤로 가기: 지나온 화면의 종류와 깊이를 방문 기록에 함께 적어 두고, 같은 종류의 화면(앞뒤 장, 다른 책)은 건너뛰어 돌아간다. */
+let trail=null,trailGoingBack=false;
+function screenOf(hash=location.hash){
+  const [k,id]=decodeURIComponent(hash.slice(1)).split('/');
+  if(!k||k=='home')return {kind:'home',depth:0};
+  if(k=='s')return {kind:'s',depth:3,up:'#home'};
+  if(k=='cases')return id?{kind:'case',depth:3,up:'#cases'}:{kind:'cases',depth:2,up:'#collections'};
+  if(k=='codex')return id?{kind:'codex-entry',depth:3,up:'#codex'}:{kind:'codex',depth:2,up:'#collections'};
+  if(k=='lore')return {kind:'lore',depth:3,up:'#collections'};
+  if(k=='acts')return {kind:'acts',depth:2,up:'#collections'};
+  if(['weapons','armor','gear'].includes(k)||(k=='collections'&&id))return {kind:'col-'+(id||k),depth:2,up:'#collections'};
+  return {kind:k,depth:1,up:'#home'};
+}
+function trackScreen(){
+  const saved=history.state?.dkvTrail;
+  if(saved){trail=saved;return}
+  trail=trail?[...trail,[trackScreen.kind,trackScreen.depth]].slice(-60):[];
+  try{history.replaceState({...history.state,dkvTrail:trail},'')}catch{}
+}
+function goBack(){
+  const now=screenOf();
+  if(!now.up){if(setdlg&&!setdlg.open)setdlg.showModal();return}
+  trailGoingBack=true;
+  for(let i=trail.length-1;i>=0;i--){
+    const [kind,depth]=trail[i];
+    if(kind!==now.kind&&depth<=now.depth){history.go(i-trail.length);return}
+  }
+  location.hash=now.up;
+}
 function enterVisit(){
   if(currentVisit?.ready){
     const v=currentVisit;
@@ -1812,8 +1855,11 @@ function restoreVisit(v,signal){
 }
 async function route(){
   const[k,id,n,subId]=decodeURIComponent(location.hash.slice(1)).split('/');
-  if(k=='main')return;
+  if(k=='main'){trackScreen();trackScreen.kind='main';trackScreen.depth=9;return}
   const visit=enterVisit();
+  trackScreen();
+  {const now=screenOf();trackScreen.kind=now.kind;trackScreen.depth=now.depth}
+  const back=trailGoingBack;trailGoingBack=false;
   pageScope.abort();resetPhotos();pageScope=new AbortController();
   const {signal}=pageScope;
   clearInterval(heroTm);clearInterval(heroQTm);heroCtrl=null;
@@ -1825,14 +1871,15 @@ async function route(){
   try{await(k=='s'?read(id):(R[k||'home']||miss)(id,n,subId))}catch(e){if(signal.aborted)return;main.innerHTML='<div class="wrap empty"><p>기록을 불러오지 못했습니다. 연결을 확인하고 새로 고쳐 주세요.</p></div>';console.error(e)}
   if(signal.aborted)return;
   watchPhotos(main);
-  main.classList.remove('view-in');
+  main.classList.remove('view-in','view-back');
   if(finePtr()&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     void main.offsetWidth; // 다 그린 화면이 한 번 보였다가 다시 흐려지지 않게 같은 프레임에서 시작
     main.classList.add('view-in');
+    if(back)main.classList.add('view-back');
   }
   const s=k=='s'&&STORY.find(s=>s.id==id);
   document.title=(s?s.t+' · ':k==='cases'?(CASES.find(x=>x.slug===id&&caseAvailable(x))?.title||'사건 기록')+' · ':k==='guide'?'이용 안내 · ':k==='updates'?'업데이트 로그 · ':'')+'데스티니 지식 컨텐츠 금고';
-  restoreVisit(visit,signal);prog();
+  restoreVisit(visit,signal);prog();syncFoot();
 }
 const prog=()=>{const a=$('.read article'),b=$('#bar');if(!a){if(b.style.transform!=='scaleX(0)')b.style.transform='scaleX(0)';return}const r=a.getBoundingClientRect();b.style.transform=`scaleX(${Math.min(1,Math.max(0,(innerHeight-r.top)/r.height))})`};
 addEventListener('hashchange',route);
@@ -1909,7 +1956,10 @@ $('#top-set')?.addEventListener('click',()=>{if(setdlg&&!setdlg.open)setdlg.show
 setdlg?.addEventListener('click',e=>{if(e.target.closest('.x'))setdlg.close()});
 addEventListener('keydown',e=>{
   if(e.key==='Escape'&&sdlg.open&&!e.isComposing&&!dlg.open){e.preventDefault();sdlg.close();return}
+  // 페이지 안의 검색 칸에서는 첫 Esc가 입력을 끝내고, 다음 Esc가 뒤로 간다
+  if(e.key==='Escape'&&!e.defaultPrevented&&!e.isComposing&&e.target.matches?.('main input')){e.target.blur();return}
   if(e.defaultPrevented||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.target.isContentEditable||e.target.matches('input,select,textarea')||document.querySelector('dialog[open]'))return;
+  if(e.key==='Escape'){e.preventDefault();if(!e.repeat)goBack();return}
   const dir=e.code==='KeyA'||/^a$/i.test(e.key)?-1:e.code==='KeyD'||/^d$/i.test(e.key)?1:0;
   if(dir){e.preventDefault();if(!e.repeat)stepTab(dir);return}
   if(e.key=='/'){e.preventDefault();ask();return}
@@ -2057,12 +2107,10 @@ function chronoD2(){
           <button class="tlg-arr r" id="tlg-next" ${pg>=total-1?new Raw('disabled'):''} aria-label="다음 페이지">▶</button>
         </div>
         <div class="tlg-dots">${pages.map((_,i)=>h`<button data-pg="${i}" aria-current="${i==pg}" aria-label="${i+1}페이지"></button>`)}</div>
-        <div class="tlg-keys"><kbd>‹</kbd><kbd>›</kbd> 페이지 변경</div>
         <div class="tlg-pop" id="tlg-pop" aria-hidden="true"></div>
       </div></div>`;
     $('#tlg-prev')?.addEventListener('click',()=>move(-1));
     $('#tlg-next')?.addEventListener('click',()=>move(1));
-    {const k=$$('.tlg-keys kbd');if(k[0])k[0].onclick=()=>move(-1);if(k[1])k[1].onclick=()=>move(1);}
     $$('.tlg-dots button').forEach(b=>b.onclick=()=>move(+b.dataset.pg-pg));
     $$('#tlg [data-bg]').forEach(a=>a.onmouseenter=()=>$('#tlg')?.style.setProperty('--tlbg',`url('${A(`img/${a.dataset.bg}.jpg`)}')`));
     const pop=$('#tlg-pop'),fr=$('#tlg .tlg-frame');
@@ -2226,8 +2274,6 @@ function igList(spec){
         <button class="igl-pg r" id="igl-n" ${st.p>=pages-1?new Raw('disabled'):''} aria-label="다음 쪽">▶</button>
         <div class="igl-dots">${pages>1?Array.from({length:Math.min(pages,40)},(_,i)=>h`<i class="${i==st.p?'on':''}"></i>`):''}</div>
       </section>
-      <div class="igl-keys"><span><kbd>W</kbd><kbd>S</kbd> 분류</span><span><kbd>A</kbd><kbd>D</kbd> 페이지</span></div>
-      <a class="igl-esc" href="${spec.back}"><kbd>Esc</kbd> 닫기</a>
     </div></div>`;
     $$('.igl-tab').forEach(b=>b.onclick=()=>{st.t=+b.dataset.t;st.l=0;st.p=0;draw()});
     $$('.igl-li[data-l]').forEach(b=>b.onclick=()=>{st.l=+b.dataset.l;st.p=0;draw()});
@@ -2241,7 +2287,7 @@ function igList(spec){
     const k=e.key.toLowerCase(),T=spec.tabs[st.t]||spec.tabs[0];
     const L=T.l[st.l]||{},n=(L.s&&L.s.length?(L.i||[]).length+L.s.length:(L.i||[]).length),per=L.s&&L.s.length?7:21,pages=Math.max(1,Math.ceil(n/per));
     let hit=true;
-    if(k=='escape')location.hash=spec.back;
+    if(k=='escape'){if(!e.repeat)goBack()}
     else if(k=='w'||k=='ㅈ'){if(st.l>0){st.l--;st.p=0;draw()}}
     else if(k=='s'||k=='ㄴ'){if(st.l<T.l.length-1){st.l++;st.p=0;draw()}}
     else if(k=='a'||k=='ㅁ'){if(st.p>0){st.p--;draw()}}
@@ -2344,7 +2390,7 @@ function igBook(spec){
 
   const st={b:Math.max(0,Math.min(spec.books.length-1,spec.selB||0)),e:spec.selE||0,en:false,bk:null,tok:0};
   const thumb=(x,i)=>h`<button class="igb-th ${i==st.b?'on':''}${x.no?' no-own':''}" data-n="${i}" title="${x.t}" aria-label="${x.t}">${x.img?h`<img src="${x.img}" alt="" loading="lazy" onerror="this.remove()">`:h`<span class="igb-thb">${x.t}</span>`}${x.num?h`<em>${x.num}</em>`:''}${x.corner?h`<i class="igb-cnr"></i>`:''}</button>`;
-  main.innerHTML=h`<div class="igb"><div class="igb-in">
+  main.innerHTML=h`<div class="igb" data-unit="${spec.unit||'책'}"><div class="igb-in">
     <header class="igb-hd"><img class="igb-hic" src="${spec.ic}" alt=""><div><h1>${spec.t}</h1><p id="igb-sub">${spec.sub}</p></div></header>
     <div class="igb-left">${shelves}${spec.tabs&&spec.tabs.length?h`<nav class="igb-tabs ${spec.tabs.every(x=>!x.ic&&!x.svg)?'tx':''}" aria-label="분류">${spec.tabs.map(x=>h`<a class="igb-tab ${x.on?'on':''}" href="${x.href}" title="${x.n}" aria-label="${x.n}" aria-current="${x.on?'page':'false'}">${x.ic?h`<img src="${x.ic}" alt="">`:x.svg?new Raw(x.svg):h`<span>${x.s||x.n}</span>`}</a>`)}</nav>`:''}
     <div class="igb-grid" id="igb-grid">${spec.books.map(thumb)}</div></div>
@@ -2352,8 +2398,6 @@ function igBook(spec){
     <section class="igb-rd"><div class="igb-rh"><h2 id="igb-rt"></h2><span id="igb-rx"></span></div>
       <div class="igb-vp" id="igb-vp"><div class="igb-cols" id="igb-cols"></div></div>
       <div class="igb-pgs" id="igb-pgs"></div></section>
-    <div class="igl-keys igb-keys"><span><kbd>W</kbd><kbd>S</kbd> ${spec.unit||'책'}</span><span><kbd>A</kbd><kbd>D</kbd> 글</span></div>
-    <a class="igl-esc igb-esc" href="${spec.back}"><kbd>Esc</kbd> 닫기</a>
   </div></div>`;
   const showE=async ei=>{const B=st.bk;if(!B||scope.aborted)return;
     st.e=Math.max(0,Math.min(B.entries.length-1,ei));const E=B.entries[st.e],r=E.read(st.en);
@@ -2384,7 +2428,7 @@ function igBook(spec){
   const key=e=>{if(!document.querySelector('.igb'))return;
     if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,textarea,select')||document.querySelector('dialog[open]'))return;
     const k=e.key.toLowerCase(),n=st.bk?.entries.length||0;let hit=true;
-    if(k=='escape')location.hash=spec.back;
+    if(k=='escape'){if(!e.repeat)goBack()}
     else if(k=='w'||k=='ㅈ'){if(st.b>0)showB(st.b-1)}
     else if(k=='s'||k=='ㄴ'){if(st.b<spec.books.length-1)showB(st.b+1)}
     else if(k=='a'||k=='ㅁ'){if(st.e>0){st.en=false;showE(st.e-1)}}
@@ -2634,3 +2678,74 @@ if(/^https?:$/.test(location.protocol)&&!navigator.connection?.saveData)addEvent
     const l=document.createElement('link');l.rel='prefetch';l.as='script';l.href=`data/${n}.js`;document.head.append(l);
   }
 },1200));
+
+/* ===== 인게임 조작 (2026-12-23) =====
+   화면 아래 키 표기, 커서를 따라 살짝 밀리는 메뉴, 누른 키 반응. 첫 route()보다 뒤에 있으므로 function 선언만 쓴다. */
+function footKeys(){
+  if(document.querySelector('dialog[open]'))return [[['Esc'],'닫기']];
+  const now=screenOf(),keys=[];
+  const book=$('main .igb');
+  if($('main .igl'))keys.push([['W','S'],'분류'],[['A','D'],'페이지 변경']);
+  else if(book)keys.push([['W','S'],book.dataset.unit],[['A','D'],'글']);
+  else{
+    keys.push([['/'],'검색']);
+    if(now.kind=='chrono')keys.push([['‹','›'],'페이지 변경']);
+    if(now.kind=='s')keys.push([['‹','›'],'앞뒤 장']);
+  }
+  keys.push([['Esc'],now.up?'닫기':'설정']);
+  return keys;
+}
+function syncFoot(){
+  const foot=$('#foot');if(!foot)return;
+  const code={'‹':'ArrowLeft','›':'ArrowRight',Esc:'Escape'};
+  const html=put(footKeys().map(([ks,label])=>ks.length>1
+    ?h`<span>${ks.map(k=>h`<button data-key="${code[k]||k}" aria-label="${label} (${k})"><kbd>${k}</kbd></button>`)}${label}</span>`
+    :h`<button class="${ks[0]=='Esc'?'esc':''}" data-key="${code[ks[0]]||ks[0]}"><kbd>${ks[0]}</kbd>${label}</button>`));
+  if(syncFoot.html!==html)foot.innerHTML=syncFoot.html=html;
+  // 창이 열리면 키 표기도 창 위로 올린다
+  if(!foot.showPopover)return;
+  const top=[...document.querySelectorAll('dialog[open]')].pop()||null;
+  if(syncFoot.top===top)return;
+  syncFoot.top=top;
+  foot.removeAttribute('popover');
+  if(top){foot.setAttribute('popover','manual');foot.showPopover()}
+}
+$('#foot')?.addEventListener('click',e=>{
+  const b=e.target.closest('[data-key]');if(!b)return;
+  b.blur();
+  document.body.dispatchEvent(new KeyboardEvent('keydown',{key:b.dataset.key,bubbles:true,cancelable:true}));
+});
+new MutationObserver(syncFoot).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});
+addEventListener('keydown',e=>{
+  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.matches?.('input,select,textarea'))return;
+  const key={ㅈ:'w',ㄴ:'s',ㅁ:'a',ㅇ:'d'}[e.key]||e.key.toLowerCase();
+  const b=$$('#foot [data-key]').find(x=>x.dataset.key.toLowerCase()==key);if(!b)return;
+  b.classList.add('pressed');setTimeout(()=>b.classList.remove('pressed'),150);
+},true);
+/* 인게임 메뉴처럼 커서 반대쪽으로 화면이 살짝 밀린다 */
+{
+  let x=0,y=0,tx=0,ty=0,raf=0;
+  const still=matchMedia('(prefers-reduced-motion: reduce)');
+  const step=()=>{
+    x+=(tx-x)*.14;y+=(ty-y)*.14;
+    const done=Math.abs(tx-x)<.05&&Math.abs(ty-y)<.05;
+    if(done){x=tx;y=ty}
+    for(const el of main.querySelectorAll('.clg-in,.igl-in,.igb-in,.tlg-frame,.bdv-in'))el.style.translate=`${x.toFixed(2)}px ${y.toFixed(2)}px`;
+    raf=done?0:requestAnimationFrame(step);
+  };
+  addEventListener('pointermove',e=>{
+    if(e.pointerType!=='mouse'||innerWidth<=860||still.matches)return;
+    tx=Math.round((.5-e.clientX/innerWidth)*innerWidth*.01);
+    ty=Math.round((.5-e.clientY/innerHeight)*innerHeight*.01);
+    if(!raf)raf=requestAnimationFrame(step);
+  },{passive:true});
+}
+/* 인게임 커서 설정 */
+function setGameCursor(on){
+  document.documentElement.classList.toggle('game-cur',on);
+  store.set('cur',on?'1':'0');
+  const b=$('#cur-tog');if(b){b.textContent=on?'인게임 커서 켜짐':'인게임 커서 꺼짐';b.ariaPressed=on}
+}
+setGameCursor(store.get('cur')!='0');
+$('#cur-tog')?.addEventListener('click',()=>setGameCursor(!document.documentElement.classList.contains('game-cur')));
+syncFoot();
