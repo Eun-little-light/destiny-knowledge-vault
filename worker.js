@@ -1,6 +1,6 @@
 // 보관소 번지 로그인: /auth/* 로그인·로그아웃, /api/me 닉네임, 나머지 /api/*는 번지 기록을 그대로 전달(정리는 account.js)
 // 정적 파일은 그대로 assets가 내보내고, 이 Worker는 /auth/*, /api/*에서만 먼저 돈다
-const api='https://www.bungie.net/Platform/'
+const api='https://www.bungie.net/Platform/',api1='https://www.bungie.net/d1/Platform/'
 const encoder=new TextEncoder()
 const cookie=(name,value,seconds)=>'__Host-'+name+'='+value+'; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age='+seconds
 function read(req,name){
@@ -94,12 +94,15 @@ export function emblemOf(item){
   const path=p=>/^\/[\w/.-]+$/.test(p||'')?p:'',banner=path(item?.secondarySpecial),c=item?.backgroundColor||{}
   return banner?[item.displayProperties?.name||'',banner,path(item.secondaryOverlay),`rgb(${[c.red,c.green,c.blue].map(n=>Number(n)||0)})`]:null
 }
-// 번지에 묻는 네 가지. m은 /api/me가 알려 준 계정, c는 캐릭터 번호, h는 문양 해시
+// 번지에 묻는 것들. m은 /api/me가 알려 준 계정, c는 캐릭터 번호, h는 문양 해시. /api/d1-*는 데스티니 1 기록
 const number=v=>/^\d{1,20}$/.test(v||'')
 const ASK={
   '/api/records':(m)=>m&&'Destiny2/'+m[1]+'/Profile/'+m[2]+'/?components=100,200,900',
   '/api/activities':(m,q)=>m&&number(q.get('c'))&&'Destiny2/'+m[1]+'/Account/'+m[2]+'/Character/'+q.get('c')+'/Stats/AggregateActivityStats/',
   '/api/collection':(m)=>m&&'Destiny2/'+m[1]+'/Profile/'+m[2]+'/?components=800',
+  '/api/d1-stats':(m)=>m&&'Destiny/Stats/Account/'+m[1]+'/'+m[2]+'/',
+  '/api/d1-activities':(m,q)=>m&&number(q.get('c'))&&'Destiny/Stats/AggregateActivityStats/'+m[1]+'/'+m[2]+'/'+q.get('c')+'/',
+  '/api/d1-grimoire':(m)=>m&&'Destiny/Vanguard/Grimoire/'+m[1]+'/'+m[2]+'/',
   '/api/emblem':(m,q)=>number(q.get('h'))&&'Destiny2/Manifest/DestinyInventoryItemDefinition/'+q.get('h')+'/?lc=ko'
 }
 async function guardian(req,url,env){
@@ -114,7 +117,7 @@ async function guardian(req,url,env){
   }
   async function call(path,wait,retry=true){
     if(!(data.expires>Date.now()+60000)&&data.refresh)await refresh()
-    const response=await fetch(api+path,{headers:{'X-API-Key':env.BUNGIE_API_KEY,Authorization:'Bearer '+data.access},redirect:'manual',signal:AbortSignal.timeout(wait)})
+    const response=await fetch((path.startsWith('Destiny/')?api1:api)+path,{headers:{'X-API-Key':env.BUNGIE_API_KEY,Authorization:'Bearer '+data.access},redirect:'manual',signal:AbortSignal.timeout(wait)})
     if(response.status===401){
       if(retry&&data.refresh){await refresh();return call(path,wait,false)}
       throw Error('expired')
@@ -134,11 +137,13 @@ async function guardian(req,url,env){
       return stream(await call(path,28000),cookies)
     }
     const user=await get('User/GetMembershipsForCurrentUser/')
+    // 데스티니 1은 Xbox(1)와 PlayStation(2)에만 있었다. 교차 저장으로 가려진 계정에도 기록이 남아 있다
+    const d1=(user.destinyMemberships||[]).filter(m=>/^\d+$/.test(m.membershipId)&&(m.membershipType===1||m.membershipType===2)).map(m=>m.membershipType+'.'+m.membershipId)
     const profiles=(user.destinyMemberships||[]).filter(m=>/^\d+$/.test(m.membershipId)&&Number.isInteger(m.membershipType)&&(!m.crossSaveOverride||m.crossSaveOverride===m.membershipType))
     if(!profiles.length)return reply({error:'noProfile'},404,cookies)
     const preferred=url.searchParams.get('platform')
     const current=profiles.find(m=>String(m.membershipType)===preferred)||profiles.find(m=>m.membershipId===user.primaryMembershipId)||profiles[0]
-    return reply({signedIn:true,name:current.bungieGlobalDisplayName||current.displayName||'수호자',platform:current.membershipType,platforms:profiles.map(m=>m.membershipType),member:current.membershipType+'.'+current.membershipId},200,cookies)
+    return reply({signedIn:true,name:current.bungieGlobalDisplayName||current.displayName||'수호자',platform:current.membershipType,platforms:profiles.map(m=>m.membershipType),member:current.membershipType+'.'+current.membershipId,d1},200,cookies)
   }catch(e){
     if(e.message==='expired')return reply({error:'expired'},401,[clear])
     return reply({error:'bungie'},502,cookies)
