@@ -1244,7 +1244,7 @@ body.hdr-off .rail{top:24px}
 .top-e::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 8px);background:linear-gradient(#0a0c10b3,#0a0c1000);z-index:1;pointer-events:none}
 @media(max-width:980px){.top-e{height:auto;min-height:calc(84px + env(safe-area-inset-top,0px))}}
 /* 상단 바가 숨었을 때 상태 표시줄 글자가 본문 위에서도 읽히도록 */
-body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#0b0d11e6;z-index:19;pointer-events:none}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#0b0d11;z-index:19;pointer-events:none}
 body{padding-bottom:env(safe-area-inset-bottom,0px)}
 #bar,body.hdr-off #bar{bottom:env(safe-area-inset-bottom,0px)}
 .wrap:not(.col-stage),.d2tl-in{padding-left:max(env(safe-area-inset-left,0px),clamp(16px,2.4vw,42px))!important;padding-right:max(env(safe-area-inset-right,0px),clamp(16px,2.4vw,42px))!important}
