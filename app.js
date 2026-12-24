@@ -1440,6 +1440,7 @@ function guide(){
     <p>설정에서 캠페인 공개 범위와 글자 크기, 줄 간격을 조절할 수 있습니다. 지식과 백과에는 이후의 사건도 기록되어 있으니 주의하세요.</p></div></section>
     <section><h2>조작 방법</h2><div><h3>탭과 페이지 이동</h3>
     <p><kbd>A</kbd> 이전 탭　<kbd>D</kbd> 다음 탭　상단 메뉴 양옆의 A, D 표시를 직접 눌러도 됩니다. 메뉴는 스토리, 수집품, 연표, 베테랑, 이용 안내, 업데이트 순서이며, 마지막 탭에서 한 번 더 이동하면 첫 탭으로 돌아옵니다.</p>
+    <p>휴대폰과 태블릿에서는 화면을 왼쪽으로 밀면 다음 탭, 오른쪽으로 밀면 이전 탭입니다. 연표에서는 연표가 먼저 움직이고, 맨 끝에서 한 번 더 밀면 탭이 넘어갑니다. 이야기나 지식을 읽는 화면에서는 탭이 넘어가지 않습니다.</p>
     <p><kbd>←</kbd> <kbd>→</kbd> 캠페인에서는 앞뒤 장으로, 지식과 그리모어에서는 번호가 매겨진 앞뒤 페이지로 이동합니다.</p>
     <p><kbd>Esc</kbd> 어느 화면에서든 방금 있던 화면으로 돌아갑니다. 앞뒤 장이나 다른 책으로 옮겨 다닌 뒤에도 한 번에 그 전 화면으로 나갑니다. 열린 창이 있으면 창부터 닫히고, 첫 화면에서는 게임처럼 설정이 열립니다.</p>
     <p>화면 오른쪽 아래에는 지금 화면에서 쓸 수 있는 키가 표시됩니다. 표시를 직접 눌러도 됩니다. 폰에서는 <kbd>Esc</kbd> 닫기만 보이며, 글을 내려 읽는 동안에는 숨었다가 위로 올리면 다시 나타납니다.</p></div>
@@ -1580,9 +1581,10 @@ function updates(){
       <p>수호자 여러분, 이번에는 궤도로 돌아가기 전에 화력팀이 남긴 이야기를 조금 더 들여다보겠습니다.</p>
     </div>
     <section aria-labelledby="patch-control">
-      <h2 id="patch-control">인게임 조작 · <time datetime="2026-12-23">2026.12.23</time></h2>
+      <h2 id="patch-control">인게임 조작 · <time datetime="2026-12-25">2026.12.25</time></h2>
       <div>
         <ul>
+          <li>휴대폰과 태블릿에서 화면을 좌우로 밀어 탭을 넘길 수 있습니다. 화면이 손가락을 따라 움직이고, 마지막 탭과 첫 탭은 서로 이어집니다.</li>
           <li>휴대폰과 세로로 든 태블릿의 연표를 PC와 같은 모습으로 바꿨습니다. 세로로 쌓지 않고, 좌우로 밀어 처음부터 끝까지 이어서 볼 수 있습니다.</li>
           <li>모든 화면에서 <kbd>Esc</kbd>를 누르면 뒤로 돌아갑니다. 첫 화면에서는 설정이 열립니다.</li>
           <li>게임처럼 화면 아래에 조작 키를 표시합니다. 화면마다 쓸 수 있는 키가 바뀌고, 누르면 그대로 작동합니다. 목록과 지식, 연표에 따로 있던 키 표시는 이 자리로 모았습니다.</li>
@@ -1767,6 +1769,8 @@ const R={home,cases,guide,updates,collections,weapons:()=>collections('weapons')
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 const visits=new Map();
 let currentVisit=null,visitNumber=0,resetHeader=()=>{};
+// 화면이 스스로 쪽을 넘길 수 있는지(연표). 넘길 쪽이 남아 있으면 탭 스와이프보다 먼저다
+let pageTurns=()=>false;
 /* Esc로 뒤로 가기: 지나온 화면의 종류와 깊이를 방문 기록에 함께 적어 두고, 같은 종류의 화면(앞뒤 장, 다른 책)은 건너뛰어 돌아간다. */
 let trail=null,trailGoingBack=false;
 function screenOf(hash=location.hash){
@@ -1868,7 +1872,7 @@ async function route(){
   const back=trailGoingBack;trailGoingBack=false;
   pageScope.abort();resetPhotos();pageScope=new AbortController();
   const {signal}=pageScope;
-  clearInterval(heroTm);clearInterval(heroQTm);heroCtrl=null;
+  clearInterval(heroTm);clearInterval(heroQTm);heroCtrl=null;pageTurns=()=>false;
   main.onmouseover=main.onmouseout=main.onclick=null;
   try{if(dlg?.open)dlg.close();if(sdlg?.open)sdlg.close();if(setdlg?.open)setdlg.close()}catch{}
   const navKey=['weapons','armor','gear','lore','codex','cases','acts'].includes(k)?'collections':(k=='s'||!k?'home':k);
@@ -1889,6 +1893,8 @@ async function route(){
 }
 const prog=()=>{const a=$('.read article'),b=$('#bar');if(!a){if(b.style.transform!=='scaleX(0)')b.style.transform='scaleX(0)';return}const r=a.getBoundingClientRect();b.style.transform=`scaleX(${Math.min(1,Math.max(0,(innerHeight-r.top)/r.height))})`};
 addEventListener('hashchange',route);
+// 터치로 좌우로 밀어 탭 넘기기. 장이나 책을 읽는 화면에서는 읽던 자리를 잃지 않게 넘기지 않는다
+{const hrefs=()=>$$('#top .nav-tabs a').map(a=>a.getAttribute('href'));tabSwipe({main,tabs:hrefs,at:()=>hrefs().indexOf(location.hash||'#home'),show:route,hold:n=>pageTurns(n)})}
 document.addEventListener('click',e=>{
   const art=e.target.closest('.cut-open');
   if(art){
@@ -2174,7 +2180,8 @@ function chronoD2(){
       el.addEventListener('mouseleave',hide);
     });
   };
-  timelineInput(main,pageScope.signal,step=>!slideMq.matches&&canMove(step),move);
+  pageTurns=step=>!slideMq.matches&&canMove(step);
+  timelineInput(main,pageScope.signal,pageTurns,move);
   slideMq.addEventListener('change',()=>{if($('#tlg')){visit.tlgAt=null;draw()}},{signal:pageScope.signal});
   // 화면의 ‹ › 표시대로 방향키로도 쪽을 넘김
   addEventListener('keydown',e=>{if(!$('#tlg')||e.ctrlKey||e.metaKey||e.altKey||e.target.matches?.('input,select,textarea')||document.querySelector('dialog[open]'))return;

@@ -2084,3 +2084,7 @@ body.hdr-off #top{transform:translateY(calc(-100% - 26px))}
 /* 아이폰 사파리는 화면 맨 위에 고정된 불투명한 요소가 없으면 상태 표시줄 뒤로 본문을 흐리게 비춘다(높이 10px 이하는 무시, WebKit fixedContainerEdges). 그래서 색 띠를 늘 둔다 */
 #notch{position:fixed;inset:0 0 auto;z-index:19;height:env(safe-area-inset-top,0px);background-color:#0b0d11}
 @supports (-webkit-touch-callout:none){#notch{height:max(12px,env(safe-area-inset-top,0px))}}
+
+/* ===== 탭 스와이프 (swipe.js, 2026-12-25) ===== */
+@media(any-pointer:coarse){html,body{overscroll-behavior-x:none}body{overflow-x:clip}main{touch-action:pan-y pinch-zoom}}
+.gone{position:fixed!important;margin:0!important;z-index:5;pointer-events:none;will-change:transform}
