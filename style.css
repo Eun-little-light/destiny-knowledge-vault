@@ -1788,8 +1788,8 @@ button.bdv-it{cursor:pointer}button.bdv-it:hover{border-color:#fff;background:#6
 /* 배경: 연표를 뺀 모든 화면을 수집품과 같은 색으로 (2026-12-21 사용자 요청) */
 body{background:linear-gradient(180deg,#8f8790 0,#6d6771 55%,#5d5862 100%)!important;background-attachment:fixed!important}
 :root{--dim:#e7e5eb;--ink:#fff}
-body:not(:has(.tlg)) main{text-shadow:0 1px 2px rgba(0,0,0,.25)}
-body:not(:has(.tlg)) .ph p,body:not(:has(.tlg)) .count{color:#eeedf1}
+body:not(:has(#main>.tlg)) main{text-shadow:0 1px 2px rgba(0,0,0,.25)}
+body:not(:has(#main>.tlg)) .ph p,body:not(:has(#main>.tlg)) .count{color:#eeedf1}
 
 /* ===== 본문 UI를 수집품(인게임) 톤으로 (2026-12-21, 상단 바 제외) ===== */
 main,dialog,.it-tip{--bg:#66606a;--bg2:#4a464f;--panel:rgba(44,44,50,.78);--line:rgba(255,255,255,.2);--link:#f3dc8f}
@@ -2087,4 +2087,4 @@ body.hdr-off #top{transform:translateY(calc(-100% - 26px))}
 
 /* ===== 탭 스와이프 (swipe.js, 2026-12-25) ===== */
 @media(any-pointer:coarse){html,body{overscroll-behavior-x:none}body{overflow-x:clip}main{touch-action:pan-y pinch-zoom}}
-.gone{position:fixed!important;margin:0!important;z-index:5;pointer-events:none;will-change:transform}
+.pane{position:fixed!important;left:0;width:100%;margin:0!important;overflow:hidden;contain:strict;z-index:5;pointer-events:none;will-change:transform}

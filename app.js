@@ -17,7 +17,8 @@ function notePre(n){
   try{const k=location.hash.slice(1).split('/')[0]||'home',m=JSON.parse(localStorage.getItem('bnPre')||'{}'),a=m[k]||[];
     if(!a.includes(n)&&a.length<8){m[k]=[...a,n];localStorage.setItem('bnPre',JSON.stringify(m))}}catch{}
 }
-const main=$('#main'),dlg=$('#dlg'),sdlg=$('#sdlg'),setdlg=$('#setdlg');
+let main=$('#main');
+const dlg=$('#dlg'),sdlg=$('#sdlg'),setdlg=$('#setdlg');
 
 const limit=()=>{const stop=store.get('spoil'),i=STORY.findIndex(s=>s.id===stop);return i<0?STORY.length-1:i};
 const seen=s=>STORY.indexOf(s)<=limit();
@@ -255,12 +256,20 @@ function startHero(baseSlides,first){
   };
   go(first?Math.max(0,slides.findIndex(s=>s.id===first)):0);run();
 }
+// 출시 순서대로 확장팩·시즌의 키 아트를 한 장씩
+const heroSlides=()=>STORY.filter(seen).filter(s=>!HERO_NONE.has(s.id)).map(s=>({id:s.id,src:`img/${HERO_ART.has(s.id)?'hero/':''}${s.id}.jpg`,t:s.t,d1:isD1Story(s)}));
+// 탭을 밀 때 미리 보일 대문: 첫 그림과 첫 대사
+function firstHero(root){
+  const slides=heroSlides(),first=progressFirst(),s=slides[Math.max(0,slides.findIndex(x=>x.id===first))],im=root.querySelector('.hslide');
+  if(!s||!im)return;
+  im.dataset.cover=s.id;im.src=A(s.src);im.classList.add('on');
+  const [who,line]=heroPool(s)[0]||['',s.t];
+  root.querySelector('.hero-cap').innerHTML=who?h`<div><p>“${line}”</p><span>— ${who}</span></div>`:h`<div><p>${s.t}</p></div>`;
+}
 function home(){
-  clearInterval(heroTm);clearInterval(heroQTm);
   const vis=STORY.filter(seen),last=STORY.find(s=>s.id==store.get('last')&&seen(s));
   const sagas=[...new Set(vis.map(s=>s.g))];
-  // 출시 순서대로 확장팩·시즌의 키 아트를 한 장씩
-  const baseSlides=vis.filter(s=>!HERO_NONE.has(s.id)).map(s=>({id:s.id,src:`img/${HERO_ART.has(s.id)?'hero/':''}${s.id}.jpg`,t:s.t,d1:isD1Story(s)}));
+  const baseSlides=heroSlides();
   main.innerHTML=h`${heroFrame()}
   <div class="wrap">
     ${STORY.length?h`<div class="home-bar"><a class="hb-main" href="#s/${(last||STORY[0]).id}"><small>${last?'이어 읽기':'여정 시작하기'}</small><b>${last?last.t:STORY[0].t} →</b></a><a class="hb-sub" href="#veteran">베테랑 기록 열기 →</a></div>`:''}
@@ -269,6 +278,7 @@ function home(){
       return h`<article class="bt-card${campDone(e.id)?' is-done':''}" data-sid="${e.id}"><a class="bt-bg" href="#s/${e.id}">${img(e)}</a><div class="bt-in"><div class="bt-top"><img class="bt-ico" src="${A(tlIco(e.id))}" alt="" data-gone>${eraTag(isD1Story(e))}</div><div class="bt-btm"><a class="bt-ttl" href="#s/${e.id}"><small lang="en">${e.en} · ${e.d.slice(0,4)}</small><h3>${e.t}${campMark(e.id)}</h3><p>${TLG_TAG[e.id]||e.s}</p></a>${sea.length?h`<div class="bt-seas">${sea.map(s=>h`<a href="#s/${s.id}" data-sid="${s.id}">${s.t.replace(/^(시즌: |에피소드: )/,'')}</a>`)}</div>`:''}</div></div></article>`;
     })}</div>`)}
   </div>`;
+  clearInterval(heroTm);clearInterval(heroQTm);
   startHero(baseSlides,progressFirst());
   // 메인 캠페인 카드·시즌 호버 팝업 미리보기
   const bySid=new Map(vis.map(s=>[s.id,s]));
@@ -1770,7 +1780,7 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
 const visits=new Map();
 let currentVisit=null,visitNumber=0,resetHeader=()=>{};
 // 화면이 스스로 쪽을 넘길 수 있는지(연표). 넘길 쪽이 남아 있으면 탭 스와이프보다 먼저다
-let pageTurns=()=>false;
+let pageTurns=()=>false,swiper=null;
 /* Esc로 뒤로 가기: 지나온 화면의 종류와 깊이를 방문 기록에 함께 적어 두고, 같은 종류의 화면(앞뒤 장, 다른 책)은 건너뛰어 돌아간다. */
 let trail=null,trailGoingBack=false;
 function screenOf(hash=location.hash){
@@ -1889,12 +1899,35 @@ async function route(){
   }
   const s=k=='s'&&STORY.find(s=>s.id==id);
   document.title=(s?s.t+' · ':k==='cases'?(CASES.find(x=>x.slug===id&&caseAvailable(x))?.title||'사건 기록')+' · ':k==='guide'?'이용 안내 · ':k==='updates'?'업데이트 로그 · ':'')+'데스티니 지식 컨텐츠 금고';
-  restoreVisit(visit,signal);prog();syncFoot();
+  restoreVisit(visit,signal);prog();syncFoot();swiper?.ready();
 }
 const prog=()=>{const a=$('.read article'),b=$('#bar');if(!a){if(b.style.transform!=='scaleX(0)')b.style.transform='scaleX(0)';return}const r=a.getBoundingClientRect();b.style.transform=`scaleX(${Math.min(1,Math.max(0,(innerHeight-r.top)/r.height))})`};
 addEventListener('hashchange',route);
 // 터치로 좌우로 밀어 탭 넘기기. 장이나 책을 읽는 화면에서는 읽던 자리를 잃지 않게 넘기지 않는다
-{const hrefs=()=>$$('#top .nav-tabs a').map(a=>a.getAttribute('href'));tabSwipe({main,tabs:hrefs,at:()=>hrefs().indexOf(location.hash||'#home'),show:route,hold:n=>pageTurns(n)})}
+const tabHrefs=()=>$$('#top .nav-tabs a').map(a=>a.getAttribute('href'));
+// 옆 탭의 첫 화면을 그림으로만 만든다. 화면 함수를 #main 대신 빈 칸으로 돌려 HTML을 넘기는 순간 멈추므로 뒤따르는 동작은 붙지 않는다
+async function sketchTab(href){
+  const name=href.slice(1),box=document.createElement('main');
+  if(name==='collections')box.innerHTML=await collectionsD2(true);
+  else{
+    const real=main,stop={};
+    try{main={set innerHTML(v){stop.html=v;throw stop}};R[name]()}catch(e){if(e!==stop)throw e}finally{main=real}
+    box.innerHTML=stop.html;
+  }
+  if(name==='home')firstHero(box);
+  // 같은 id가 둘이 되면 화면 함수가 엉뚱한 것을 집는다
+  box.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+  return box;
+}
+function settleTab(root){
+  const slide=root.querySelector('.tlg-slide');
+  if(slide&&root!==main)slide.scrollLeft=slide.lastElementChild.offsetLeft;
+  root.querySelectorAll('img[data-lazy]').forEach(el=>{const r=el.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)resolvePhoto(el)});
+  const hero=root===main&&root.querySelector('.home-hero');
+  // 대문 그림이 다 떠오를 때까지
+  if(hero)return new Promise(f=>hero.addEventListener('transitionend',f,{once:true}));
+}
+swiper=tabSwipe({main,tabs:tabHrefs,at:()=>tabHrefs().indexOf(location.hash||'#home'),sketch:sketchTab,show:route,settle:settleTab,hold:n=>pageTurns(n)});
 document.addEventListener('click',e=>{
   const art=e.target.closest('.cut-open');
   if(art){
@@ -2180,23 +2213,25 @@ function chronoD2(){
       el.addEventListener('mouseleave',hide);
     });
   };
+  // 먼저 그린다. 탭을 밀 때 쓰는 미리보기는 여기서 멈춰 아래 동작을 붙이지 않는다
+  draw();
   pageTurns=step=>!slideMq.matches&&canMove(step);
   timelineInput(main,pageScope.signal,pageTurns,move);
   slideMq.addEventListener('change',()=>{if($('#tlg')){visit.tlgAt=null;draw()}},{signal:pageScope.signal});
   // 화면의 ‹ › 표시대로 방향키로도 쪽을 넘김
   addEventListener('keydown',e=>{if(!$('#tlg')||e.ctrlKey||e.metaKey||e.altKey||e.target.matches?.('input,select,textarea')||document.querySelector('dialog[open]'))return;
     const d=e.key=='ArrowRight'?1:e.key=='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();move(d)},{signal:pageScope.signal});
-  draw();
 }
 R.chrono=chronoD2;
 
 /* 인게임 수집품 화면 (아이템 3x2 + 최근 발견 + 기록 + 문양), 상세 화면은 기존 collections 그대로 */
-async function collectionsD2(){
+// sketch: 탭을 밀 때 미리 보일 HTML만 돌려준다
+async function collectionsD2(sketch){
   const at=location.hash,scope=pageScope.signal;
-  main.innerHTML='<div class="wrap empty"><p>수집품 데이터를 불러오고 있습니다.</p></div>';
+  if(!sketch)main.innerHTML='<div class="wrap empty"><p>수집품 데이터를 불러오고 있습니다.</p></div>';
   const [W,AR,G,EMB,BD,CN]=await Promise.all([load('weapons'),load('armor'),load('gear'),load('emblems').catch(()=>[]),load('badges').catch(()=>[]),load('colnodes').catch(()=>null)]);
   const own=await ownIndex(),UI=own&&await load('colui').catch(()=>null);
-  if(location.hash!=at||scope.aborted)return;
+  if(!sketch&&(location.hash!=at||scope.aborted))return;
   const ARTS=Object.entries(CODEX).filter(([,v])=>v.c=='시즌 유물');
   const EX=[W,AR,G].reduce((n,L)=>n+L.filter(x=>x.r=='경이').length,0);
   const cards=[['exotic','경이',EX],['weapons','무기',W.length],['armor','방어구',AR.length],['artifacts','시즌 유물',ARTS.length],['equipment','장비',G.length],['flair','문양',EMB.length]];
@@ -2212,8 +2247,11 @@ async function collectionsD2(){
   // 번지 로그인 중이면 계정이 소지한 수 / 전체
   const OC=UI?Object.fromEntries(cards.map(([id])=>[id,own.count(colItems(UI[id]))])):null,sumO=OC&&Object.values(OC).reduce((a,v)=>[a[0]+v[0],a[1]+v[1]],[0,0]);
   const classDone=its=>own.count(its.map(x=>x[2])),badgeDone=b=>!own||b.c.some(([,its])=>{const [g,n]=classDone(its);return n&&g>=n});
-  const visit=currentVisit;let bp=visit.badgePage??0;
-  main.innerHTML=h`<div class="clg"><div class="clg-in">
+  const visit=sketch?{}:currentVisit;let bp=visit.badgePage??0;
+  const per=9,tot=Math.max(1,Math.ceil(BD.length/per));
+  const badgeCells=()=>h`${BD.slice(bp*per,(bp+1)*per).map(b=>h`<a class="clg-bc${badgeDone(b)?'':' no-own'}" href="#collections/badge/${b.h}" data-b="${b.h}" aria-label="${b.n}"><img src="${A(b.a)}" alt="" loading="lazy"></a>`)}`;
+  const badgeDots=()=>h`${Array.from({length:tot},(_,i)=>h`<i class="${i==bp?'on':''}"></i>`)}`;
+  const page=h`<div class="clg"><div class="clg-in">
     <section class="clg-l">
       <h2 class="clg-bar">${sp('아이템')} &nbsp;–&nbsp; ${sp(sumO?sumO.join('/'):total+'/'+total)}</h2>
       <div class="clg-grid">${cards.map(([id,ko,n])=>h`<a class="clg-card" href="#collections/${id}"><span class="clg-ic"><img class="col-em" src="${A(`img/col/${id}-ig.png`)}" alt="" aria-hidden="true"></span><span class="clg-nm">${ko}</span><span class="clg-ct">${OC?h`<b>${OC[id][0].toLocaleString()}</b><i>&thinsp;/&thinsp;${OC[id][1].toLocaleString()}</i>`:ct(id,n)}</span></a>`)}</div>
@@ -2222,16 +2260,18 @@ async function collectionsD2(){
       <h2 class="clg-bar">${sp('기록')}</h2>
       <div class="clg-recs">${recs.map(([href,ko,img])=>h`<a class="clg-rc" href="${href}" style="--rcbg:url('${A(img)}')"><span>${ko}</span></a>`)}</div>
       <h2 class="clg-bar">${sp('배지')} &nbsp;–&nbsp; ${sp(own?BD.filter(badgeDone).length+'/'+BD.length:String(BD.length))}</h2>
-      <div class="clg-bdg"><button class="clg-pg" id="bdg-p" aria-label="이전 배지">◀</button><div class="clg-bg" id="bdg-g"></div><button class="clg-pg" id="bdg-n" aria-label="다음 배지">▶</button></div>
-      <div class="clg-rdots" id="bdg-d"></div>
+      <div class="clg-bdg"><button class="clg-pg" id="bdg-p" aria-label="이전 배지">◀</button><div class="clg-bg" id="bdg-g">${badgeCells()}</div><button class="clg-pg" id="bdg-n" aria-label="다음 배지">▶</button></div>
+      <div class="clg-rdots" id="bdg-d">${badgeDots()}</div>
     </section>
   </div><div class="clg-tip" id="bdg-tip" aria-hidden="true"></div></div>`;
-  const per=9,tot=Math.max(1,Math.ceil(BD.length/per)),tip=$('#bdg-tip');
+  if(sketch)return page;
+  main.innerHTML=page;
+  const tip=$('#bdg-tip');
   document.body.append(tip);
   scope.addEventListener('abort',()=>tip.remove(),{once:true});
   const drawB=()=>{
-    $('#bdg-g').innerHTML=h`${BD.slice(bp*per,(bp+1)*per).map(b=>h`<a class="clg-bc${badgeDone(b)?'':' no-own'}" href="#collections/badge/${b.h}" data-b="${b.h}" aria-label="${b.n}"><img src="${A(b.a)}" alt="" loading="lazy"></a>`)}`;
-    $('#bdg-d').innerHTML=h`${Array.from({length:tot},(_,i)=>h`<i class="${i==bp?'on':''}"></i>`)}`;
+    $('#bdg-g').innerHTML=badgeCells();
+    $('#bdg-d').innerHTML=badgeDots();
     $$('#bdg-g [data-b]').forEach(el=>{
       el.onmouseenter=()=>{
         if(!finePtr())return;
