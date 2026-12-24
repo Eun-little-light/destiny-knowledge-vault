@@ -1454,7 +1454,7 @@ function guide(){
     <p><kbd>←</kbd> <kbd>→</kbd> 캠페인에서는 앞뒤 장으로, 지식과 그리모어에서는 번호가 매겨진 앞뒤 페이지로 이동합니다.</p>
     <p><kbd>Esc</kbd> 어느 화면에서든 방금 있던 화면으로 돌아갑니다. 앞뒤 장이나 다른 책으로 옮겨 다닌 뒤에도 한 번에 그 전 화면으로 나갑니다. 열린 창이 있으면 창부터 닫히고, 첫 화면에서는 게임처럼 설정이 열립니다.</p>
     <p>화면 오른쪽 아래에는 지금 화면에서 쓸 수 있는 키가 표시됩니다. 표시를 직접 눌러도 됩니다. 폰에서는 <kbd>Esc</kbd> 닫기만 보이며, 글을 내려 읽는 동안에는 숨었다가 위로 올리면 다시 나타납니다.</p></div>
-    <div><h3>홈 화면에 추가</h3><p>크롬은 ⋮ 메뉴의 홈 화면에 추가, 삼성 인터넷은 ≡ 메뉴의 현재 페이지 추가, 아이폰과 아이패드는 사파리 공유 메뉴의 홈 화면에 추가를 누르면 주소창 없이 앱처럼 열립니다.</p></div>
+    <div><h3>홈 화면에 추가</h3><p>크롬은 ⋮ 메뉴의 홈 화면에 추가, 삼성 인터넷은 ≡ 메뉴의 현재 페이지 추가, 아이폰과 아이패드는 사파리 공유 메뉴의 홈 화면에 추가를 누르면 주소창 없이 앱처럼 열립니다.</p><p>새 버전이 올라오면 다른 앱에 다녀왔을 때 저절로 적용됩니다. 계속 켜 두었다면 ‘새 버전이 있습니다’ 표시를 누르세요. 읽던 자리는 그대로 남습니다.</p></div>
     <div><h3>기록 찾기</h3><p><kbd>/</kbd> 또는 상단의 검색 버튼을 누른 뒤 이름을 입력하세요. <kbd>Esc</kbd>를 누르면 열린 창이 닫힙니다. 검색어를 입력하는 동안에는 A와 D로 탭이 바뀌지 않습니다.</p></div></section>
     <section><h2>금고 둘러보기</h2><div><h3>수호자의 발자취</h3>
     <p>지식, 백과, 사건 기록, 활동은 <a href="#collections">수집품</a> 오른쪽의 <b>기록</b>에서 엽니다. <a href="#cases">사건 기록</a>에서 한 사건의 전말을 읽으세요. 임무 이름이나 인물, 무기로 검색할 수 있습니다. 기록 끝에는 관련 캠페인과 그 사건에서 이어지는 이야기가 있습니다.</p>
@@ -1595,6 +1595,7 @@ function updates(){
       <div>
         <ul>
           <li>휴대폰과 태블릿에서 화면을 좌우로 밀어 탭을 넘길 수 있습니다. 화면이 손가락을 따라 움직이고, 마지막 탭과 첫 탭은 서로 이어집니다.</li>
+          <li>새 버전이 올라오면 앱을 껐다 켜지 않아도 됩니다. 다른 앱에 다녀오면 저절로 적용되고, 계속 켜 두셨다면 ‘새 버전이 있습니다’ 표시를 눌러 적용할 수 있습니다. 읽던 자리는 그대로 남습니다.</li>
           <li>휴대폰과 세로로 든 태블릿의 연표를 PC와 같은 모습으로 바꿨습니다. 세로로 쌓지 않고, 좌우로 밀어 처음부터 끝까지 이어서 볼 수 있습니다.</li>
           <li>모든 화면에서 <kbd>Esc</kbd>를 누르면 뒤로 돌아갑니다. 첫 화면에서는 설정이 열립니다.</li>
           <li>게임처럼 화면 아래에 조작 키를 표시합니다. 화면마다 쓸 수 있는 키가 바뀌고, 누르면 그대로 작동합니다. 목록과 지식, 연표에 따로 있던 키 표시는 이 자리로 모았습니다.</li>
@@ -1810,7 +1811,8 @@ function goBack(){
   }
   location.hash=now.up;
 }
-function enterVisit(){
+// 지금 화면에서 읽던 자리와 고른 것을 방문 기록에 적는다
+function keepVisit(){
   if(currentVisit?.ready){
     const v=currentVisit;
     v.y=scrollY;
@@ -1834,6 +1836,9 @@ function enterVisit(){
       for(let el=anchor;el!==main;el=el.parentElement)v.path.unshift(Array.prototype.indexOf.call(el.parentElement.children,el));
     }
   }
+}
+function enterVisit(){
+  keepVisit();
   let key=history.state?.dkvVisit;
   if(!key){
     key=Date.now()+'-'+(++visitNumber);
@@ -2636,7 +2641,23 @@ async function ownIndex(){
 }
 const colItems=T=>(T?.tabs||[]).flatMap(t=>t.l.flatMap(l=>[...(l.i||[]),...(l.s||[]).flatMap(s=>s[1])])).map(x=>x[2]);
 var guardian=(()=>{try{const g=JSON.parse(localStorage.getItem('bnGuardian')||'null');return g?.name&&/^https?:$/.test(location.protocol)?g:null}catch{return null}})();
-route();
+// 새 버전으로 다시 열린 화면이면 읽던 자리를 되살린다
+let kept=null;
+try{const [key,visit]=JSON.parse(sessionStorage.getItem('dkvKeep')||'[]');sessionStorage.removeItem('dkvKeep');if(key)visits.set(key,kept=visit)}catch{}
+route().then(()=>{
+  // 읽던 자리는 화면 가운데 글을 기준으로 맞추므로, 끝에 닿아 못 내려간 때만 손본다
+  if(!kept||scrollY+innerHeight<document.documentElement.scrollHeight-2)return;
+  // 본문이 늦게 채워지는 화면(지식)은 길이가 모자라 덜 내려간다. 직접 움직이기 전까지 3초 동안 마저 맞춘다
+  const y=kept.y,until=Date.now()+3000,quit=new AbortController();
+  for(const type of ['touchstart','wheel','keydown','hashchange'])addEventListener(type,()=>quit.abort(),{once:true,passive:true,signal:quit.signal});
+  let at=scrollY;
+  (function reach(){
+    if(quit.signal.aborted||Date.now()>until||scrollY!==at||at>=y-1)return;
+    scrollTo(0,y);at=scrollY;
+    requestAnimationFrame(reach);
+  })();
+});
+freshVersion({busy:()=>!!$('dialog[open]')||swiper?.moving(),keep(){keepVisit();sessionStorage.setItem('dkvKeep',JSON.stringify([history.state?.dkvVisit,currentVisit]))}});
 /* 스크롤 중에는 한 프레임에 한 번만 위치를 읽는다. */
 (()=>{
   const top=$('#top');
