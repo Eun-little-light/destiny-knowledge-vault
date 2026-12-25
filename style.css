@@ -2109,3 +2109,10 @@ html,body{overscroll-behavior-x:none}
 html:not([data-inst]) .inst,html:not([data-inst=button]) .inst [data-for=button],html:not([data-inst=menu]) .inst [data-for=menu],html:not([data-inst=safari]) .inst [data-for=safari],html:not([data-inst=other]) .inst [data-for=other],html:not([data-inst=done]) .inst [data-for=done]{display:none!important}
 @media not all and (display-mode:browser){.inst{display:none!important}}
 #inst-box p{font-size:13px;line-height:1.6;color:var(--dim);max-width:340px}
+
+/* 위에 떠서 열리는 창의 모서리(사용자 지시 2026-12-25). 네 사이트가 같은 값을 쓴다 */
+:root{--pop:12px}
+dialog:not(.cut-view),.it-tip,.cp-tip,.clg-tip,.tlg-pop,.d2tl-pop,#fresh{border-radius:var(--pop)}:is(.it-tip,.cp-tip,.clg-tip,.tlg-pop,.d2tl-pop){overflow:hidden}
+#fresh b{border-radius:6px}
+/* 윈도우의 각진 스크롤 막대가 둥근 모서리 밖으로 나오지 않게 길을 비운다 */
+dialog:not(.cut-view){scrollbar-width:thin;scrollbar-color:#ffffff73 transparent}
