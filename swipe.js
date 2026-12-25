@@ -5,16 +5,16 @@
    sketch(주소): 미리 보일 화면을 담은 <main>(Promise도 됨), show(): 바뀐 주소의 화면을 그린다(Promise도 됨),
    settle(el): 화면에 붙은 뒤 할 일(Promise면 기다린다), area(el): 밀기를 시작할 수 있는 곳이면 true,
    lay(pane): 화면 전체가 아니라 일부만 밀 때 옆 탭을 붙이고 자리를 맞춘다,
-   hold(n): 화면이 스스로 쪽을 넘길 수 있으면 true(n 1 다음, -1 이전)
-   돌려주는 ready()는 화면을 새로 그릴 때마다 부른다. moving()은 밀리는 중이면 true */
-function tabSwipe({main:stage,tabs,at,sketch,show,settle=()=>{},area,lay,hold=()=>false}){
-  if(!matchMedia('(any-pointer:coarse)').matches)return {ready(){},moving:()=>false};
+   loop: 양 끝을 이을지, open(주소): 넘어간 것을 적는 방법(기본은 주소창)
+   돌려주는 ready()는 화면을 새로 그릴 때마다 부른다. moving()은 밀리는 중이면 true, turn(n)은 밀지 않고 n쪽(1 다음, -1 이전)으로 넘긴다 */
+function tabSwipe({main:stage,tabs,at,sketch,show,settle=()=>{},area,lay,loop=true,open=href=>history.pushState(null,'',href)}){
+  if(!matchMedia('(any-pointer:coarse)').matches)return {ready(){},moving:()=>false,turn:()=>false};
   const K=.0165,calm=matchMedia('(prefers-reduced-motion:reduce)'),shift=x=>`translate3d(${x}px,0,0)`;
   const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:600}):setTimeout(f,1);
   const box=()=>typeof stage==='function'?stage():stage;
   area??=el=>box().contains(el);
   let main=box(),g=null,busy=false,slide=null,uncover=null,panes={},timer=0,turn=0;
-  const beside=n=>{const list=tabs(),i=at();return i<0?null:list[(i+n+list.length)%list.length]};
+  const beside=n=>{const list=tabs(),i=at();return i<0?null:loop?list[(i+n+list.length)%list.length]:list[i+n]??null};
   const place=(p,x)=>{p.el.style.transform=shift(x)};
   const clear=()=>{for(const p of Object.values(panes))p.el.remove();panes={}};
   const mount=el=>{
@@ -97,7 +97,7 @@ function tabSwipe({main:stage,tabs,at,sketch,show,settle=()=>{},area,lay,hold=()
     el.className='pane';el.inert=true;
     el.append(...main.cloneNode(true).childNodes);
     el.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
-    history.pushState(null,'',href);
+    open(href);
     Promise.resolve(show()).then(()=>main.classList.remove('view-in','view-back')).catch(console.error);
     ready();
     if(lay){const w=document.createElement('div');w.className=main.className;w.append(...el.childNodes);el.append(w)}
@@ -113,7 +113,7 @@ function tabSwipe({main:stage,tabs,at,sketch,show,settle=()=>{},area,lay,hold=()
     try{
       // 미리 그린 화면을 그 자리에 둔 채 아래에서 진짜 화면을 그리고 바꿔치기한다
       if(p){delete panes[n];clear();panes[n]=p;place(p,0)}
-      history.pushState(null,'',href);
+      open(href);
       const drawn=show();
       main.style.transform=main.style.willChange='';main.classList.remove('view-in','view-back');stop();
       if(p?.full){
@@ -140,18 +140,20 @@ function tabSwipe({main:stage,tabs,at,sketch,show,settle=()=>{},area,lay,hold=()
     if(!g.on){
       if(Math.hypot(x,y)<8)return;
       const n=x<0?1:-1,c=g;
-      if(Math.abs(x)<Math.abs(y)*1.2||e.touches.length>1||(!g.r&&(hold(n)||rolls(g.el,n)))){g=null;if(c.r)resume(c);return}
+      if(Math.abs(x)<Math.abs(y)*1.2||e.touches.length>1||(!g.r&&rolls(g.el,n))){g=null;if(c.r)resume(c);return}
       if(busy){if(e.cancelable)e.preventDefault();return}
       if(g.fwd===n){
         step(n);g.r+=n*innerWidth;draw(g.r);
-        if(hold(n)){g=null;resume({r:c.r});return}
       }
       g.fwd=0;
       if(!g.r){main=box();for(const k in panes)lay?.(panes[k].el)}
       g.on=true;g.x+=Math.sign(x)*8;main.classList.remove('view-in','view-back');main.style.willChange='transform';
     }
     if(e.cancelable)e.preventDefault();
-    g.d=g.r+t.clientX-g.x;g.p.push([t.clientX,e.timeStamp]);if(g.p.length>5)g.p.shift();
+    g.d=g.r+t.clientX-g.x;
+    // 더 넘길 쪽이 없으면 조금만 따라오다 돌아간다
+    if(!beside(g.d<0?1:-1))g.d*=.3;
+    g.p.push([t.clientX,e.timeStamp]);if(g.p.length>5)g.p.shift();
     g.f||=requestAnimationFrame(()=>{if(g?.on){g.f=0;draw(g.d)}});
   },{passive:false});
   document.addEventListener('touchcancel',()=>{
@@ -169,8 +171,14 @@ function tabSwipe({main:stage,tabs,at,sketch,show,settle=()=>{},area,lay,hold=()
     }
     const d=c.d,m=d-c.r,n=d<0?1:-1,q=c.p[0],l=c.p.at(-1),v=e.timeStamp-l[1]>90?0:(l[0]-q[0])/Math.max(1,l[1]-q[1]);
     const over=Math.abs(d)>Math.min(innerWidth*.25,180)&&v*d>=0,flick=Math.abs(v)>.25&&v*d>0&&Math.abs(m)>12;
-    (d&&m*d>0&&(over||flick)?go(n,d,v):back(d,v)).catch(console.error);
+    (d&&beside(n)&&m*d>0&&(over||flick)?go(n,d,v):back(d,v)).catch(console.error);
   },{passive:false});
+  function flip(n){
+    if(at()<0||Math.abs(n)!==1)return false;
+    if(busy)slide?.live?slide.anims.forEach(a=>a.finish()):uncover?.();
+    else if(!g&&beside(n)){main=box();for(const k in panes)lay?.(panes[k].el);go(n,0,0).catch(console.error)}
+    return true;
+  }
   ready();
-  return {ready,moving:()=>!!g||busy};
+  return {ready,turn:flip,moving:()=>!!g||busy};
 }

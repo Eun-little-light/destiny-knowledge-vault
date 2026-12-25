@@ -2091,3 +2091,14 @@ body.hdr-off #top{transform:translateY(calc(-100% - 26px))}
 /* ===== 새 버전 알림 (fresh.js, 2026-12-25) ===== */
 #fresh{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:14px;min-height:48px;padding:0 8px 0 18px;background:#14161c;border:1px solid #ffffff59;color:#fff;font:inherit;font-size:15px;white-space:nowrap;cursor:pointer;box-shadow:0 6px 24px #000a}
 #fresh b{padding:7px 14px;background:#fff;color:#0d0e12;font-size:14px}
+
+/* ===== 연표 스와이프 구역 (2026-12-25): 가운데는 타임라인, 위아래는 탭 ===== */
+.tlg-edge{display:none;position:absolute;left:0;right:0;z-index:1;touch-action:pan-y pinch-zoom}
+.tlg-edge.t{top:0;height:17%}.tlg-edge.b{bottom:0;height:14%}
+@media(any-pointer:coarse){.tlg-edge{display:block}.tlg-dots{z-index:2}}
+.tlg-stage>.pane{position:absolute!important;inset:0;contain:none;overflow:visible;z-index:auto}
+.pane .tlg-track{animation:none}
+/* 이어 붙인 타임라인: 화살표는 화면 양옆에 고정하고 가운데 선은 쪽 사이에서도 이어진다 */
+.tlg.slide .tlg-arr{z-index:2;width:max(26px,calc(var(--u)*48));top:calc(var(--u)*614)}
+.tlg.slide .tlg-arr.l{left:16px}.tlg.slide .tlg-arr.r{right:16px}
+.tlg.slide .tlg-page:not(:first-child) .tlg-axis{left:0}.tlg.slide .tlg-page:not(:last-child) .tlg-axis{right:0}

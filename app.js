@@ -1002,7 +1002,7 @@ function entry(k){
   cxLoreList(k);
 }
 // 타임라인을 다시 그려도 한 번의 관성 스크롤은 한 시대만 이동한다.
-function timelineInput(root,signal,canMove,move){
+function timelineInput(root,signal,canMove,move,touch=true){
   let sum=0,last=-Infinity,locked=false,direction=0;
   root.addEventListener('wheel',e=>{
     if(e.ctrlKey||e.metaKey||e.defaultPrevented)return;
@@ -1019,6 +1019,7 @@ function timelineInput(root,signal,canMove,move){
     sum+=Math.abs(delta)*(e.deltaMode===1?40:e.deltaMode===2?innerWidth:1);
     if(sum>=36){locked=true;move(step)}
   },{signal,passive:false});
+  if(!touch)return;
 
   let start=null;
   root.addEventListener('touchstart',e=>{
@@ -1450,7 +1451,7 @@ function guide(){
     <p>설정에서 캠페인 공개 범위와 글자 크기, 줄 간격을 조절할 수 있습니다. 지식과 백과에는 이후의 사건도 기록되어 있으니 주의하세요.</p></div></section>
     <section><h2>조작 방법</h2><div><h3>탭과 페이지 이동</h3>
     <p><kbd>A</kbd> 이전 탭　<kbd>D</kbd> 다음 탭　상단 메뉴 양옆의 A, D 표시를 직접 눌러도 됩니다. 메뉴는 스토리, 수집품, 연표, 베테랑, 이용 안내, 업데이트 순서이며, 마지막 탭에서 한 번 더 이동하면 첫 탭으로 돌아옵니다.</p>
-    <p>휴대폰과 태블릿에서는 화면을 왼쪽으로 밀면 다음 탭, 오른쪽으로 밀면 이전 탭입니다. 연표에서는 연표가 먼저 움직이고, 맨 끝에서 한 번 더 밀면 탭이 넘어갑니다. 이야기나 지식을 읽는 화면에서는 탭이 넘어가지 않습니다.</p>
+    <p>휴대폰과 태블릿에서는 화면을 왼쪽으로 밀면 다음 탭, 오른쪽으로 밀면 이전 탭입니다. 연표에서는 가운데 타임라인을 밀면 타임라인만 움직이고, 그 위나 아래를 밀면 탭이 넘어갑니다. 이야기나 지식을 읽는 화면에서는 탭이 넘어가지 않습니다.</p>
     <p><kbd>←</kbd> <kbd>→</kbd> 캠페인에서는 앞뒤 장으로, 지식과 그리모어에서는 번호가 매겨진 앞뒤 페이지로 이동합니다.</p>
     <p><kbd>Esc</kbd> 어느 화면에서든 방금 있던 화면으로 돌아갑니다. 앞뒤 장이나 다른 책으로 옮겨 다닌 뒤에도 한 번에 그 전 화면으로 나갑니다. 열린 창이 있으면 창부터 닫히고, 첫 화면에서는 게임처럼 설정이 열립니다.</p>
     <p>화면 오른쪽 아래에는 지금 화면에서 쓸 수 있는 키가 표시됩니다. 표시를 직접 눌러도 됩니다. 폰에서는 <kbd>Esc</kbd> 닫기만 보이며, 글을 내려 읽는 동안에는 숨었다가 위로 올리면 다시 나타납니다.</p></div>
@@ -1596,6 +1597,7 @@ function updates(){
         <ul>
           <li>휴대폰과 태블릿에서 화면을 좌우로 밀어 탭을 넘길 수 있습니다. 화면이 손가락을 따라 움직이고, 마지막 탭과 첫 탭은 서로 이어집니다.</li>
           <li>새 버전이 올라오면 앱을 껐다 켜지 않아도 됩니다. 다른 앱에 다녀오면 저절로 적용되고, 계속 켜 두셨다면 ‘새 버전이 있습니다’ 표시를 눌러 적용할 수 있습니다. 읽던 자리는 그대로 남습니다.</li>
+          <li>휴대폰과 태블릿에서 연표를 밀면 타임라인만 움직입니다. 제목과 양옆 화살표, 아래 막대는 제자리에 있고, 타임라인의 위나 아래를 밀면 탭이 넘어갑니다.</li>
           <li>휴대폰과 세로로 든 태블릿의 연표를 PC와 같은 모습으로 바꿨습니다. 세로로 쌓지 않고, 좌우로 밀어 처음부터 끝까지 이어서 볼 수 있습니다.</li>
           <li>모든 화면에서 <kbd>Esc</kbd>를 누르면 뒤로 돌아갑니다. 첫 화면에서는 설정이 열립니다.</li>
           <li>게임처럼 화면 아래에 조작 키를 표시합니다. 화면마다 쓸 수 있는 키가 바뀌고, 누르면 그대로 작동합니다. 목록과 지식, 연표에 따로 있던 키 표시는 이 자리로 모았습니다.</li>
@@ -1780,8 +1782,8 @@ const R={home,cases,guide,updates,collections,weapons:()=>collections('weapons')
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 const visits=new Map();
 let currentVisit=null,visitNumber=0,resetHeader=()=>{};
-// 화면이 스스로 쪽을 넘길 수 있는지(연표). 넘길 쪽이 남아 있으면 탭 스와이프보다 먼저다
-let pageTurns=()=>false,swiper=null;
+// line: 연표를 쪽 단위로 보일 때(PC 배치)의 쪽 넘기기. 연표 구역은 lineSwiper가, 그 위아래와 다른 화면은 swiper가 맡는다
+let swiper=null,line=null,lineSwiper=null;
 /* Esc로 뒤로 가기: 지나온 화면의 종류와 깊이를 방문 기록에 함께 적어 두고, 같은 종류의 화면(앞뒤 장, 다른 책)은 건너뛰어 돌아간다. */
 let trail=null,trailGoingBack=false;
 function screenOf(hash=location.hash){
@@ -1887,7 +1889,7 @@ async function route(){
   const back=trailGoingBack;trailGoingBack=false;
   pageScope.abort();resetPhotos();pageScope=new AbortController();
   const {signal}=pageScope;
-  clearInterval(heroTm);clearInterval(heroQTm);heroCtrl=null;pageTurns=()=>false;
+  clearInterval(heroTm);clearInterval(heroQTm);heroCtrl=null;line=null;
   main.onmouseover=main.onmouseout=main.onclick=null;
   try{if(dlg?.open)dlg.close();if(sdlg?.open)sdlg.close();if(setdlg?.open)setdlg.close()}catch{}
   const navKey=['weapons','armor','gear','lore','codex','cases','acts'].includes(k)?'collections':(k=='s'||!k?'home':k);
@@ -1932,7 +1934,11 @@ function settleTab(root){
   // 대문 그림이 다 떠오를 때까지
   if(hero)return new Promise(f=>hero.addEventListener('transitionend',f,{once:true}));
 }
-swiper=tabSwipe({main,tabs:tabHrefs,at:()=>tabHrefs().indexOf(location.hash||'#home'),sketch:sketchTab,show:route,settle:settleTab,hold:n=>pageTurns(n)});
+swiper=tabSwipe({main,tabs:tabHrefs,at:()=>tabHrefs().indexOf(location.hash||'#home'),sketch:sketchTab,show:route,settle:settleTab,
+  area:el=>main.contains(el)&&!el.closest?.('.tlg-slide,.tlg-stage,.tlg-arr')});
+lineSwiper=tabSwipe({main:()=>$('#main .tlg-stage>.tlg-track'),loop:false,tabs:()=>line?.tabs||[],at:()=>line?line.at():-1,
+  sketch:i=>line.sketch(i),open:i=>line.go(+i),show:()=>line.show(),area:el=>!!line&&!!el.closest?.('#main .tlg-stage'),
+  lay(el){const stage=$('#main .tlg-stage');if(el.parentElement!==stage)stage?.append(el)}});
 document.addEventListener('click',e=>{
   const art=e.target.closest('.cut-open');
   if(art){
@@ -2127,8 +2133,22 @@ function chronoD2(){
   const canMove=step=>pg+step>=0&&pg+step<total;
   // 폰과 세로로 든 태블릿: PC와 같은 쪽을 옆으로 이어 붙이고 좌우로 밀어서 본다
   const slideMq=matchMedia('(max-width:860px),(pointer:coarse) and (orientation:portrait),(pointer:coarse) and (max-height:500px)');
-  const move=step=>{if(!canMove(step)||!step)return;if(slideMq.matches)return slideTo(pg+step,true);pg+=step;visit.tlgPage=pg;draw()};
+  const move=step=>{if(!canMove(step)||!step)return;if(slideMq.matches)return slideTo(pg+step,true);if(lineSwiper?.turn(step))return;pg+=step;visit.tlgPage=pg;draw()};
   const bgOf=P=>P.n.find(n=>n[1]!='dlc')?.[0]||P.n[0][0];
+  // 옆 쪽 배경을 미리 받아 두어 넘길 때 비지 않게 한다
+  const warm=()=>[pg-1,pg+1].forEach(i=>{if(pages[i])new Image().src=A(`img/${bgOf(pages[i])}.jpg`)});
+  // 타임라인 위아래 구역. 여기서 밀면 타임라인이 아니라 탭이 넘어간다
+  const edges=new Raw('<i class="tlg-edge t"></i><i class="tlg-edge b"></i>');
+  const arrows=()=>h`<button class="tlg-arr l" id="tlg-prev" ${pg<=0?new Raw('disabled'):''} aria-label="이전 페이지">◀</button>
+          <button class="tlg-arr r" id="tlg-next" ${pg>=total-1?new Raw('disabled'):''} aria-label="다음 페이지">▶</button>`;
+  // 타임라인이 움직여도 제자리에 있는 것들(제목, 배경, 화살표, 아래 막대)을 지금 쪽에 맞춘다
+  function markPage(){
+    $('#tlg .tlg-hd').textContent=tlgSpace(pages[pg].g);
+    $('#tlg').style.setProperty('--tlbg',`url('${A(`img/${bgOf(pages[pg])}.jpg`)}')`);
+    $('#tlg-prev').disabled=pg<=0;$('#tlg-next').disabled=pg>=total-1;
+    $$('#tlg .tlg-dots button').forEach((b,n)=>b.setAttribute('aria-current',n==pg));
+    warm();
+  }
   function slideTo(i,smooth){
     const tr=$('#tlg .tlg-slide'),p=tr?.children[i];if(!p)return;
     tr.scrollTo({left:p.offsetLeft,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});
@@ -2138,14 +2158,15 @@ function chronoD2(){
       <div class="tlg-frame">
         <h1 class="tlg-hd">${tlgSpace(pages[pg].g)}</h1>
         <div class="tlg-slide" tabindex="0" aria-label="연표. 좌우로 밀어서 봅니다">${pages.map((P,i)=>h`<div class="tlg-page">
-          ${i?h`<button class="tlg-arr l" data-pg="${i-1}" aria-label="이전 페이지">◀</button>`:''}
           <div class="tlg-track"><i class="tlg-axis"></i>${P.n.map(node)}</div>
-          ${i<total-1?h`<button class="tlg-arr r" data-pg="${i+1}" aria-label="다음 페이지">▶</button>`:''}
         </div>`)}</div>
+        ${arrows()}${edges}
         <div class="tlg-dots">${pages.map((_,i)=>h`<button data-pg="${i}" aria-current="${i==pg}" aria-label="${i+1}페이지"></button>`)}</div>
       </div></div>`;
     const tr=$('#tlg .tlg-slide');
     $$('#tlg button[data-pg]').forEach(b=>b.onclick=()=>slideTo(+b.dataset.pg,true));
+    $('#tlg-prev').onclick=()=>move(-1);$('#tlg-next').onclick=()=>move(1);
+    warm();
     if(visit.tlgAt!=null)tr.scrollLeft=visit.tlgAt*tr.scrollWidth;else slideTo(pg);
     // 상단 바 높이나 화면 방향이 바뀌어 쪽 너비가 달라지면 보던 자리를 다시 맞춘다
     let wide=tr.scrollWidth;
@@ -2155,10 +2176,7 @@ function chronoD2(){
       visit.tlgAt=tr.scrollLeft/tr.scrollWidth;
       const mid=tr.scrollLeft+tr.clientWidth/2,i=Math.min(total-1,Math.floor(mid/(tr.scrollWidth/total)));
       if(i==pg)return;
-      pg=visit.tlgPage=i;
-      $('#tlg .tlg-hd').textContent=tlgSpace(pages[i].g);
-      $('#tlg').style.setProperty('--tlbg',`url('${A(`img/${bgOf(pages[i])}.jpg`)}')`);
-      $$('#tlg .tlg-dots button').forEach((b,n)=>b.setAttribute('aria-current',n==i));
+      pg=visit.tlgPage=i;markPage();
     },{passive:true});
   }
   const ico=id=>A(tlIco(id));
@@ -2182,23 +2200,34 @@ function chronoD2(){
       </div></div>`;
   };
   const draw=()=>{
-    if(slideMq.matches)return drawSlide();
+    if(slideMq.matches){line=null;return drawSlide()}
     visit.tlgAt=null;
     const P=pages[pg],bg=bgOf(P);
     main.innerHTML=h`<div class="tlg" id="tlg" style="--tlbg:url('${A(`img/${bg}.jpg`)}')">
       <div class="tlg-frame">
         <h1 class="tlg-hd">${tlgSpace(P.g)}</h1>
         <div class="tlg-stage">
-          <button class="tlg-arr l" id="tlg-prev" ${pg<=0?new Raw('disabled'):''} aria-label="이전 페이지">◀</button>
-          <div class="tlg-track"><i class="tlg-axis"></i>${P.n.map(node)}</div>
-          <button class="tlg-arr r" id="tlg-next" ${pg>=total-1?new Raw('disabled'):''} aria-label="다음 페이지">▶</button>
-        </div>
+          <i class="tlg-axis"></i>
+          <div class="tlg-track">${P.n.map(node)}</div>
+          ${arrows()}
+        </div>${edges}
         <div class="tlg-dots">${pages.map((_,i)=>h`<button data-pg="${i}" aria-current="${i==pg}" aria-label="${i+1}페이지"></button>`)}</div>
         <div class="tlg-pop" id="tlg-pop" aria-hidden="true"></div>
       </div></div>`;
     $('#tlg-prev')?.addEventListener('click',()=>move(-1));
     $('#tlg-next')?.addEventListener('click',()=>move(1));
     $$('.tlg-dots button').forEach(b=>b.onclick=()=>move(+b.dataset.pg-pg));
+    line={tabs:pages.map((_,i)=>String(i)),at:()=>pg,go(i){pg=visit.tlgPage=i},sketch(i){
+      const box=document.createElement('div');
+      box.innerHTML=h`<div class="tlg-track">${pages[i].n.map(node)}</div>`;
+      return box;
+    },show(){
+      $('#main .tlg-stage>.tlg-track').innerHTML=h`${pages[pg].n.map(node)}`;
+      markPage();hover();lineSwiper.ready();
+    }};
+    hover();warm();lineSwiper?.ready();
+  };
+  function hover(){
     $$('#tlg [data-bg]').forEach(a=>a.onmouseenter=()=>$('#tlg')?.style.setProperty('--tlbg',`url('${A(`img/${a.dataset.bg}.jpg`)}')`));
     const pop=$('#tlg-pop'),fr=$('#tlg .tlg-frame');
     const hide=()=>pop.classList.remove('on');
@@ -2217,11 +2246,10 @@ function chronoD2(){
       });
       el.addEventListener('mouseleave',hide);
     });
-  };
+  }
   // 먼저 그린다. 탭을 밀 때 쓰는 미리보기는 여기서 멈춰 아래 동작을 붙이지 않는다
   draw();
-  pageTurns=step=>!slideMq.matches&&canMove(step);
-  timelineInput(main,pageScope.signal,pageTurns,move);
+  timelineInput(main,pageScope.signal,step=>!slideMq.matches&&canMove(step),move,false);
   slideMq.addEventListener('change',()=>{if($('#tlg')){visit.tlgAt=null;draw()}},{signal:pageScope.signal});
   // 화면의 ‹ › 표시대로 방향키로도 쪽을 넘김
   addEventListener('keydown',e=>{if(!$('#tlg')||e.ctrlKey||e.metaKey||e.altKey||e.target.matches?.('input,select,textarea')||document.querySelector('dialog[open]'))return;
