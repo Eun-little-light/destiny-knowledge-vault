@@ -1625,6 +1625,7 @@ function updates(){
           <li>휴대폰과 태블릿에서 화면을 좌우로 밀어 탭을 넘길 수 있습니다. 화면이 손가락을 따라 움직이고, 마지막 탭과 첫 탭은 서로 이어집니다.</li>
           <li>새 버전이 올라오면 앱을 껐다 켜지 않아도 됩니다. 다른 앱에 다녀오면 저절로 적용되고, 계속 켜 두셨다면 ‘새 버전이 있습니다’ 표시를 눌러 적용할 수 있습니다. 읽던 자리는 그대로 남습니다.</li>
           <li>휴대폰과 태블릿에서 연표를 밀면 타임라인만 움직입니다. 제목과 양옆 화살표, 아래 막대는 제자리에 있고, 타임라인의 위나 아래를 밀면 탭이 넘어갑니다.</li>
+          <li>아이패드와 사파리에서 탭을 넘긴 직후 화면이 잠깐 비며 번쩍이던 문제를 고쳤습니다.</li>
           <li>기계의 분노 레이드에 나오는 대사제의 이름을 ‘보식’으로 바로잡았습니다. 사건 기록과 그리모어 카드에 모두 반영했습니다.</li>
           <li>노트북 트랙패드에서 두 손가락으로 좌우로 밀어 탭을 넘길 수 있습니다. 연표에서는 타임라인의 쪽이 넘어가고, 타임라인의 위나 아래에서 밀면 탭이 넘어갑니다.</li>
           <li>PC에서 메뉴를 누르거나 A와 D로 탭을 넘길 때도 옆 화면이 부드럽게 밀려 들어옵니다. 연표의 쪽도 같은 움직임으로 넘어갑니다.</li>
@@ -2191,7 +2192,10 @@ function chronoD2(){
   // 타임라인이 움직여도 제자리에 있는 것들(제목, 배경, 화살표, 아래 막대)을 지금 쪽에 맞춘다
   function markPage(){
     $('#tlg .tlg-hd').textContent=tlgSpace(pages[pg].g);
-    $('#tlg').style.setProperty('--tlbg',`url('${dimPic(bgOf(pages[pg]))}')`);
+    // 배경은 다 받은 뒤에 바꾼다. 받는 동안 비어 번쩍이지 않게 한다
+    const at=pg,box=$('#tlg'),url=dimPic(bgOf(pages[pg])),pic=new Image();
+    pic.src=url;
+    pic.decode().catch(()=>{}).then(()=>{if(pg===at)box.style.setProperty('--tlbg',`url('${url}')`)});
     $('#tlg-prev').disabled=pg<=0;$('#tlg-next').disabled=pg>=total-1;
     $$('#tlg .tlg-dots button').forEach((b,n)=>b.setAttribute('aria-current',n==pg));
     warm();

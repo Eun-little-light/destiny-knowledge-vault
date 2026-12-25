@@ -66,7 +66,7 @@ function tabSwipe({main:stage,tabs,at,sketch,show,settle=()=>{},area,lay,loop=tr
   const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:600}):setTimeout(f,1);
   const box=()=>typeof stage==='function'?stage():stage;
   area??=el=>box().contains(el);
-  let main=box(),g=null,busy=false,slide=null,uncover=null,panes={},timer=0,round=0,aim=null,goal=null,queue=null;
+  let main=box(),g=null,busy=false,slide=null,uncover=null,panes={},timer=0,round=0,aim=null,goal=null,queue=null,rest=0;
   const beside=n=>{if(aim?.n===n)return aim.href;const list=tabs(),i=at();return i<0?null:loop?list[(i+n+list.length)%list.length]:list[i+n]??null};
   const place=(p,x)=>{p.el.style.transform=shift(x)};
   const clear=()=>{for(const p of Object.values(panes))p.el.remove();panes={}};
@@ -79,12 +79,12 @@ function tabSwipe({main:stage,tabs,at,sketch,show,settle=()=>{},area,lay,loop=tr
   const mount=el=>{
     if(lay){align(el);return}
     const top=main.getBoundingClientRect().top+scrollY;
-    el.style.top=top+'px';el.style.height=`calc(100vh - ${top}px)`;
+    el.style.left='0';el.style.width=innerWidth+'px';el.style.top=top+'px';el.style.height=`calc(100vh - ${top}px)`;
     document.body.append(el);
   };
   // 새 화면에 스크롤 막대가 생기거나 없어지면 그만큼 미리 맞춘다
   const bar=(()=>{const e=document.createElement('div');e.style.cssText='position:absolute;visibility:hidden;width:50px;height:50px;overflow:scroll';document.body.append(e);const w=e.offsetWidth-e.clientWidth;e.remove();return w})();
-  const fit=el=>{if(bar&&!lay)el.style.width=innerWidth-(el.scrollHeight>el.clientHeight+1?bar:0)+'px'};
+  const fit=el=>{if(!lay)el.style.width=innerWidth-(el.scrollHeight>el.clientHeight+1?bar:0)+'px'};
   // 화면 밖에 있어 미뤄지는 첫 화면의 그림을 미리 받는다
   const eager=el=>el.querySelectorAll('img[loading=lazy]').forEach(i=>{const r=i.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)i.loading='eager'});
   // 옆 탭(n 1 다음, -1 이전)의 첫 화면을 화면 밖에 붙여 둔다
@@ -97,6 +97,7 @@ function tabSwipe({main:stage,tabs,at,sketch,show,settle=()=>{},area,lay,loop=tr
     const el=document.createElement(main.tagName),p=panes[n]={href,el};
     el.className='pane';el.inert=true;place(p,n*innerWidth);
     mount(el);
+    setTimeout(()=>{p.seen=true},250);
     const fill=made=>{if(!made||panes[n]!==p)return;el.append(...made.childNodes);settle(el);eager(el);p.full=true;align(el);fit(el)};
     try{const made=sketch(href);if(made?.then)p.wait=made.then(fill,console.error);else fill(made)}catch(e){console.error(e)}
     return p;
@@ -184,15 +185,20 @@ function tabSwipe({main:stage,tabs,at,sketch,show,settle=()=>{},area,lay,loop=tr
       if(p){delete panes[n];clear();panes[n]=p;place(p,0)}
       aim=goal=null;open(href);
       const drawn=show();
+      rest=scrollY;Promise.resolve(drawn).then(()=>{rest=scrollY},()=>{});
       main.style.transform=main.style.willChange='';main.classList.remove('view-in','view-back');stop();
       if(p?.full&&!queue){
-        main.style.visibility='hidden';
+        main.style.opacity='0';
         const early=new Promise(f=>{uncover=f});
         await Promise.race([Promise.resolve(drawn).then(()=>{main.classList.remove('view-in','view-back');return painted(main)}),early]);
+        // 아이패드와 사파리는 드러낸 화면을 한 박자 늦게 칠한다. 미리 그린 화면으로 덮어 둔 채 먼저 드러내고, 다 칠해진 뒤에 걷는다
+        main.style.opacity='';
+        await Promise.race([new Promise(f=>setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(f)),160)),early]);
       }
-    }finally{goal=null;uncover=null;main.style.visibility='';aim=null;stop();clear();busy=false;ready();const q=queue;queue=null;q?.()}
+    }finally{goal=null;uncover=null;main.style.opacity='';aim=null;stop();clear();busy=false;ready();const q=queue;queue=null;q?.()}
   }
-  addEventListener('scroll',()=>uncover?.(),{passive:true});
+  // 새 화면을 그리며 맨 위로 돌아간 것은 손으로 굴린 것이 아니다
+  addEventListener('scroll',()=>{if(Math.abs(scrollY-rest)>2)uncover?.()},{passive:true});
   addEventListener('resize',ready);
   // 넘어가는 도중에 화면을 누르면 바로 끝맺어 그 클릭이 새 화면에 닿게 한다
   addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&busy)slide?.live?slide.anims.forEach(a=>a.finish()):uncover?.()},true);
@@ -217,7 +223,13 @@ function tabSwipe({main:stage,tabs,at,sketch,show,settle=()=>{},area,lay,loop=tr
     g=null;aim=next;busy=true;
     const p=put(next.n);
     align(p.el);
-    Promise.race([p.wait,p.wait&&new Promise(f=>setTimeout(f,200))]).then(()=>go(next.n,r,0)).catch(console.error);
+    light(href);
+    // 방금 만든 화면은 제자리에 비치지 않게 겹쳐 한 번 칠한 뒤에 민다. 화면 밖에서 바로 밀면 아이패드와 사파리에서는 빈 화면이 지나간다
+    const first=!p.seen&&!r;
+    if(first){place(p,0);p.el.style.opacity='.001'}
+    Promise.race([p.wait,p.wait&&new Promise(f=>setTimeout(f,200))])
+      .then(()=>first&&Promise.race([painted(p.el).then(()=>new Promise(f=>setTimeout(()=>requestAnimationFrame(f),60))),new Promise(f=>setTimeout(f,320))]))
+      .then(()=>{if(first){place(p,next.n*innerWidth);p.el.style.opacity=''}return go(next.n,r,0)}).catch(console.error);
     return true;
   }
   function turn(n){
