@@ -5,7 +5,13 @@
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
-  "preview_urls": true,
+  // 지난 판의 임시 주소가 밖에 열리지 않게 한다
+  "preview_urls": false,
+  // 접속지마다 1분에 받는 횟수: API 300번, 로그인 20번
+  "ratelimits": [
+    {"name": "API_LIMIT", "namespace_id": "5401", "simple": {"limit": 300, "period": 60}},
+    {"name": "LOGIN_LIMIT", "namespace_id": "5402", "simple": {"limit": 20, "period": 60}}
+  ],
   "assets": {
     "directory": "./",
     "not_found_handling": "single-page-application",

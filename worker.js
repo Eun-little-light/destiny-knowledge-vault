@@ -2,13 +2,21 @@
 // 정적 파일은 그대로 assets가 내보내고, 이 Worker는 /auth/*, /api/*에서만 먼저 돈다
 const api='https://www.bungie.net/Platform/',api1='https://www.bungie.net/d1/Platform/'
 const encoder=new TextEncoder()
+// API 응답에는 _headers가 붙지 않으므로 여기서 같은 보호를 붙인다
+const SHIELD={'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'",'Cross-Origin-Resource-Policy':'same-origin','Strict-Transport-Security':'max-age=31536000'}
+// 다른 사이트의 화면이 부른 요청인지. 이 머리글을 보내지 않는 옛 브라우저는 통과시킨다
+const foreign=req=>['cross-site','same-site'].includes(req.headers.get('Sec-Fetch-Site'))
+// 한 접속지에서 1분에 너무 많이 부르면 번지에 묻지 않는다(wrangler.jsonc의 ratelimits). 제한 기능이 없거나 고장 나면 막지 않는다
+async function crowded(req,limiter){
+  try{return !(await limiter.limit({key:req.headers.get('CF-Connecting-IP')||'unknown'})).success}catch{return false}
+}
 const cookie=(name,value,seconds)=>'__Host-'+name+'='+value+'; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age='+seconds
 function read(req,name){
   const prefix='__Host-'+name+'='
   return req.headers.get('Cookie')?.split(/; */).find(x=>x.startsWith(prefix))?.slice(prefix.length)
 }
 function reply(data,status=200,cookies=[]){
-  const headers=new Headers({'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'})
+  const headers=new Headers(SHIELD)
   for(const c of cookies)headers.append('Set-Cookie',c)
   if(status===303){headers.set('Location',data);return new Response(null,{status,headers})}
   return Response.json(data,{status,headers})
@@ -65,6 +73,7 @@ async function callback(req,url,env){
   const fail=reason=>reply('/?login='+reason+'#home',303,[clearState])
   if(!state||state!==url.searchParams.get('state'))return fail('invalid')
   if(!code)return fail('cancel')
+  if(await crowded(req,env.LOGIN_LIMIT))return fail('upstream')
   let stage='service'
   try{
     const response=await token(env,{grant_type:'authorization_code',code})
@@ -83,7 +92,7 @@ async function callback(req,url,env){
 // 몇 MB짜리 번지 응답은 풀지 않고 압축된 그대로 브라우저로 흘려보낸다. 고르고 정리하는 일은 브라우저가 한다(무료 요금제의 실행 시간 10ms를 지키려는 것)
 function stream(response,cookies){
   if(!response.ok||!/json/.test(response.headers.get('Content-Type')||''))throw Error('bungie')
-  const headers=new Headers({'Content-Type':'application/json; charset=utf-8','Cache-Control':'private, no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'})
+  const headers=new Headers({'Content-Type':'application/json; charset=utf-8',...SHIELD})
   const packed=response.headers.get('Content-Encoding')
   if(packed)headers.set('Content-Encoding',packed)
   for(const c of cookies)headers.append('Set-Cookie',c)
@@ -151,6 +160,10 @@ async function guardian(req,url,env){
 export default {
   async fetch(req,env){
     const url=new URL(req.url),path=url.pathname,origin=url.origin
+    if(path.startsWith('/api/')){
+      if(foreign(req))return reply({},403)
+      if(await crowded(req,env.API_LIMIT))return reply({error:'busy'},429)
+    }
     if(path==='/auth/logout'){
       if(req.method!=='POST'||req.headers.get('Origin')!==origin)return reply({},403)
       return reply({signedIn:false},200,[clear,clearState])
