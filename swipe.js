@@ -8,7 +8,59 @@
    loop: 양 끝을 이을지, open(주소): 넘어간 것을 적는 방법(기본은 주소창)
    from(): 메뉴로 넘길 때 지금 탭의 차례(안쪽 화면이면 딸린 탭), light(주소): 넘어가기 시작할 때 메뉴 표시를 옮긴다,
    stock: 옆 탭을 쉬는 동안 미리 그려 둘지
+   area(el,e): 트랙패드로 밀 때는 그 이벤트도 받는다
    돌려주는 ready()는 화면을 새로 그릴 때마다 부른다. moving()은 밀리는 중이면 true, turn(n)은 n쪽(1 다음, -1 이전)으로, to(주소)는 그 탭으로 넘기고 넘길 수 없으면 false, warm(주소)는 미리 그려 둔다 */
+// 노트북 트랙패드: 두 손가락으로 좌우로 밀면 터치처럼 화면이 따라온다. 트랙패드는 손을 뗀 때를 알려 주지 않으므로
+// 충분히 밀었거나 빠르게 밀고 느려지면 넘기고, 그 뒤에 남은 관성은 흘려보낸다. 한 번 밀면 한 탭만 넘어간다
+const trackpad=(()=>{
+  const users=[];
+  let own=null,axis='',last=-1e9,sx=0,sy=0,m=0,peak=0,low=0,up=0,side=0,fall=0,done=false,timer=0,log=[];
+  const reset=()=>{axis='';sx=sy=m=peak=low=up=side=fall=0;done=false;log=[]};
+  // 관성이 줄어들다 다시 빨라지거나 방향이 바뀌면 새로 민 것이다
+  const again=(x,a)=>{
+    if(a>=4&&Math.sign(x)!==dir())return true;
+    if(a>peak){peak=low=a;up=0;return false}
+    up=low<peak*.5&&a>low*2&&a>low+8?up+1:0;
+    if(!up)low=Math.min(low,a);
+    return up>1;
+  };
+  const dir=()=>m<0?1:-1;
+  const end=pass=>{
+    clearTimeout(timer);
+    const q=log[0],l=log.at(-1),v=log.length>1?(l[0]-q[0])/Math.max(1,l[1]-q[1]):0,o=own;
+    own=null;done=true;low=peak;
+    o.drop(pass,dir(),pass?v:0);
+  };
+  document.addEventListener('wheel',e=>{
+    if(e.ctrlKey||e.shiftKey||e.metaKey||e.altKey||e.deltaMode||e.defaultPrevented)return;
+    const x=e.deltaX,y=e.deltaY,a=Math.abs(x),t=e.timeStamp,hold=()=>{if(e.cancelable)e.preventDefault()};
+    side=axis==='y'&&a>3&&a>Math.abs(y)*2?side+1:0;
+    // 넘긴 뒤 바로 위아래로 굴리면 막지 않는다
+    fall=done&&Math.abs(y)>4&&Math.abs(y)>a*2?fall+1:0;
+    if(!own&&(t-last>120||(done&&x&&again(x,a))||side>2||fall>2))reset();
+    last=t;
+    if(axis==='y'||axis==='off')return;
+    if(done){hold();return}
+    if(!axis){
+      sx+=x;sy+=y;
+      const flat=Math.abs(sx)>Math.abs(sy)*1.2,u=sx&&Math.abs(sx)>=Math.abs(sy)&&users.find(u=>u.can(e,sx>0?1:-1));
+      if(u)hold();
+      if(Math.hypot(sx,sy)<6)return;
+      if(!flat){axis='y';return}
+      if(!u){axis='off';return}
+      if(!u.grab(sx>0?1:-1))return;
+      own=u;axis='x';
+    }
+    hold();
+    m-=x;peak=Math.max(peak,a);
+    log.push([m,t]);if(log.length>5)log.shift();
+    if(!own.pull(-x)){own=null;done=true;low=peak;return}
+    clearTimeout(timer);
+    if(Math.sign(x)===dir()&&(Math.abs(m)>Math.min(innerWidth*.25,180)||(peak>=12&&a<peak*.6&&Math.abs(m)>40)))end(true);
+    else timer=setTimeout(end,100,false);
+  },{passive:false});
+  return users;
+})();
 function tabSwipe({main:stage,tabs,at,sketch,show,settle=()=>{},area,lay,loop=true,open=href=>history.pushState(null,'',href),from=at,light=()=>{},stock=true}){
   const K=.0165,calm=matchMedia('(prefers-reduced-motion:reduce)'),shift=x=>`translate3d(${x}px,0,0)`;
   const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:600}):setTimeout(f,1);
@@ -152,10 +204,10 @@ function tabSwipe({main:stage,tabs,at,sketch,show,settle=()=>{},area,lay,loop=tr
   };
   // href 탭으로 옮긴다. 넘어가는 도중에 다시 누르면 지금 자리에서 이어 간다
   function to(href,n){
-    if(calm.matches||g?.on||!tabs().includes(href))return false;
+    if(calm.matches||(g?.on&&!g.pad)||!tabs().includes(href))return false;
     const next=aimAt(href,n);
     if(!next)return busy;
-    let r=0;
+    let r=g?.pad?g.d:0;
     if(slide?.live){
       const held=seize();
       r=held.r;
@@ -178,6 +230,32 @@ function tabSwipe({main:stage,tabs,at,sketch,show,settle=()=>{},area,lay,loop=tr
     const next=!busy&&!g&&!calm.matches&&aimAt(href);
     if(next){aim=next;put(next.n);aim=null}
   }
+  trackpad.push({
+    can:(e,n)=>at()>=0&&!g?.on&&(busy||area(e.target,e))&&!(window.visualViewport?.scale>1.05)&&!e.target.closest?.('dialog,input:focus,textarea')&&(busy||!rolls(e.target,n)),
+    grab(n){
+      const held=slide?.live?seize():null;
+      if(busy){uncover?.();return false}
+      let r=held?.r||0,fwd=held?.fwd||0;
+      if(fwd===n){step(n);r+=n*innerWidth;draw(r);fwd=0}
+      if(!r){main=box();for(const k in panes)align(panes[k].el)}
+      g={pad:true,on:true,r,d:r,m:0,fwd};
+      main.classList.remove('view-in','view-back');main.style.willChange='transform';
+      return true;
+    },
+    pull(x){
+      if(!g?.pad)return false;
+      g.m+=x;g.d=g.r+g.m*(beside(g.m<0?1:-1)?1:.3);
+      g.f||=requestAnimationFrame(()=>{if(g?.pad){g.f=0;draw(g.d)}});
+      return true;
+    },
+    drop(pass,n,v){
+      const c=g;g=null;
+      if(!c?.pad)return;
+      draw(c.d);
+      // 넘어가던 쪽과 반대로 밀면 떠나던 탭으로 돌아간다
+      (pass&&!c.fwd&&beside(n)?go(n,c.d,v):back(c.d,v)).catch(console.error);
+    }
+  });
   const api={ready,to,turn,warm,moving:()=>!!g||busy};
   ready();
   if(!matchMedia('(any-pointer:coarse)').matches)return api;

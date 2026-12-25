@@ -1031,6 +1031,8 @@ function timelineInput(root,signal,canMove,move,touch=true){
   root.addEventListener('wheel',e=>{
     if(e.ctrlKey||e.metaKey||e.defaultPrevented)return;
     const horizontal=Math.abs(e.deltaX)>Math.abs(e.deltaY);
+    // 새 연표의 좌우 밀기는 lineSwiper가 맡는다
+    if(horizontal&&!touch)return;
     const delta=horizontal?e.deltaX:e.deltaY;
     if(!delta)return;
     const step=Math.sign(delta),now=performance.now();
@@ -1476,7 +1478,7 @@ function guide(){
     <p>설정에서 캠페인 공개 범위와 글자 크기, 줄 간격을 조절할 수 있습니다. 지식과 백과에는 이후의 사건도 기록되어 있으니 주의하세요.</p></div></section>
     <section><h2>조작 방법</h2><div><h3>탭과 페이지 이동</h3>
     <p><kbd>A</kbd> 이전 탭　<kbd>D</kbd> 다음 탭　상단 메뉴 양옆의 A, D 표시를 직접 눌러도 됩니다. 메뉴는 스토리, 수집품, 연표, 베테랑, 이용 안내, 업데이트 순서이며, 마지막 탭에서 한 번 더 이동하면 첫 탭으로 돌아옵니다.</p>
-    <p>휴대폰과 태블릿에서는 화면을 왼쪽으로 밀면 다음 탭, 오른쪽으로 밀면 이전 탭입니다. 연표에서는 가운데 타임라인을 밀면 타임라인만 움직이고, 그 위나 아래를 밀면 탭이 넘어갑니다. 이야기나 지식을 읽는 화면에서는 탭이 넘어가지 않습니다.</p>
+    <p>휴대폰과 태블릿에서는 화면을 왼쪽으로 밀면 다음 탭, 오른쪽으로 밀면 이전 탭입니다. 노트북 트랙패드에서도 두 손가락으로 똑같이 밀 수 있습니다. 연표에서는 가운데 타임라인을 밀면 타임라인만 움직이고, 그 위나 아래를 밀면 탭이 넘어갑니다. 이야기나 지식을 읽는 화면에서는 탭이 넘어가지 않습니다.</p>
     <p><kbd>←</kbd> <kbd>→</kbd> 캠페인에서는 앞뒤 장으로, 지식과 그리모어에서는 번호가 매겨진 앞뒤 페이지로 이동합니다.</p>
     <p><kbd>Esc</kbd> 어느 화면에서든 방금 있던 화면으로 돌아갑니다. 앞뒤 장이나 다른 책으로 옮겨 다닌 뒤에도 한 번에 그 전 화면으로 나갑니다. 열린 창이 있으면 창부터 닫히고, 첫 화면에서는 게임처럼 설정이 열립니다.</p>
     <p>화면 오른쪽 아래에는 지금 화면에서 쓸 수 있는 키가 표시됩니다. 표시를 직접 눌러도 됩니다. 폰에서는 <kbd>Esc</kbd> 닫기만 보이며, 글을 내려 읽는 동안에는 숨었다가 위로 올리면 다시 나타납니다.</p></div>
@@ -1623,6 +1625,7 @@ function updates(){
           <li>휴대폰과 태블릿에서 화면을 좌우로 밀어 탭을 넘길 수 있습니다. 화면이 손가락을 따라 움직이고, 마지막 탭과 첫 탭은 서로 이어집니다.</li>
           <li>새 버전이 올라오면 앱을 껐다 켜지 않아도 됩니다. 다른 앱에 다녀오면 저절로 적용되고, 계속 켜 두셨다면 ‘새 버전이 있습니다’ 표시를 눌러 적용할 수 있습니다. 읽던 자리는 그대로 남습니다.</li>
           <li>휴대폰과 태블릿에서 연표를 밀면 타임라인만 움직입니다. 제목과 양옆 화살표, 아래 막대는 제자리에 있고, 타임라인의 위나 아래를 밀면 탭이 넘어갑니다.</li>
+          <li>노트북 트랙패드에서 두 손가락으로 좌우로 밀어 탭을 넘길 수 있습니다. 연표에서는 타임라인의 쪽이 넘어가고, 타임라인의 위나 아래에서 밀면 탭이 넘어갑니다.</li>
           <li>PC에서 메뉴를 누르거나 A와 D로 탭을 넘길 때도 옆 화면이 부드럽게 밀려 들어옵니다. 연표의 쪽도 같은 움직임으로 넘어갑니다.</li>
           <li>휴대폰과 세로로 든 태블릿의 연표를 PC와 같은 모습으로 바꿨습니다. 세로로 쌓지 않고, 좌우로 밀어 처음부터 끝까지 이어서 볼 수 있습니다.</li>
           <li>모든 화면에서 <kbd>Esc</kbd>를 누르면 뒤로 돌아갑니다. 첫 화면에서는 설정이 열립니다.</li>
@@ -1961,10 +1964,15 @@ function settleTab(root){
   // 대문 그림이 다 떠오를 때까지
   if(hero)return new Promise(f=>hero.addEventListener('transitionend',f,{once:true}));
 }
+// 트랙패드로 밀 때 타임라인 위아래 구역인지. 터치는 .tlg-edge가 맡는다
+const tlgEdge=e=>{
+  const b=e&&$('#main .tlg-frame')?.getBoundingClientRect();
+  return !!b&&(e.clientY<b.top+b.height*.17||e.clientY>b.bottom-b.height*.14);
+};
 swiper=tabSwipe({main,tabs:tabHrefs,at:()=>tabHrefs().indexOf(location.hash||'#home'),sketch:sketchTab,show:route,settle:settleTab,
   from:()=>$$('#top .nav-tabs a').findIndex(a=>a.hasAttribute('aria-current')),
   light(href){$$('#top .nav-tabs a').forEach(a=>a.hash===href?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));revealTab()},
-  area:el=>main.contains(el)&&!el.closest?.('.tlg-slide,.tlg-stage,.tlg-arr')});
+  area:(el,e)=>main.contains(el)&&(!el.closest?.('.tlg-slide,.tlg-stage,.tlg-arr')||tlgEdge(e))});
 // 메뉴나 본문의 탭 링크를 눌러도 같은 움직임으로 넘어간다. 마우스를 올리면 그 화면을 미리 그려 둔다
 document.addEventListener('click',e=>{
   const a=e.target.closest?.('a[href^="#"]');
@@ -1972,7 +1980,7 @@ document.addEventListener('click',e=>{
 });
 $('#top .nav-tabs').addEventListener('pointerover',e=>{const a=e.pointerType==='mouse'&&e.target.closest('a');if(a)swiper.warm(a.getAttribute('href'))});
 lineSwiper=tabSwipe({main:()=>$('#main .tlg-stage>.tlg-track'),loop:false,tabs:()=>line?.tabs||[],at:()=>line?line.at():-1,
-  sketch:i=>line.sketch(i),open:i=>line.go(+i),show:()=>line.show(),area:el=>!!line&&!!el.closest?.('#main .tlg-stage'),
+  sketch:i=>line.sketch(i),open:i=>line.go(+i),show:()=>line.show(),area:(el,e)=>!!line&&!!el.closest?.('#main .tlg-stage')&&!tlgEdge(e),
   lay(el){const stage=$('#main .tlg-stage');if(el.parentElement!==stage)stage?.append(el)}});
 document.addEventListener('click',e=>{
   const art=e.target.closest('.cut-open');
