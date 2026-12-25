@@ -2046,6 +2046,7 @@ $('#res').onclick=e=>{const a=e.target.closest('a');if(a){sdlg.close();if(a.data
 const ask=()=>{if(!sdlg.open){sdlg.showModal();$('#q').select()}};
 $('#find')?.addEventListener('click',ask);
 $('#top-set')?.addEventListener('click',()=>{if(setdlg&&!setdlg.open)setdlg.showModal()});
+$('#inst-box').innerHTML=installHtml();
 setdlg?.addEventListener('click',e=>{if(e.target.closest('.x'))setdlg.close()});
 addEventListener('keydown',e=>{
   if(e.key==='Escape'&&sdlg.open&&!e.isComposing&&!dlg.open){e.preventDefault();sdlg.close();return}

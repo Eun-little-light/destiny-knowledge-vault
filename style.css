@@ -2104,3 +2104,7 @@ body{overflow-x:clip}
 .tlg.slide .tlg-arr{z-index:2;width:max(26px,calc(var(--u)*48));top:calc(var(--u)*614)}
 .tlg.slide .tlg-arr.l{left:16px}.tlg.slide .tlg-arr.r{right:16px}
 .tlg.slide .tlg-page:not(:first-child) .tlg-axis{left:0}.tlg.slide .tlg-page:not(:last-child) .tlg-axis{right:0}
+/* 앱으로 설치(install.js): 지금 브라우저에 맞는 것만 남긴다. 이미 앱으로 열었으면 칸을 모두 숨긴다 */
+html:not([data-inst]) .inst,html:not([data-inst=button]) .inst [data-for=button],html:not([data-inst=menu]) .inst [data-for=menu],html:not([data-inst=safari]) .inst [data-for=safari],html:not([data-inst=other]) .inst [data-for=other],html:not([data-inst=done]) .inst [data-for=done]{display:none!important}
+@media not all and (display-mode:browser){.inst{display:none!important}}
+#inst-box p{font-size:13px;line-height:1.6;color:var(--dim);max-width:340px}
