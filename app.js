@@ -8,6 +8,9 @@ const put=v=>v instanceof Raw?v:Array.isArray(v)?v.map(put).join(''):v===false||
 const h=(s,...v)=>new Raw(s.reduce((a,x,i)=>a+put(v[i-1])+x));
 const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 const finePtr=()=>matchMedia('(hover:hover) and (pointer:fine)').matches;
+// 적은 그대로 맞는 것이 없으면 이름을 초성으로 찾는다(seek.js). run(has): has는 글이 맞는지 보는 함수이고, 초성일 때 긴 본문은 보지 않는다
+const seekHas=(is,loose)=>s=>!!s&&(!loose||s.length<60)&&is(s);
+const seek=(q,run)=>SEEK.seek(q,(is,loose)=>run(seekHas(is,loose)),s=>s.toLowerCase().includes(q));
 const setHash=x=>{try{history.replaceState(history.state,'',x)}catch{}};
 const cache={},// 파일을 더블클릭해 열면 fetch가 막히므로 스크립트로 읽는다
   load=n=>cache[n]??=window.READ?READ(n):new Promise((ok,no)=>{notePre(n);const s=document.createElement('script');s.src=`data/${n}.js`+(n==="acts"?"?v=oblation":"");s.onload=()=>ok(DATA[n]);s.onerror=()=>{delete cache[n];s.remove();no(Error(n))};document.head.append(s)});
@@ -25,11 +28,30 @@ const seen=s=>STORY.indexOf(s)<=limit();
 // 단일 파일의 사진은 화면에 가까워질 때만 base64를 풀어 쓴다.
 // 터치 기기에서만 화면 가까운 사진을 두 장까지 처리한다.
 const mobilePhotos=()=>!!window.matchMedia?.('(pointer:coarse), (hover:none) and (max-width:980px)').matches;
-const lazySrc=path=>window.IntersectionObserver&&(window.ASSET||mobilePhotos())?h`data-lazy="${path}"`:h`src="${A(path)}"`;
+// 화면에 놓이는 크기에 맞는 사진을 받는다(img/w640·w1280, 만드는 법은 tools/variants.mjs). 큰 화면과 크게 보기는 원본
+// 'card': 목록 칸, 'wide': 글 속 사진과 표지. 한 파일로 묶은 판에는 원본만 있다
+const SMALL={wide:/^img\/([^/]+\.jpg|(hero|key|chronicles|cut)\/[^/]+)$/,card:/^img\/([^/]+\.jpg|(key|chronicles)\/[^/]+)$/};
+function photoSet(path,kind='wide'){
+  const f=path.replace(/\?.*/,'');
+  if(window.ASSET||!SMALL[kind].test(f)||encounterFrames[f.split('/').pop()])return null;
+  const at=w=>f.replace('img/',`img/w${w}/`)+`.webp ${w}w`;
+  return [`${kind==='card'?at(640)+', ':''}${at(1280)}, ${A(path)} 2560w`,kind==='card'?'(max-width:700px) 100vw, 460px':'(max-width:700px) 100vw, 2560px'];
+}
+const setAttr=(path,kind)=>{const p=photoSet(path,kind);return p?h` srcset="${p[0]}" sizes="${p[1]}"`:''};
+const lazySrc=(path,kind)=>window.IntersectionObserver&&(window.ASSET||mobilePhotos())?h`data-lazy="${path}"${kind?h` data-kind="${kind}"`:''}`:h`src="${A(path)}"${setAttr(path,kind)}`;
+// 배경으로 까는 그림. 목록 칸과 휴대폰에서는 1280 사진이면 충분하다
+const bigPic=path=>window.ASSET?A(path):path.replace('img/','img/w1280/')+'.webp';
+const dimPic=id=>matchMedia('(max-width:700px)').matches?bigPic(`img/${id}.jpg`):A(`img/${id}.jpg`);
+// 대문처럼 같은 칸의 그림을 바꿔 끼울 때
+function setPhoto(el,path,kind){
+  const p=photoSet(path,kind);
+  if(p){el.sizes=p[1];el.srcset=p[0]}else el.removeAttribute('srcset');
+  el.src=A(path);
+}
 function resolvePhoto(el,src){
   const path=el.dataset.lazy;
   if(!path)return;
-  el.src=src||A(path);
+  if(src)el.src=src;else setPhoto(el,path,el.dataset.kind);
   el.removeAttribute('data-lazy');
 }
 function desktopObserver(){
@@ -69,7 +91,7 @@ function mobileObserver(){
     schedule();
     try{
       const path=image.dataset.lazy;
-      const src=window.mobileAsset?await window.mobileAsset(path):A(path);
+      const src=window.mobileAsset?await window.mobileAsset(path):'';
       if(closed||!image.isConnected||!image.dataset.lazy)return;
       image.decoding='async';
       image.loading='eager';
@@ -96,7 +118,7 @@ function watchPhotos(root){
   photoObserver??=mobilePhotos()?mobileObserver():desktopObserver();
   root.querySelectorAll('img[data-lazy]').forEach(image=>photoObserver.observe(image));
 }
-const img=(s,lazy=true)=>{const i=h`<img data-cover="${s.id}" ${lazy?lazySrc(`img/${s.id}.jpg`):h`src="${A('img/'+s.id+'.jpg')}"`} alt="" ${lazy?new Raw('loading="lazy"'):''}>`;return s.v?h`<span class="tall">${i}${i}</span>`:i};
+const img=(s,lazy=true)=>{const i=h`<img data-cover="${s.id}" ${lazy?lazySrc(`img/${s.id}.jpg`,'card'):h`src="${A('img/'+s.id+'.jpg')}"${setAttr(`img/${s.id}.jpg`)}`} alt="" ${lazy?new Raw('loading="lazy"'):''}>`;return s.v?h`<span class="tall">${i}${i}</span>`:i};
 
 // 원본 비율로 사진 자리를 먼저 확보한다. 기본 비율은 16:9.
 const artSizes={"img/cut/c21.jpg":[1280,637],"img/chronicles/ex-wrath.jpg":[1920,977],"img/chronicles/boss-avalon-1.jpg":[2560,1188],"img/chronicles/boss-crown-1.jpg":[1920,891],"img/chronicles/boss-crown-2.jpg":[1920,891],"img/chronicles/boss-nightmares-2.jpg":[1920,891],"img/chronicles/boss-oblation-4.jpg":[2560,1188],"img/chronicles/boss-presage-1.jpg":[2560,1188],"img/chronicles/boss-starcrossed-1.jpg":[1920,891],"img/chronicles/boss-vow-1.jpg":[2560,1188],"img/chronicles/boss-wish-2.jpg":[1920,891],"img/act/0.jpg":[504,500],"img/act/1.jpg":[504,500],"img/act/10.jpg":[504,500],"img/act/11.jpg":[504,500],"img/act/12.jpg":[900,506],"img/act/13.jpg":[504,500],"img/act/14.jpg":[504,500],"img/act/17.jpg":[1267,713],"img/act/2.jpg":[504,500],"img/act/3.jpg":[504,500],"img/act/4.jpg":[504,500],"img/act/5.jpg":[900,506],"img/act/6.jpg":[504,500],"img/act/7.jpg":[504,500],"img/act/8.jpg":[504,500],"img/act/9.jpg":[504,500],"img/act/conductors-keep.jpg":[1100,618],"img/act/dungeon.png":[256,256],"img/act/fallen-bunker.jpg":[1100,618],"img/act/fire-and-ice.jpg":[1100,618],"img/act/oblation-bloodline.jpg":[1100,618],"img/act/oblation-immolation.jpg":[1100,618],"img/act/oblation-soulfed.jpg":[1100,618],"img/act/oblation.jpg":[1100,618],"img/act/rushdown.jpg":[1100,507],"img/cut/b10.jpg":[1600,804],"img/cut/b102.jpg":[1416,798],"img/cut/b115.jpg":[1600,868],"img/cut/b118.jpg":[1424,793],"img/cut/b119.jpg":[1600,670],"img/cut/b123.jpg":[1412,794],"img/cut/b126.jpg":[1600,658],"img/cut/b13.jpg":[1600,657],"img/cut/b150.jpg":[1545,784],"img/cut/b153.jpg":[1597,798],"img/cut/b20.jpg":[1415,796],"img/cut/b27.jpg":[1600,916],"img/cut/b3.jpg":[1600,842],"img/cut/b67.jpg":[1410,793],"img/cut/b82.jpg":[1600,662],"img/cut/b9.jpg":[1600,662],"img/cut/b92.jpg":[1400,768],"img/cut/c12.jpg":[1440,706],"img/cut/c31.jpg":[1459,802],"img/cut/c57.jpg":[1600,819],"img/cut/c60.jpg":[1600,666],"img/cut/c66.jpg":[1600,666],"img/cut/c84.jpg":[1600,663],"img/cut/c90.jpg":[1600,662],"img/cut/c94.jpg":[1600,663],"img/cut/c96.jpg":[1438,766],"img/cut/c97.jpg":[1405,786],"img/cut/c98.jpg":[1540,945],"img/cut/r10.jpg":[1600,660],"img/cut/r14.jpg":[1461,822],"img/cut/r9.jpg":[1600,665],"img/cut/r90.jpg":[1600,671],"img/cut/r93.jpg":[1600,661]};
@@ -238,7 +260,7 @@ function startHero(baseSlides,first){
       im.classList.add('on');front=next;
     };
     im.dataset.cover=!slides[hi].record&&slides[hi].src.startsWith('img/cut/')?'':slides[hi].id;
-    im.src=A(slides[hi].src);
+    setPhoto(im,slides[hi].src);
     pool=slides[hi].record?[]:heroPool(slides[hi]);qi=0;
     drawCap();syncSet();
     clearInterval(heroQTm);
@@ -262,7 +284,7 @@ const heroSlides=()=>STORY.filter(seen).filter(s=>!HERO_NONE.has(s.id)).map(s=>(
 function firstHero(root){
   const slides=heroSlides(),first=progressFirst(),s=slides[Math.max(0,slides.findIndex(x=>x.id===first))],im=root.querySelector('.hslide');
   if(!s||!im)return;
-  im.dataset.cover=s.id;im.src=A(s.src);im.classList.add('on');
+  im.dataset.cover=s.id;setPhoto(im,s.src);im.classList.add('on');
   const [who,line]=heroPool(s)[0]||['',s.t];
   root.querySelector('.hero-cap').innerHTML=who?h`<div><p>“${line}”</p><span>— ${who}</span></div>`:h`<div><p>${s.t}</p></div>`;
 }
@@ -291,7 +313,7 @@ function home(){
     const s=bySid.get(sid);if(!s)return;
     curT=el;
     const seas=vis.filter(x=>x.p==s.id);
-    ctip.innerHTML=h`<img data-cover="${s.id}" src="${A(`img/${s.id}.jpg`)}" alt=""><div class="cp-b"><div class="cp-h">${eraTag(isD1Story(s))}<small>${s.d} · ${s.g}</small></div><strong>${s.t}</strong><span lang="en">${s.en}</span><p>${s.s}</p>${seas.length?h`<div class="cp-s">포함 시즌: ${seas.map(x=>x.t.replace(/^(시즌: |에피소드: )/,'')).join(' · ')}</div>`:''}<em>클릭하여 스토리 읽기 →</em></div>`;
+    ctip.innerHTML=h`<img data-cover="${s.id}" src="${A(`img/${s.id}.jpg`)}"${setAttr(`img/${s.id}.jpg`,'card')} alt=""><div class="cp-b"><div class="cp-h">${eraTag(isD1Story(s))}<small>${s.d} · ${s.g}</small></div><strong>${s.t}</strong><span lang="en">${s.en}</span><p>${s.s}</p>${seas.length?h`<div class="cp-s">포함 시즌: ${seas.map(x=>x.t.replace(/^(시즌: |에피소드: )/,'')).join(' · ')}</div>`:''}<em>클릭하여 스토리 읽기 →</em></div>`;
     ctip.classList.add('on');
     const r=el.getBoundingClientRect(),tw=ctip.offsetWidth||340,th=ctip.offsetHeight||280,gap=14;
     let left=r.right+gap;
@@ -349,8 +371,10 @@ async function items(w){
   const cells=R=>h`<div class="grid">${R.map(x=>h`<button class="it" data-i="${(w?'w':'a')+x.h}">${icon(x)}<span><b>${x.n}</b><small>${x.r}${w?' · '+AMMO[x.a]:''}</small></span></button>`)}</div>`;
   const draw=()=>{
     const q=$('#fq').value.trim().toLowerCase(),a=$('#f1').value,b=$('#f2').value,c=$('#f3')?.value,so=$('#fsort')?.value||'rar_asc';
-    const pq=new Set(q?P.flatMap((p,i)=>p[0].toLowerCase().includes(q)?[i]:[]):[]);
-    let R=L.filter(x=>(!a||x.r==a)&&(!b||part(x)==b)&&(!c||x.d==c)&&(!q||x.n.toLowerCase().includes(q)||x.set?.[0].toLowerCase().includes(q)||pq.size&&[...(x.x||[]),...(x.p||[]).flat()].some(i=>pq.has(i))));
+    let R=seek(q,has=>{
+      const pq=new Set(q?P.flatMap((p,i)=>has(p[0])?[i]:[]):[]);
+      return L.filter(x=>(!a||x.r==a)&&(!b||part(x)==b)&&(!c||x.d==c)&&(!q||has(x.n)||has(x.set?.[0])||pq.size&&[...(x.x||[]),...(x.p||[]).flat()].some(i=>pq.has(i))));
+    });
     if(so=='rar_asc')R=[...R].sort((x,y)=>rk(y)-rk(x)||(x.rel??9e9)-(y.rel??9e9));
     else if(so=='name')R=[...R].sort((x,y)=>x.n.localeCompare(y.n,'ko'));
     else R=[...R].sort((x,y)=>(x.rel??9e9)-(y.rel??9e9));
@@ -412,7 +436,7 @@ async function gear(){
   const catOf=x=>x.k==0?0:x.k==3?2:1;
   const draw=()=>{
     const q=$('#fq').value.trim().toLowerCase(),a=$('#f1').value,so=$('#fsort')?.value||'rar_asc';
-    let R=L.filter(x=>(!a||x.r==a)&&(!q||x.n.toLowerCase().includes(q)||(x.f||'').toLowerCase().includes(q)||(x.src||'').toLowerCase().includes(q)));
+    let R=seek(q,has=>L.filter(x=>(!a||x.r==a)&&(!q||has(x.n)||has(x.f)||has(x.src))));
     if(so=='rar_asc')R=[...R].sort((x,y)=>rk(y)-rk(x)||(x.rel??9e9)-(y.rel??9e9));
     else if(so=='name')R=[...R].sort((x,y)=>x.n.localeCompare(y.n,'ko'));
     else R=[...R].sort((x,y)=>(x.rel??9e9)-(y.rel??9e9));
@@ -474,7 +498,7 @@ async function acts(id){
   ];let k=tabs[id]?+id:0;
   main.innerHTML=h`<div class="wrap"><div class="ph vault-head"><img src="${A('img/act/vanguard.svg')}" alt=""><span class="en" lang="en">OPERATIONS · ACTIVITIES</span><h1>활동</h1><p>공격전, 전장, 레이드, 던전과 주요 작전을 출시 순서대로 분류했습니다. 태양계 곳곳에서 치른 결전의 기록을 종류별로 살펴보십시오.</p></div><div class="chips">${tabs.map(([t,,ic],i)=>h`<button data-k="${i}" aria-pressed="${i==k}">${ic?actSymImg(ic):''}${t}</button>`)}</div>
   <div class="filt"><input id="fq" type="search" placeholder="활동 이름, 장소, 설명" aria-label="활동 찾기"></div><p class="count" id="cnt" aria-live="polite"></p><div id="g"></div></div>`;
-  const draw=()=>{const q=$('#fq').value.trim().toLowerCase(),R=L.filter(a=>tabs[k][1](a)&&(!q||[a.n,a.e,a.p,a.x].some(s=>s.toLowerCase().includes(q))));
+  const draw=()=>{const q=$('#fq').value.trim().toLowerCase(),R=seek(q,has=>L.filter(a=>tabs[k][1](a)&&(!q||[a.n,a.e,a.p,a.x].some(has))));
     const single=k>=1&&k<=4;
     $('#g').innerHTML=eras(R,a=>a.s||when[a.n]||'',r=>single?h`<div class="agrid">${r.map(act)}</div>`:[...new Set(r.map(a=>a.k))].sort((a,b)=>MAIN.indexOf(a)-MAIN.indexOf(b)).map(c=>h`<h3 class="act-gh">${actSymImg(c)}${c}</h3><div class="agrid">${r.filter(a=>a.k==c).map(act)}</div>`),'나온 시기를 확인하지 못한 활동');
     if(mobilePhotos()){resetPhotos();watchPhotos($('#g'))}
@@ -805,7 +829,7 @@ async function lore(id,n,subId){
 
     const drawList=(initOpen)=>{
       const ql=q.toLowerCase();
-      const vis=pages.map((p,i)=>[p,i]).filter(([p])=>(ql?[p[1],p[2],...p[5],...p[6]].some(s=>s.toLowerCase().includes(ql)):p[0]==selTheme));
+      const vis=seek(ql,has=>pages.map((p,i)=>[p,i]).filter(([p])=>(ql?[p[1],p[2],...p[5],...p[6]].some(has):p[0]==selTheme)));
       $('#l-cur').textContent=ql?`검색: ${q}`:themes[selTheme][1];
       $('#l-list').innerHTML=vis.length?put(vis.map(([p,i])=>h`<button data-p="${i}" aria-current="${i==selPage}"><span>${p[1]}</span><small>${p[4]}</small></button>`)):'<p class="d2l-msg">일치하는 분류가 없습니다.</p>';
       if(vis.length&&!vis.some(([,i])=>i==selPage))selPage=vis[0][1];
@@ -875,7 +899,7 @@ async function lore(id,n,subId){
 
   const drawList=(initOpen)=>{
     const ql=q.toLowerCase();
-    const vis=L.map((b,i)=>[b,i]).filter(([b])=>(ql?[b[0],b[2],...b[4]].some(s=>s.toLowerCase().includes(ql)):b[1]==selCat));
+    const vis=seek(ql,has=>L.map((b,i)=>[b,i]).filter(([b])=>(ql?[b[0],b[2],...b[4]].some(has):b[1]==selCat)));
     $('#l-cur').textContent=ql?`검색: ${q}`:selCat;
     $('#l-list').innerHTML=vis.length?put(vis.map(([b,i])=>h`<button class="btl-bk" data-b="${i}" aria-current="${i==selBook}" title="${b[0]}">${cover(b,i)}<span class="btl-bn">${b[0]}</span></button>`)):'<p class="d2l-msg">일치하는 서적이 없습니다.</p>';
     if(vis.length&&!vis.some(([,i])=>i==selBook))selBook=vis[0][1];
@@ -1058,8 +1082,8 @@ function chrono(){
   const draw=()=>{
     const slice=exps.slice(pg*PER,(pg+1)*PER);
     if(!slice.some(x=>x.e.id==bgId||x.seas.some(s=>s.id==bgId)))bgId=slice[0].e.id;
-    const popCard=s=>h`<div class="d2tl-pop"><img data-cover="${s.id}" src="${A(`img/${s.id}.jpg`)}" alt=""><div class="d2tl-pb"><small>${isD1Story(s)?'데스티니 1':'데스티니 2'} · ${s.d} · ${s.g}</small><strong>${s.t}</strong><span lang="en">${s.en}</span><p>${s.s}</p><em>클릭하여 이야기 읽기 →</em></div></div>`;
-    main.innerHTML=h`<div class="d2tl" id="d2tl" style="--tlbg:url('${A(`img/${bgId}.jpg`)}')">
+    const popCard=s=>h`<div class="d2tl-pop"><img data-cover="${s.id}" src="${A(`img/${s.id}.jpg`)}"${setAttr(`img/${s.id}.jpg`,'card')} alt=""><div class="d2tl-pb"><small>${isD1Story(s)?'데스티니 1':'데스티니 2'} · ${s.d} · ${s.g}</small><strong>${s.t}</strong><span lang="en">${s.en}</span><p>${s.s}</p><em>클릭하여 이야기 읽기 →</em></div></div>`;
+    main.innerHTML=h`<div class="d2tl" id="d2tl" style="--tlbg:url('${dimPic(bgId)}')">
       <div class="d2tl-in">
         <header class="d2tl-hdr"><span lang="en">TIMELINE</span><small>${slice[0].e.g}</small></header>
         <div class="d2tl-stage">
@@ -1090,7 +1114,7 @@ function chrono(){
     $('#tl-prev')?.addEventListener('click',()=>move(-1));
     $('#tl-next')?.addEventListener('click',()=>move(1));
     $$('.d2tl-dots button').forEach(b=>b.onclick=()=>move(+b.dataset.pg-pg));
-    $$('[data-bg]').forEach(a=>a.onmouseenter=()=>{bgId=a.dataset.bg;$('#d2tl')?.style.setProperty('--tlbg',`url('${A(`img/${bgId}.jpg`)}')`)});
+    $$('[data-bg]').forEach(a=>a.onmouseenter=()=>{bgId=a.dataset.bg;$('#d2tl')?.style.setProperty('--tlbg',`url('${dimPic(bgId)}')`)});
   };
   timelineInput(main,pageScope.signal,canMove,move);
   draw();
@@ -1229,16 +1253,17 @@ async function collections(tab){
   const renderList=out=>{
     const ql=q.toLowerCase();
     if(tab=='artifacts'){
-      const list=ARTS.filter(([k,v])=>!ql||k.toLowerCase().includes(ql)||v.e.toLowerCase().includes(ql)||v.t.toLowerCase().includes(ql));
+      const list=seek(ql,has=>ARTS.filter(([k,v])=>!ql||has(k)||has(v.e)||has(v.t)));
       out.innerHTML=put(h`<div class="col-sec"><div class="col-sh"><span>시즌 패스 유물 (불멸의 시즌 ~ 무법 시즌)</span><b>${list.length}</b></div><div class="bt-it-grid">${list.map(([k,v])=>h`<button class="bt-it" data-c="${k}">${cimg(k)}<span class="bt-it-tx"><b>${k}</b><small lang="en">${v.e}</small></span></button>`)}</div></div>`);
       return;
     }
     if(tab=='flair'){
-      const list=EMB.filter(([nm])=>!ql||nm.toLowerCase().includes(ql));
+      const list=seek(ql,has=>EMB.filter(([nm])=>!ql||has(nm)));
       out.innerHTML=put(h`<div class="col-sec"><div class="col-sh"><span>공식 문양</span><b>${list.length.toLocaleString()}</b></div><div class="emb-grid">${list.slice(0,240).map(([nm,ban,cr],idx)=>h`<div class="emb-tile" data-em="${idx}" data-banner="${ban}">${cr?h`<img src="${A(B+cr)}" alt="" loading="lazy">`:''}<span>${nm}</span></div>`)}</div>${list.length>240?h`<p class="col-more">검색어로 원하는 문양을 빠르게 찾을 수 있습니다 (총 ${list.length.toLocaleString()}종 중 상위 240종 표시).</p>`:''}</div>`);
       return;
     }
-    const matchItem=x=>(!rarF||x.r==rarF)&&(!ql||x.n.toLowerCase().includes(ql)||(x.f||'').toLowerCase().includes(ql)||(x.src||'').toLowerCase().includes(ql)||(x.set?.[0]||'').toLowerCase().includes(ql));
+    const rowHit=has=>x=>(!rarF||x.r==rarF)&&(!ql||has(x.n)||has(x.f)||has(x.src)||has(x.set?.[0]));
+    const found=new Set(seek(ql,has=>(tab=='weapons'?W:tab=='armor'?AR:tab=='equipment'?G:[...EX_W,...EX_A,...EX_G]).filter(rowHit(has)))),matchItem=x=>found.has(x);
     if(tab=='weapons'){
       const base=sortList(W.filter(x=>(showAll||x.o==curSide)&&(!typeF||x.t==typeF)&&(!elF||x.d==elF)&&matchItem(x)));
       const types=W_TYPES.filter(t=>base.some(x=>x.t==t));
@@ -1300,7 +1325,7 @@ async function collections(tab){
   };
   const showTip=btn=>{
     if(btn.dataset.em!=null){
-      const ql=q.toLowerCase(),list=EMB.filter(([nm])=>!ql||nm.toLowerCase().includes(ql));
+      const ql=q.toLowerCase(),list=seek(ql,has=>EMB.filter(([nm])=>!ql||has(nm)));
       const em=list[+btn.dataset.em];if(!em)return;
       curBtn=btn;
       tip.className='it-tip r1 on';
@@ -1367,7 +1392,7 @@ function cases(slug){
     let kind='전체',coverKey='';
     const draw=()=>{
       const q=$('#case-q').value.trim().toLowerCase();
-      const hits=openCases.filter(c=>(kind==='전체'||kind===caseGroup(c))&&(!q||[c.title,c.flavor,caseGroup(c),c.name,c.en,c.body,c.weapon,chapters.get(c.chapter).t].join(' ').toLowerCase().includes(q)));
+      const hits=seek(q,has=>openCases.filter(c=>(kind==='전체'||kind===caseGroup(c))&&(!q||[c.title,c.flavor,caseGroup(c),c.name,c.en,c.body,c.weapon,chapters.get(c.chapter).t].some(has))));
       const covers=hits.length?hits:openCases;
       const key=covers.map(c=>c.slug).join('/');
       if(key!==coverKey){
@@ -1379,7 +1404,7 @@ function cases(slug){
       const card=c=>{
         const chapter=chapters.get(c.chapter),url='#cases/'+c.slug;
         return h`<article class="bt-card">
-          <a class="bt-bg" href="${url}" tabindex="-1" aria-hidden="true"><img ${lazySrc(caseKey(c))} alt="" loading="lazy" decoding="async"></a>
+          <a class="bt-bg" href="${url}" tabindex="-1" aria-hidden="true"><img ${lazySrc(caseKey(c),'card')} alt="" loading="lazy" decoding="async"></a>
           <div class="bt-in"><div class="bt-top">${eraTag(isD1Story(chapter))}</div>
             <div class="bt-btm"><a class="bt-ttl" href="${url}"><small>${c.type} · <span lang="en">${c.en}</span></small><h3 class="case-name">${caseName(c)}</h3><p>${c.flavor}</p></a>
               <div class="bt-seas"><a href="#s/${chapter.id}">${chapter.t}</a>${c.weapon?h`<button class="term" data-i="w${c.hash}">${c.weapon}</button>`:''}</div>
@@ -1421,7 +1446,7 @@ function cases(slug){
     const pic=Object.values(PICS).flat().find(x=>x[1]===f);
     return [at,f,pic[2]];
   });
-  main.innerHTML=h`<div class="read"><section class="hero case-hero"><img fetchpriority="high" data-case="${c.slug}" src="${A(caseKey(c))}" alt="">
+  main.innerHTML=h`<div class="read"><section class="hero case-hero"><img fetchpriority="high" data-case="${c.slug}" src="${A(caseKey(c))}"${setAttr(caseKey(c))} alt="">
     <div class="wrap"><span class="en" lang="en">${c.en}</span><h1 class="case-name">${caseName(c)}</h1><p>${c.flavor}</p></div></section>
     <div class="wrap cols"><nav class="rail" aria-label="사건 목록"><a href="#cases">‹ 사건 기록</a>
       ${groups.map(([label,entries])=>entries.length?h`<strong class="case-group">${label}</strong>${entries.map(x=>h`<a href="#cases/${x.slug}" ${x===c?new Raw('aria-current="page"'):''}>${caseName(x)}</a>`)}`:'')}
@@ -1488,7 +1513,7 @@ function updates(){
         <p>탭을 오갈 때는 A와 D를 눌러 보세요. 화면 양쪽의 키 표시를 눌러도 됩니다. <a href="#guide">이용 안내</a>에 금고를 둘러보는 방법을 모았습니다. 첫 화면에서는 한 번에 두 장의 그림만 불러오도록 바꾸고, 다른 탭으로 떠나면 그림 순환을 멈추도록 했습니다.</p>
         <p>첫 화면을 가리던 커다란 글자를 걷어 내고, 확장팩과 시즌의 키 아트에 그 시절의 목소리를 짝지었습니다. 한 장면에 대사가 여럿이면 그림이 넘어가기 전에 다음 대사가 나타납니다. 읽던 장으로 돌아가는 길은 그림 바로 아래에 있습니다.</p>
         <p>붉은 전쟁에 묶여 있던 오시리스의 저주와 전쟁지능은 각각 독립된 확장팩으로 꺼내 놓았습니다. 오시리스의 저주부터 빛의 저편까지 다섯 확장팩에 제목 로고가 없는 공식 키 아트를 썼습니다. 첫 화면에서는 확장팩이 바뀌어도 원화의 구도가 그대로 보이도록 그림의 비율을 맞췄습니다. 첫 화면과 목록, 각 장을 펼쳤을 때도 같은 그림이 여러분을 맞이합니다.</p>
-        ${covers.length>0&&h`<div class="update-art">${covers.map(s=>h`<a href="#s/${s.id}"><img data-cover="${s.id}" src="${A('img/'+s.id+'.jpg')}" alt=""><span>${s.t}</span></a>`)}</div>`}
+        ${covers.length>0&&h`<div class="update-art">${covers.map(s=>h`<a href="#s/${s.id}"><img data-cover="${s.id}" src="${A('img/'+s.id+'.jpg')}"${setAttr('img/'+s.id+'.jpg','card')} alt=""><span>${s.t}</span></a>`)}</div>`}
       </div>
       <div>
         <h3>임무가 끝나고 궤도로 돌아간 뒤</h3>
@@ -1971,10 +1996,10 @@ document.addEventListener('click',e=>{
   else if(e.target==sdlg){try{sdlg.close()}catch{}}
   else if(e.target==setdlg){try{setdlg.close()}catch{}}
 });
-async function find(){
+async function find(loose){
   const q=$('#q').value.trim().toLowerCase(),o=[];
   if(!q)return $('#res').innerHTML='';
-  const has=s=>s&&s.toLowerCase().includes(q);
+  const has=typeof loose==='function'?seekHas(loose,true):s=>s&&s.toLowerCase().includes(q);
   STORY.filter(seen).forEach(s=>{if(has(s.t)||has(s.en)||has(s.x))o.push([has(s.t)?0:3,h`<a href="#s/${s.id}">${s.t}<small>이야기</small></a>`])});
   Object.entries(CODEX).forEach(([k,c])=>{if(has(k)||has(c.e))o.push([1,h`<a href="#codex" data-c="${k}">${k}<small>${c.c}</small></a>`])});
   CASES.filter(c=>caseAvailable(c)&&[c.name,c.title,c.weapon,c.body].some(has)).forEach(c=>o.push([has(c.name)||has(c.title)?0:3,h`<a href="#cases/${c.slug}">${c.title}<small>사건 기록 · ${c.name}</small></a>`]));
@@ -1995,6 +2020,8 @@ async function find(){
     if(ce)ce.forEach((b,i)=>{if(has(b.t)||has(b.exp)||has(b.en))o.push([2,h`<a href="#lore/ce/${i}">${b.t}<small>컬렉터즈 로어 · ${b.exp}</small></a>`])});
     for(const[n,p,l]of[['weapons','w','무기'],['armor','a','방어구'],['gear','g','장비']])(await load(n)).filter(b=>has(b.n)).slice(0,12).forEach(b=>o.push([2,h`<a href="#${n}" data-i="${p+b.h}">${b.n}<small>${b.r} ${b.t||l}</small></a>`]))}catch{bad='활동·지식·장비 목록을 불러오지 못해 일부만 찾았습니다.'}
   if(q!=$('#q').value.trim().toLowerCase())return;
+  // 적은 그대로 맞는 것이 없으면 초성으로 한 번 더 찾는다
+  if(!o.length&&typeof loose!=='function'){const is=SEEK.loose(q);if(is)return find(is)}
   $('#res').innerHTML=put([bad&&h`<p>${bad}</p>`,o.length?o.sort((a,b)=>a[0]-b[0]).slice(0,40).map(x=>x[1]):h`<p>일치하는 기록이 없습니다. 더 짧은 낱말로 찾아보세요.</p>`]);
 }
 function delayedInput(fn){
@@ -2136,7 +2163,7 @@ function chronoD2(){
   const move=step=>{if(!canMove(step)||!step)return;if(slideMq.matches)return slideTo(pg+step,true);if(lineSwiper?.turn(step))return;pg+=step;visit.tlgPage=pg;draw()};
   const bgOf=P=>P.n.find(n=>n[1]!='dlc')?.[0]||P.n[0][0];
   // 옆 쪽 배경을 미리 받아 두어 넘길 때 비지 않게 한다
-  const warm=()=>[pg-1,pg+1].forEach(i=>{if(pages[i])new Image().src=A(`img/${bgOf(pages[i])}.jpg`)});
+  const warm=()=>[pg-1,pg+1].forEach(i=>{if(pages[i])new Image().src=dimPic(bgOf(pages[i]))});
   // 타임라인 위아래 구역. 여기서 밀면 타임라인이 아니라 탭이 넘어간다
   const edges=new Raw('<i class="tlg-edge t"></i><i class="tlg-edge b"></i>');
   const arrows=()=>h`<button class="tlg-arr l" id="tlg-prev" ${pg<=0?new Raw('disabled'):''} aria-label="이전 페이지">◀</button>
@@ -2144,7 +2171,7 @@ function chronoD2(){
   // 타임라인이 움직여도 제자리에 있는 것들(제목, 배경, 화살표, 아래 막대)을 지금 쪽에 맞춘다
   function markPage(){
     $('#tlg .tlg-hd').textContent=tlgSpace(pages[pg].g);
-    $('#tlg').style.setProperty('--tlbg',`url('${A(`img/${bgOf(pages[pg])}.jpg`)}')`);
+    $('#tlg').style.setProperty('--tlbg',`url('${dimPic(bgOf(pages[pg]))}')`);
     $('#tlg-prev').disabled=pg<=0;$('#tlg-next').disabled=pg>=total-1;
     $$('#tlg .tlg-dots button').forEach((b,n)=>b.setAttribute('aria-current',n==pg));
     warm();
@@ -2154,7 +2181,7 @@ function chronoD2(){
     tr.scrollTo({left:p.offsetLeft,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});
   }
   function drawSlide(){
-    main.innerHTML=h`<div class="tlg slide" id="tlg" style="--tlbg:url('${A(`img/${bgOf(pages[pg])}.jpg`)}')">
+    main.innerHTML=h`<div class="tlg slide" id="tlg" style="--tlbg:url('${dimPic(bgOf(pages[pg]))}')">
       <div class="tlg-frame">
         <h1 class="tlg-hd">${tlgSpace(pages[pg].g)}</h1>
         <div class="tlg-slide" tabindex="0" aria-label="연표. 좌우로 밀어서 봅니다">${pages.map((P,i)=>h`<div class="tlg-page">
@@ -2203,7 +2230,7 @@ function chronoD2(){
     if(slideMq.matches){line=null;return drawSlide()}
     visit.tlgAt=null;
     const P=pages[pg],bg=bgOf(P);
-    main.innerHTML=h`<div class="tlg" id="tlg" style="--tlbg:url('${A(`img/${bg}.jpg`)}')">
+    main.innerHTML=h`<div class="tlg" id="tlg" style="--tlbg:url('${dimPic(bg)}')">
       <div class="tlg-frame">
         <h1 class="tlg-hd">${tlgSpace(P.g)}</h1>
         <div class="tlg-stage">
@@ -2228,7 +2255,7 @@ function chronoD2(){
     hover();warm();lineSwiper?.ready();
   };
   function hover(){
-    $$('#tlg [data-bg]').forEach(a=>a.onmouseenter=()=>$('#tlg')?.style.setProperty('--tlbg',`url('${A(`img/${a.dataset.bg}.jpg`)}')`));
+    $$('#tlg [data-bg]').forEach(a=>a.onmouseenter=()=>$('#tlg')?.style.setProperty('--tlbg',`url('${dimPic(a.dataset.bg)}')`));
     const pop=$('#tlg-pop'),fr=$('#tlg .tlg-frame');
     const hide=()=>pop.classList.remove('on');
     $$('#tlg [data-bg]').forEach(el=>{
@@ -2236,7 +2263,7 @@ function chronoD2(){
         if(!finePtr())return;
         const s=byId[el.dataset.bg];if(!s)return;
         pop.style.setProperty('--pc',TLG_SH[s.id]||'#0f4d50');
-        pop.innerHTML=h`<div class="tlg-ph">${s.t}</div><img src="${A(`img/${s.id}.jpg`)}" alt=""><div class="tlg-pb"><p>${TLG_DESC[s.id]||s.s}</p></div><div class="tlg-pf">${isD1Story(s)?'데스티니 1':'데스티니 2'} · ${s.d.slice(0,4)} · 클릭하여 이야기 읽기</div>`;
+        pop.innerHTML=h`<div class="tlg-ph">${s.t}</div><img src="${A(`img/${s.id}.jpg`)}"${setAttr(`img/${s.id}.jpg`,'card')} alt=""><div class="tlg-pb"><p>${TLG_DESC[s.id]||s.s}</p></div><div class="tlg-pf">${isD1Story(s)?'데스티니 1':'데스티니 2'} · ${s.d.slice(0,4)} · 클릭하여 이야기 읽기</div>`;
         const r=el.getBoundingClientRect(),f=fr.getBoundingClientRect(),pw=pop.offsetWidth||380,ph=pop.offsetHeight||300;
         const rx=r.right-f.left+16,lx=r.left-f.left-pw-16;
         const x=rx+pw<=f.width-8?rx:Math.max(8,lx);
@@ -2282,7 +2309,7 @@ async function collectionsD2(sketch){
   const classDone=its=>own.count(its.map(x=>x[2])),badgeDone=b=>!own||b.c.some(([,its])=>{const [g,n]=classDone(its);return n&&g>=n});
   const visit=sketch?{}:currentVisit;let bp=visit.badgePage??0;
   const per=9,tot=Math.max(1,Math.ceil(BD.length/per));
-  const badgeCells=()=>h`${BD.slice(bp*per,(bp+1)*per).map(b=>h`<a class="clg-bc${badgeDone(b)?'':' no-own'}" href="#collections/badge/${b.h}" data-b="${b.h}" aria-label="${b.n}"><img src="${A(b.a)}" alt="" loading="lazy"></a>`)}`;
+  const badgeCells=()=>h`${BD.slice(bp*per,(bp+1)*per).map(b=>h`<a class="clg-bc${badgeDone(b)?'':' no-own'}" href="#collections/badge/${b.h}" data-b="${b.h}" aria-label="${b.n}"><img src="${window.ASSET||!/^img\/badge\/\d/.test(b.a)?A(b.a):b.a.replace('img/','img/w640/')+'.webp'}" alt="" loading="lazy"></a>`)}`;
   const badgeDots=()=>h`${Array.from({length:tot},(_,i)=>h`<i class="${i==bp?'on':''}"></i>`)}`;
   const page=h`<div class="clg"><div class="clg-in">
     <section class="clg-l">
@@ -2291,7 +2318,7 @@ async function collectionsD2(sketch){
     </section>
     <section class="clg-r">
       <h2 class="clg-bar">${sp('기록')}</h2>
-      <div class="clg-recs">${recs.map(([href,ko,img])=>h`<a class="clg-rc" href="${href}" style="--rcbg:url('${A(img)}')"><span>${ko}</span></a>`)}</div>
+      <div class="clg-recs">${recs.map(([href,ko,img])=>h`<a class="clg-rc" href="${href}" style="--rcbg:url('${bigPic(img)}')"><span>${ko}</span></a>`)}</div>
       <h2 class="clg-bar">${sp('배지')} &nbsp;–&nbsp; ${sp(own?BD.filter(badgeDone).length+'/'+BD.length:String(BD.length))}</h2>
       <div class="clg-bdg"><button class="clg-pg" id="bdg-p" aria-label="이전 배지">◀</button><div class="clg-bg" id="bdg-g">${badgeCells()}</div><button class="clg-pg" id="bdg-n" aria-label="다음 배지">▶</button></div>
       <div class="clg-rdots" id="bdg-d">${badgeDots()}</div>

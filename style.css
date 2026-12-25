@@ -2102,3 +2102,6 @@ body.hdr-off #top{transform:translateY(calc(-100% - 26px))}
 .tlg.slide .tlg-arr{z-index:2;width:max(26px,calc(var(--u)*48));top:calc(var(--u)*614)}
 .tlg.slide .tlg-arr.l{left:16px}.tlg.slide .tlg-arr.r{right:16px}
 .tlg.slide .tlg-page:not(:first-child) .tlg-axis{left:0}.tlg.slide .tlg-page:not(:last-child) .tlg-axis{right:0}
+
+/* 첫 화면이 그려지기 전에 저작권 문구가 위에 떴다가 밀려나지 않게 */
+main:empty~.legal{visibility:hidden}
