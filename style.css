@@ -382,7 +382,8 @@ details.lore>summary{list-style:none;pointer-events:none}details.lore>summary::-
 /* 활동 서술 */
 .ac p.ay{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);color:#dfe5e7;line-height:1.75}
 
-.legal{max-width:1240px;margin:60px auto 0;padding:22px max(20px,4vw) 30px;border-top:1px solid var(--line);font-size:13px;line-height:1.7;color:var(--dim);text-align:center}.legal span{font-family:var(--lat);letter-spacing:.04em}
+/* 저작권 문구는 설정 창에만 둔다 */
+.legal{margin:20px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.7;color:var(--dim)}.legal span{font-family:var(--lat);letter-spacing:.04em}
 
 /* 지식: D2 공식 분류 + D1 그리모어 */
 .chips a.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);padding:7px 18px;text-decoration:none;font-weight:500}
@@ -2037,7 +2038,7 @@ body.hdr-off #top{transform:translateY(calc(-100% - 26px))}
 /* 키 표기 뒤에 지나가는 글과 그림만 경계 없이 흐려진다 */
 #foot::before{content:"";position:absolute;z-index:-1;inset:-30% 0 0 auto;width:min(100%,34em);pointer-events:none;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
  mask-image:linear-gradient(transparent,#000 55%),linear-gradient(90deg,transparent,#000 45%);mask-composite:intersect;-webkit-mask-composite:source-in}
-.legal{padding-bottom:calc(var(--foot) + 30px)}
+#main{padding-bottom:calc(var(--foot) + 60px)}#main:has(>.home-hero){padding-bottom:0}#main>.home-hero+.wrap{padding-bottom:calc(var(--foot) + 60px)}
 .igl{--u:max(min(calc(100vw / 2559),calc((100vh - var(--header-height,96px) - var(--foot)) / 1300)),.36px)}
 @media(max-width:860px){
  .igl{--u:.42px}
@@ -2102,6 +2103,3 @@ body.hdr-off #top{transform:translateY(calc(-100% - 26px))}
 .tlg.slide .tlg-arr{z-index:2;width:max(26px,calc(var(--u)*48));top:calc(var(--u)*614)}
 .tlg.slide .tlg-arr.l{left:16px}.tlg.slide .tlg-arr.r{right:16px}
 .tlg.slide .tlg-page:not(:first-child) .tlg-axis{left:0}.tlg.slide .tlg-page:not(:last-child) .tlg-axis{right:0}
-
-/* 첫 화면이 그려지기 전에 저작권 문구가 위에 떴다가 밀려나지 않게 */
-main:empty~.legal{visibility:hidden}
