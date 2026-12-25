@@ -1,4 +1,4 @@
-/* 터치로 좌우로 밀면 화면이 손가락을 따라오고 옆 탭이 붙어 나온다. 양 끝 탭은 서로 이어진다(네 사이트 공통 동작).
+/* 탭을 넘기면 옆 화면이 붙어 나온다. 터치로는 화면이 손가락을 따라오고, 메뉴와 단축키로는 같은 움직임으로 밀린다. 양 끝 탭은 서로 이어진다(네 사이트 공통 동작).
    움직이는 동안 멈칫하지 않게 옆 탭의 첫 화면을 쉬는 동안 미리 그려 두고(.pane), 진짜 화면은 다 밀린 뒤 그 아래에서 그린다.
    놓은 뒤에는 손가락 속도를 이어받는 용수철로 멈추고(지나치지 않음), 멈추기 전에 다시 대면 그 자리에서 붙잡아 이어 민다.
    main: 밀리는 화면(다시 그려지는 칸이면 그것을 찾는 함수), tabs(): 탭 주소를 순서대로, at(): 지금 탭의 차례(-1이면 밀지 않는 화면),
@@ -6,23 +6,35 @@
    settle(el): 화면에 붙은 뒤 할 일(Promise면 기다린다), area(el): 밀기를 시작할 수 있는 곳이면 true,
    lay(pane): 화면 전체가 아니라 일부만 밀 때 옆 탭을 붙이고 자리를 맞춘다,
    loop: 양 끝을 이을지, open(주소): 넘어간 것을 적는 방법(기본은 주소창)
-   돌려주는 ready()는 화면을 새로 그릴 때마다 부른다. moving()은 밀리는 중이면 true, turn(n)은 밀지 않고 n쪽(1 다음, -1 이전)으로 넘긴다 */
-function tabSwipe({main:stage,tabs,at,sketch,show,settle=()=>{},area,lay,loop=true,open=href=>history.pushState(null,'',href)}){
-  if(!matchMedia('(any-pointer:coarse)').matches)return {ready(){},moving:()=>false,turn:()=>false};
+   from(): 메뉴로 넘길 때 지금 탭의 차례(안쪽 화면이면 딸린 탭), light(주소): 넘어가기 시작할 때 메뉴 표시를 옮긴다,
+   stock: 옆 탭을 쉬는 동안 미리 그려 둘지
+   돌려주는 ready()는 화면을 새로 그릴 때마다 부른다. moving()은 밀리는 중이면 true, turn(n)은 n쪽(1 다음, -1 이전)으로, to(주소)는 그 탭으로 넘기고 넘길 수 없으면 false, warm(주소)는 미리 그려 둔다 */
+function tabSwipe({main:stage,tabs,at,sketch,show,settle=()=>{},area,lay,loop=true,open=href=>history.pushState(null,'',href),from=at,light=()=>{},stock=true}){
   const K=.0165,calm=matchMedia('(prefers-reduced-motion:reduce)'),shift=x=>`translate3d(${x}px,0,0)`;
   const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:600}):setTimeout(f,1);
   const box=()=>typeof stage==='function'?stage():stage;
   area??=el=>box().contains(el);
-  let main=box(),g=null,busy=false,slide=null,uncover=null,panes={},timer=0,turn=0;
-  const beside=n=>{const list=tabs(),i=at();return i<0?null:loop?list[(i+n+list.length)%list.length]:list[i+n]??null};
+  let main=box(),g=null,busy=false,slide=null,uncover=null,panes={},timer=0,round=0,aim=null,goal=null,queue=null;
+  const beside=n=>{if(aim?.n===n)return aim.href;const list=tabs(),i=at();return i<0?null:loop?list[(i+n+list.length)%list.length]:list[i+n]??null};
   const place=(p,x)=>{p.el.style.transform=shift(x)};
   const clear=()=>{for(const p of Object.values(panes))p.el.remove();panes={}};
+  // 밀려 있는 동안에도 제자리를 기준으로 맞춘다
+  const align=el=>{
+    if(!lay)return;
+    const t=main.style.transform;
+    main.style.transform='';lay(el);main.style.transform=t;
+  };
   const mount=el=>{
-    if(lay){lay(el);return}
+    if(lay){align(el);return}
     const top=main.getBoundingClientRect().top+scrollY;
     el.style.top=top+'px';el.style.height=`calc(100vh - ${top}px)`;
     document.body.append(el);
   };
+  // 새 화면에 스크롤 막대가 생기거나 없어지면 그만큼 미리 맞춘다
+  const bar=(()=>{const e=document.createElement('div');e.style.cssText='position:absolute;visibility:hidden;width:50px;height:50px;overflow:scroll';document.body.append(e);const w=e.offsetWidth-e.clientWidth;e.remove();return w})();
+  const fit=el=>{if(bar&&!lay)el.style.width=innerWidth-(el.scrollHeight>el.clientHeight+1?bar:0)+'px'};
+  // 화면 밖에 있어 미뤄지는 첫 화면의 그림을 미리 받는다
+  const eager=el=>el.querySelectorAll('img[loading=lazy]').forEach(i=>{const r=i.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)i.loading='eager'});
   // 옆 탭(n 1 다음, -1 이전)의 첫 화면을 화면 밖에 붙여 둔다
   function put(n){
     const href=beside(n);
@@ -33,15 +45,16 @@ function tabSwipe({main:stage,tabs,at,sketch,show,settle=()=>{},area,lay,loop=tr
     const el=document.createElement(main.tagName),p=panes[n]={href,el};
     el.className='pane';el.inert=true;place(p,n*innerWidth);
     mount(el);
-    const fill=made=>{if(!made||panes[n]!==p)return;el.append(...made.childNodes);settle(el);p.full=true;lay?.(el)};
-    try{const made=sketch(href);made?.then?made.then(fill,console.error):fill(made)}catch(e){console.error(e)}
+    const fill=made=>{if(!made||panes[n]!==p)return;el.append(...made.childNodes);settle(el);eager(el);p.full=true;align(el);fit(el)};
+    try{const made=sketch(href);if(made?.then)p.wait=made.then(fill,console.error);else fill(made)}catch(e){console.error(e)}
     return p;
   }
   function ready(){
     if(busy)return;
-    clearTimeout(timer);clear();const mine=++turn;
+    clearTimeout(timer);clear();const mine=++round;
+    if(!stock)return;
     const one=n=>()=>idle(()=>{
-      if(mine!==turn)return;
+      if(mine!==round)return;
       if(g||busy){timer=setTimeout(one(n),300);return}
       put(n);if(n>0)timer=setTimeout(one(-1),120);
     });
@@ -74,6 +87,8 @@ function tabSwipe({main:stage,tabs,at,sketch,show,settle=()=>{},area,lay,loop=tr
     const p=put(n),list=spring(d,to,v),mine=slide={live:true,fwd,anims:[]};
     const run=(el,o)=>mine.anims.push(el.animate(list.map(x=>({transform:shift(x+o)})),{duration:calm.matches?0:(list.length-1)*1000/60,easing:'linear',fill:'both'}));
     run(main,0);if(p)run(p.el,n*innerWidth);
+    // 붙잡아 이어 갈 때 아직 걸쳐 있는 화면도 함께 민다
+    if(d*to<0&&panes[-n])run(panes[-n].el,-n*innerWidth);
     await Promise.allSettled(mine.anims.map(a=>a.finished));
     mine.live=false;
     return slide===mine;
@@ -86,9 +101,11 @@ function tabSwipe({main:stage,tabs,at,sketch,show,settle=()=>{},area,lay,loop=tr
     return {r,fwd};
   }
   async function back(d,v=0){
-    busy=true;
+    busy=true;goal=null;
     if(d&&!await move(d,0,v,d<0?1:-1,0))return;
     free();stop();busy=false;
+    light(tabs()[at()]);
+    if(aim){aim=null;ready()}
   }
   const resume=({r,fwd})=>{(fwd?go(fwd,r,0):back(r)).catch(console.error)};
   // 넘어가던 화면을 붙잡아 같은 쪽으로 더 밀면, 넘어가던 탭을 지금 화면으로 삼고 떠난 화면은 옆에 둔다
@@ -97,7 +114,7 @@ function tabSwipe({main:stage,tabs,at,sketch,show,settle=()=>{},area,lay,loop=tr
     el.className='pane';el.inert=true;
     el.append(...main.cloneNode(true).childNodes);
     el.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
-    open(href);
+    aim=goal=null;open(href);
     Promise.resolve(show()).then(()=>main.classList.remove('view-in','view-back')).catch(console.error);
     ready();
     if(lay){const w=document.createElement('div');w.className=main.className;w.append(...el.childNodes);el.append(w)}
@@ -107,24 +124,63 @@ function tabSwipe({main:stage,tabs,at,sketch,show,settle=()=>{},area,lay,loop=tr
   // 화면에 걸친 그림이 다 풀릴 때까지(길어도 0.4초) 기다린다
   const painted=el=>Promise.race([Promise.allSettled([settle(el),...[...el.querySelectorAll('img')].filter(i=>{const r=i.getBoundingClientRect();return i.src&&r.width&&r.bottom>0&&r.top<innerHeight}).map(i=>i.decode())]),new Promise(f=>setTimeout(f,400))]);
   async function go(n,d,v){
-    const href=beside(n);busy=true;
+    const href=beside(n);busy=true;goal=href;light(href);
     if(!await move(d,-n*innerWidth,v,n,n))return;
     const p=panes[n];
     try{
       // 미리 그린 화면을 그 자리에 둔 채 아래에서 진짜 화면을 그리고 바꿔치기한다
       if(p){delete panes[n];clear();panes[n]=p;place(p,0)}
-      open(href);
+      aim=goal=null;open(href);
       const drawn=show();
       main.style.transform=main.style.willChange='';main.classList.remove('view-in','view-back');stop();
-      if(p?.full){
+      if(p?.full&&!queue){
         main.style.visibility='hidden';
         const early=new Promise(f=>{uncover=f});
         await Promise.race([Promise.resolve(drawn).then(()=>{main.classList.remove('view-in','view-back');return painted(main)}),early]);
       }
-    }finally{uncover=null;main.style.visibility='';stop();clear();busy=false;ready()}
+    }finally{goal=null;uncover=null;main.style.visibility='';aim=null;stop();clear();busy=false;ready();const q=queue;queue=null;q?.()}
   }
   addEventListener('scroll',()=>uncover?.(),{passive:true});
   addEventListener('resize',ready);
+  // 넘어가는 도중에 화면을 누르면 바로 끝맺어 그 클릭이 새 화면에 닿게 한다
+  addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&busy)slide?.live?slide.anims.forEach(a=>a.finish()):uncover?.()},true);
+  // 넘어가는 중이면 넘어갈 탭, 아니면 지금 탭의 차례
+  const stand=()=>goal===null?from():tabs().indexOf(goal);
+  const aimAt=(href,n)=>{
+    const i=stand(),j=tabs().indexOf(href);
+    return i<0||j<0||i===j?null:{href,n:n||Math.sign(j-i)};
+  };
+  // href 탭으로 옮긴다. 넘어가는 도중에 다시 누르면 지금 자리에서 이어 간다
+  function to(href,n){
+    if(calm.matches||g?.on||!tabs().includes(href))return false;
+    const next=aimAt(href,n);
+    if(!next)return busy;
+    let r=0;
+    if(slide?.live){
+      const held=seize();
+      r=held.r;
+      if(held.fwd){step(held.fwd);r+=held.fwd*innerWidth;draw(r)}
+    }else if(busy){queue=()=>to(href,n);uncover?.();return true}
+    else main=box();
+    g=null;aim=next;busy=true;
+    const p=put(next.n);
+    align(p.el);
+    Promise.race([p.wait,p.wait&&new Promise(f=>setTimeout(f,200))]).then(()=>go(next.n,r,0)).catch(console.error);
+    return true;
+  }
+  function turn(n){
+    const list=tabs(),i=stand();
+    if(i<0)return false;
+    const href=loop?list[(i+n+list.length)%list.length]:list[i+n];
+    return !!href&&to(href,n);
+  }
+  function warm(href){
+    const next=!busy&&!g&&!calm.matches&&aimAt(href);
+    if(next){aim=next;put(next.n);aim=null}
+  }
+  const api={ready,to,turn,warm,moving:()=>!!g||busy};
+  ready();
+  if(!matchMedia('(any-pointer:coarse)').matches)return api;
   document.addEventListener('touchstart',e=>{
     if(g?.on)return;
     const t=e.touches[0],held=slide?.live?seize():g?.r?g:null;
@@ -146,7 +202,7 @@ function tabSwipe({main:stage,tabs,at,sketch,show,settle=()=>{},area,lay,loop=tr
         step(n);g.r+=n*innerWidth;draw(g.r);
       }
       g.fwd=0;
-      if(!g.r){main=box();for(const k in panes)lay?.(panes[k].el)}
+      if(!g.r){main=box();for(const k in panes)align(panes[k].el)}
       g.on=true;g.x+=Math.sign(x)*8;main.classList.remove('view-in','view-back');main.style.willChange='transform';
     }
     if(e.cancelable)e.preventDefault();
@@ -173,12 +229,5 @@ function tabSwipe({main:stage,tabs,at,sketch,show,settle=()=>{},area,lay,loop=tr
     const over=Math.abs(d)>Math.min(innerWidth*.25,180)&&v*d>=0,flick=Math.abs(v)>.25&&v*d>0&&Math.abs(m)>12;
     (d&&beside(n)&&m*d>0&&(over||flick)?go(n,d,v):back(d,v)).catch(console.error);
   },{passive:false});
-  function flip(n){
-    if(at()<0||Math.abs(n)!==1)return false;
-    if(busy)slide?.live?slide.anims.forEach(a=>a.finish()):uncover?.();
-    else if(!g&&beside(n)){main=box();for(const k in panes)lay?.(panes[k].el);go(n,0,0).catch(console.error)}
-    return true;
-  }
-  ready();
-  return {ready,turn:flip,moving:()=>!!g||busy};
+  return api;
 }

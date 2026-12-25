@@ -1623,6 +1623,7 @@ function updates(){
           <li>휴대폰과 태블릿에서 화면을 좌우로 밀어 탭을 넘길 수 있습니다. 화면이 손가락을 따라 움직이고, 마지막 탭과 첫 탭은 서로 이어집니다.</li>
           <li>새 버전이 올라오면 앱을 껐다 켜지 않아도 됩니다. 다른 앱에 다녀오면 저절로 적용되고, 계속 켜 두셨다면 ‘새 버전이 있습니다’ 표시를 눌러 적용할 수 있습니다. 읽던 자리는 그대로 남습니다.</li>
           <li>휴대폰과 태블릿에서 연표를 밀면 타임라인만 움직입니다. 제목과 양옆 화살표, 아래 막대는 제자리에 있고, 타임라인의 위나 아래를 밀면 탭이 넘어갑니다.</li>
+          <li>PC에서 메뉴를 누르거나 A와 D로 탭을 넘길 때도 옆 화면이 부드럽게 밀려 들어옵니다. 연표의 쪽도 같은 움직임으로 넘어갑니다.</li>
           <li>휴대폰과 세로로 든 태블릿의 연표를 PC와 같은 모습으로 바꿨습니다. 세로로 쌓지 않고, 좌우로 밀어 처음부터 끝까지 이어서 볼 수 있습니다.</li>
           <li>모든 화면에서 <kbd>Esc</kbd>를 누르면 뒤로 돌아갑니다. 첫 화면에서는 설정이 열립니다.</li>
           <li>게임처럼 화면 아래에 조작 키를 표시합니다. 화면마다 쓸 수 있는 키가 바뀌고, 누르면 그대로 작동합니다. 목록과 지식, 연표에 따로 있던 키 표시는 이 자리로 모았습니다.</li>
@@ -1795,7 +1796,8 @@ document.fonts?.ready.then(revealTab);
 addEventListener('resize',revealTab);
 function stepTab(d){
   const tabs=$$('#top nav a'),i=tabs.findIndex(a=>a.hasAttribute('aria-current'));
-  location.hash=tabs[(i+d+tabs.length)%tabs.length].hash;
+  if(document.activeElement?.closest('#top nav'))document.activeElement.blur();
+  if(!swiper?.turn(d))location.hash=tabs[(i+d+tabs.length)%tabs.length].hash;
   const key=$(`.nav-step[data-step="${d}"]`);
   if(!key)return;
   key.classList.add('pressed');
@@ -1960,7 +1962,15 @@ function settleTab(root){
   if(hero)return new Promise(f=>hero.addEventListener('transitionend',f,{once:true}));
 }
 swiper=tabSwipe({main,tabs:tabHrefs,at:()=>tabHrefs().indexOf(location.hash||'#home'),sketch:sketchTab,show:route,settle:settleTab,
+  from:()=>$$('#top .nav-tabs a').findIndex(a=>a.hasAttribute('aria-current')),
+  light(href){$$('#top .nav-tabs a').forEach(a=>a.hash===href?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));revealTab()},
   area:el=>main.contains(el)&&!el.closest?.('.tlg-slide,.tlg-stage,.tlg-arr')});
+// 메뉴나 본문의 탭 링크를 눌러도 같은 움직임으로 넘어간다. 마우스를 올리면 그 화면을 미리 그려 둔다
+document.addEventListener('click',e=>{
+  const a=e.target.closest?.('a[href^="#"]');
+  if(a&&!e.defaultPrevented&&!e.button&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&swiper.to(a.getAttribute('href')))e.preventDefault();
+});
+$('#top .nav-tabs').addEventListener('pointerover',e=>{const a=e.pointerType==='mouse'&&e.target.closest('a');if(a)swiper.warm(a.getAttribute('href'))});
 lineSwiper=tabSwipe({main:()=>$('#main .tlg-stage>.tlg-track'),loop:false,tabs:()=>line?.tabs||[],at:()=>line?line.at():-1,
   sketch:i=>line.sketch(i),open:i=>line.go(+i),show:()=>line.show(),area:el=>!!line&&!!el.closest?.('#main .tlg-stage'),
   lay(el){const stage=$('#main .tlg-stage');if(el.parentElement!==stage)stage?.append(el)}});
@@ -2160,7 +2170,7 @@ function chronoD2(){
   const canMove=step=>pg+step>=0&&pg+step<total;
   // 폰과 세로로 든 태블릿: PC와 같은 쪽을 옆으로 이어 붙이고 좌우로 밀어서 본다
   const slideMq=matchMedia('(max-width:860px),(pointer:coarse) and (orientation:portrait),(pointer:coarse) and (max-height:500px)');
-  const move=step=>{if(!canMove(step)||!step)return;if(slideMq.matches)return slideTo(pg+step,true);if(lineSwiper?.turn(step))return;pg+=step;visit.tlgPage=pg;draw()};
+  const move=step=>{if(!canMove(step)||!step)return;if(slideMq.matches)return slideTo(pg+step,true);if(Math.abs(step)===1?lineSwiper?.turn(step):lineSwiper?.to(String(pg+step)))return;pg+=step;visit.tlgPage=pg;draw()};
   const bgOf=P=>P.n.find(n=>n[1]!='dlc')?.[0]||P.n[0][0];
   // 옆 쪽 배경을 미리 받아 두어 넘길 때 비지 않게 한다
   const warm=()=>[pg-1,pg+1].forEach(i=>{if(pages[i])new Image().src=dimPic(bgOf(pages[i]))});
