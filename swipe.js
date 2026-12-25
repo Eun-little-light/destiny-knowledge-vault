@@ -11,7 +11,7 @@
    area(el,e): 트랙패드로 밀 때는 그 이벤트도 받는다
    돌려주는 ready()는 화면을 새로 그릴 때마다 부른다. moving()은 밀리는 중이면 true, turn(n)은 n쪽(1 다음, -1 이전)으로, to(주소)는 그 탭으로 넘기고 넘길 수 없으면 false, warm(주소)는 미리 그려 둔다 */
 // 노트북 트랙패드: 두 손가락으로 좌우로 밀면 터치처럼 화면이 따라온다. 트랙패드는 손을 뗀 때를 알려 주지 않으므로
-// 충분히 밀었거나 빠르게 밀고 느려지면 넘기고, 그 뒤에 남은 관성은 흘려보낸다. 한 번 밀면 한 탭만 넘어간다
+// 충분히 밀리면 넘기고, 그 뒤에 남은 관성은 흘려보낸다. 한 번 밀면 한 탭만 넘어간다
 const trackpad=(()=>{
   const users=[];
   let own=null,axis='',last=-1e9,sx=0,sy=0,m=0,peak=0,low=0,up=0,side=0,fall=0,done=false,timer=0,log=[];
@@ -37,7 +37,7 @@ const trackpad=(()=>{
     side=axis==='y'&&a>3&&a>Math.abs(y)*2?side+1:0;
     // 넘긴 뒤 바로 위아래로 굴리면 막지 않는다
     fall=done&&Math.abs(y)>4&&Math.abs(y)>a*2?fall+1:0;
-    if(!own&&(t-last>120||(done&&x&&again(x,a))||side>2||fall>2))reset();
+    if(!own&&(t-last>110||(done&&x&&again(x,a))||side>2||fall>2))reset();
     last=t;
     if(axis==='y'||axis==='off')return;
     if(done){hold();return}
@@ -56,8 +56,8 @@ const trackpad=(()=>{
     log.push([m,t]);if(log.length>5)log.shift();
     if(!own.pull(-x)){own=null;done=true;low=peak;return}
     clearTimeout(timer);
-    if(Math.sign(x)===dir()&&(Math.abs(m)>Math.min(innerWidth*.25,180)||(peak>=12&&a<peak*.6&&Math.abs(m)>40)))end(true);
-    else timer=setTimeout(end,100,false);
+    if(Math.sign(x)===dir()&&Math.abs(m)>Math.min(innerWidth*.16,200))end(true);
+    else timer=setTimeout(end,130,false);
   },{passive:false});
   return users;
 })();
