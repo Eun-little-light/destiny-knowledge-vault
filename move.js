@@ -48,6 +48,8 @@ async function moveCopy(data,box){
   box.innerHTML=ok?'<p>코드를 복사했습니다.</p>':'<p>아래 코드를 모두 골라 복사해 주세요.</p><textarea readonly rows="4" aria-label="옮기기 코드"></textarea>';
   if(!ok){const t=box.querySelector('textarea');t.value=await code;t.focus();t.select()}
 }
+// 이전 기한(사용자 결정 2026-12-26: 일주일). 이날이 지나면 기존 주소를 허브로 연결한다
+const MOVE_BY='1월 2일';
 const moveSite=Object.keys(OLD).find(k=>OLD[k]===location.origin);
 const moveHub=(()=>{try{return parent!==self&&parent.hub||null}catch{return null}})();
 const moveTitle=moveHub?'기존 사이트에서 가져오기':'데스티니 허브로 옮기기';
@@ -91,7 +93,7 @@ textarea{width:100%;margin-top:10px;padding:10px;background:#0b0d12;color:inheri
     const code=`<p>허브 첫 화면(차원문)의 이용 안내에서 ‘기존 사이트에서 가져오기’를 누르고 붙여 넣으세요.</p><button class="${apart?'go':'sub'}" data-code>코드 복사</button><div aria-live="polite"></div>`;
     d.innerHTML=`<h2 id="t">${moveTitle}</h2><button class="x" aria-label="닫기">×</button><p>${moveNote}</p>`
       +(say.length?`<p>이 사이트에서 옮길 내용: ${say.join(', ')}</p>`:'')
-      +`<ul><li>번지 로그인은 허브에서 한 번 다시 해야 합니다.</li><li>홈 화면에 추가한 앱은 허브에서 새로 추가해야 합니다.</li><li>이 사이트의 내용은 지워지지 않습니다.</li></ul>`
+      +`<ul><li>이 사이트는 ${MOVE_BY}까지 운영하고, 그 뒤에는 허브로 연결합니다.</li><li>번지 로그인은 허브에서 한 번 다시 해야 합니다.</li><li>홈 화면에 추가한 앱은 허브에서 새로 추가해야 합니다.</li><li>이 사이트의 내용은 지워지지 않습니다.</li></ul>`
       +(apart?`<h3>옮기기 코드</h3><p>홈 화면 앱은 저장 공간이 따로라 코드로 옮깁니다. <a href="${HUB}/" target="_blank" rel="noopener" style="text-decoration:underline">데스티니 허브</a>를 사파리로 열어 홈 화면에 추가한 뒤, 추가한 앱에서 진행해 주세요.</p>`+code
         :`<a class="go" href="${HUB}/?${moveSite}#bring">허브로 옮기기</a>`+(say.length?`<h3>다른 기기나 아이폰 홈 화면 앱으로 옮길 때</h3>`+code:''));
     d.addEventListener('click',e=>{
@@ -102,11 +104,11 @@ textarea{width:100%;margin-top:10px;padding:10px;background:#0b0d12;color:inheri
     r.append(d);d.showModal();
   };
   document.addEventListener('click',e=>{if(e.target.closest?.('[data-move]'))moveHub?moveHub.bring():show()});
-  // 안내 띠. 닫으면 7일 뒤에 다시 보인다
-  const WEEK=6048e5,bar=()=>{
-    try{if(Date.now()-(+localStorage.getItem('hubMove')||0)<WEEK)return}catch{return}
+  // 안내 띠. 닫으면 하루 뒤에 다시 보인다(기한이 일주일이라 짧게 둔다)
+  const DAY=864e5,bar=()=>{
+    try{if(Date.now()-(+localStorage.getItem('hubMove')||0)<DAY)return}catch{return}
     const b=document.createElement('div');b.className='bar';b.setAttribute('role','region');b.setAttribute('aria-label',moveTitle);
-    b.innerHTML='<p>다섯 사이트가 데스티니 허브로 모였습니다.</p><button class="go">옮기기</button><button class="x" aria-label="닫기">×</button>';
+    b.innerHTML=`<p>다섯 사이트가 데스티니 허브로 모였습니다. ${MOVE_BY}까지 옮겨 주세요.</p><button class="go">옮기기</button><button class="x" aria-label="닫기">×</button>`;
     b.querySelector('.go').onclick=show;
     b.querySelector('.x').onclick=()=>{try{localStorage.setItem('hubMove',Date.now())}catch{}b.remove()};
     // 아래에 조작 키 줄이 있는 사이트에서는 그 위에 놓는다
