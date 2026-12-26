@@ -2057,6 +2057,7 @@ const ask=()=>{if(!sdlg.open){sdlg.showModal();$('#q').select()}};
 $('#find')?.addEventListener('click',ask);
 $('#top-set')?.addEventListener('click',()=>{if(setdlg&&!setdlg.open)setdlg.showModal()});
 $('#inst-t').innerHTML=instTitle;$('#inst-n').innerHTML=instNote.replaceAll('.</span>','</span>');$('#inst-box').innerHTML=installHtml();
+{const r=$('#move-row');r.innerHTML=movePan((t,n,b)=>`<div><b>${t}</b><small>${n}</small></div><div>${b}</div>`,'mv-go');r.hidden=!r.innerHTML}
 setdlg?.addEventListener('click',e=>{if(e.target.closest('.x'))setdlg.close()});
 addEventListener('keydown',e=>{
   if(e.key==='Escape'&&sdlg.open&&!e.isComposing&&!dlg.open){e.preventDefault();sdlg.close();return}

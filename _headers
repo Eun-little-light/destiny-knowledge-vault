@@ -17,3 +17,9 @@
 # 데이터: 미리 받아 둔 것을 몇 분 동안 다시 묻지 않고 쓴다
 /data/*
   Cache-Control: public, max-age=300
+
+# 허브로 옮기기: 데스티니 허브만 이 화면을 틀 안에 띄워 저장한 내용을 받아 갈 수 있다(move.js)
+/move
+  ! Content-Security-Policy
+  ! X-Frame-Options
+  Content-Security-Policy: default-src 'none'; script-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors https://destiny-hub.destiny-vaultd2kr.workers.dev
